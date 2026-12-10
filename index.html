@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>股票訊號回測報告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a daily signal sheet read on a phone
+   IDEA newspaper markets page: today's board first, the research below
+   PICTURE today's light board (counts + one card per stock), then mirrored backtest bars
+   COLOUR pale pink ground, near-black ink, teal up, claret down, amber caution
+   TYPE Libre Franklin 800 + Noto Sans TC
+   LAYOUT sticky tabs; title + light counts; reorderable bands & stock cards; research in two columns on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff1ec,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5e5450,#b9aaa3);--rule:light-dark(#e9c4ba,#43352f);--up:light-dark(#0d7680,#3fb6bf);--dn:light-dark(#990f3d,#ef5d8a);--warn:light-dark(#b88a00,#e2b62e);--hold:light-dark(#1a1817,#f3e9e4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.6vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+#top-band{background:var(--panel);padding-bottom:18px;border-bottom:1px solid var(--rule)}
+#sec-list>section.band:nth-of-type(odd){background:var(--panel)}
+#sec-list>section.band:nth-of-type(even){background:var(--bg)}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin:0 0 10px}
+h2.big{font-size:clamp(24px,3.6vw,32px);letter-spacing:-.01em}
+h3{font-size:17px;font-weight:800;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:17px;color:var(--mute)}
+.meta{font-size:14px;color:var(--mute);margin:4px 0 16px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+nav.tabs{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--rule);padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.nav-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;padding:8px 14px;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--up);outline-offset:-3px}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;min-height:44px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn[aria-pressed=true],.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.sm{font-size:13px;padding:5px 10px;min-height:36px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+.edit-bar{display:none;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+body.editing .edit-bar{display:block}
+.edit-bar .wrap{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.edit-tip{font-size:14px;color:var(--mute);margin:0}
+.edit-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.count{display:flex;gap:18px}
+.count div{text-align:center;font-size:14px;color:var(--mute)}
+.count b{display:block;font-size:clamp(34px,5vw,48px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.sec-bar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:14px;background:var(--bg);border:1px dashed var(--ink);border-radius:6px}
+#sec-list>section.band:nth-of-type(even) .sec-bar{background:var(--panel)}
+body.editing .sec-bar{display:flex}
+.sec-handle{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;cursor:grab;user-select:none}
+.sec-handle:active{cursor:grabbing}
+.move-btns{display:inline-flex;gap:6px;align-items:center}
+.mv{font:inherit;font-size:14px;font-weight:800;min-width:36px;min-height:36px;padding:0 8px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink);cursor:pointer;line-height:1}
+.mv:hover:not(:disabled){border-color:var(--ink)}
+.mv:disabled{opacity:.3;cursor:default}
+section.band.dragging{opacity:.45}
+section.band.drag-over{outline:2px solid var(--up);outline-offset:-4px}
+.macro{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--rule);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin:0 0 6px}
+.macro div{background:var(--panel);padding:10px 12px 12px 0}
+.macro div+div{padding-left:12px}
+#sec-list>section.band:nth-of-type(even) .macro div{background:var(--bg)}
+.macro span{display:block;font-size:13px;color:var(--mute)}
+.macro b{display:block;font-size:22px;line-height:1.2;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.macro small{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}
+.scan-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.scan-head h2{margin:0}
+.scan-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg.sm button{font-size:13px;padding:6px 11px;min-height:36px}
+.lights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:12px 14px;background:var(--bg);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:6px;transition:opacity .12s,transform .12s}
+#sec-list>section.band:nth-of-type(even) .card{background:var(--panel)}
+.card .dot{width:12px;height:12px;border-radius:50%;background:var(--c);align-self:center}
+.card .n{font-weight:800;font-size:16px}
+.card .c{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .w{grid-column:2/4;font-size:14px;color:var(--mute);line-height:1.45}
+.card .stags{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.card .stag{font-size:13px;font-weight:600;color:var(--dn);border:1px solid var(--dn);border-radius:999px;padding:2px 10px;line-height:1.5}
+.card .stag small{font-weight:400;color:var(--mute);margin-left:6px;font-size:12px}
+.card .l{font-size:13px;font-weight:600;color:var(--c);margin-left:6px}
+.card-ctl{display:none;grid-column:1/4;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;margin-bottom:4px;border-bottom:1px dashed var(--rule)}
+body.editing .card-ctl,.lights.custom-ctl .card-ctl{display:flex}
+.card-drag{font-size:13px;color:var(--mute);font-weight:600;cursor:grab;user-select:none;display:inline-flex;align-items:center;gap:6px}
+.card-drag:active{cursor:grabbing}
+.card.dragging{opacity:.4}
+.card.drag-over{outline:2px solid var(--up);outline-offset:-2px}
+.warnbox{border-left:4px solid var(--dn);padding-left:12px;margin-top:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;margin:18px 0 6px;align-items:center}
+.seg button:disabled{opacity:.35;cursor:default}
+.chart{border-top:2px solid var(--ink);padding-top:10px}
+.hd,.row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) minmax(0,2fr);gap:0 10px;align-items:center}
+.hd{font-size:13px;color:var(--mute);padding-bottom:6px}
+.hd span:nth-child(2){text-align:right}
+.row{padding:9px 0;border-bottom:1px solid var(--rule)}
+.row.bh .nm{font-weight:800}
+.nm{font-size:15px;line-height:1.25}
+.nm small{display:block;font-size:13px;color:var(--mute)}
+.side{position:relative;height:26px}
+.side.l{border-right:1px solid var(--ink)}
+.bar{position:absolute;top:3px;height:20px}
+.l .bar{right:0;background:var(--dn)}
+.r .bar{left:0;background:var(--up)}
+.r .bar.neg{background:transparent;border:2px solid var(--dn)}
+.bh .r .bar{background:var(--hold)}
+.v{position:absolute;top:3px;font-size:13px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+.pos{color:var(--up)}
+.neg{color:var(--dn)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px}
+.block{border-top:2px solid var(--ink);padding-top:14px}
+ul,ol{margin:0;padding-left:1.3em}
+li{margin-bottom:6px}
+.rank li:first-child{font-weight:400}
+.rank .more{color:var(--mute);font-size:15px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.trframe{display:block;width:100%;height:calc(100dvh - 72px);border:0;background:var(--bg)}
+.trframe.auto{overflow:hidden}
+.gauge-row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px 32px;align-items:center;margin-top:16px}
+.gauge svg{display:block;width:100%;height:auto}
+.gauge-lab{text-align:center;font-size:20px;font-weight:800;margin-top:-4px}
+.hist{display:block;width:100%;height:auto}
+.risk-in{margin-top:18px}
+.risk-head,.risk-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,1fr) 40px;gap:8px;align-items:center}
+.risk-head{font-size:13px;color:var(--mute);margin-bottom:6px}
+.risk-row{margin-bottom:8px}
+.risk-row input,.risk-row select,.risk-cash input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.risk-cash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.risk-cash label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.subrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.subrow small{display:block;font-size:12px;color:var(--mute)}
+.subbar{height:12px;background:var(--rule);border-radius:6px;overflow:hidden}
+.subbar i{display:block;height:100%}
+.subrow b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.gauge-row{grid-template-columns:minmax(0,1fr)}.gauge{max-width:280px;margin:0 auto}.risk-head{display:none}.risk-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}.risk-row [data-k=sym]{grid-column:1/4}}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.lights{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.count{gap:24px}.macro b{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.hd,.row{grid-template-columns:minmax(0,5.6em) minmax(0,1fr) minmax(0,1.6fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+
+<nav class="tabs"><div class="wrap nav-row">
+  <div class="seg" id="tabs" role="tablist"><button type="button" data-t="t8" aria-pressed="true">觀察清單 8 檔</button><button type="button" data-t="t50" aria-pressed="false">50 檔燈號</button><button type="button" data-t="tsent" aria-pressed="false">市場情緒</button><button type="button" data-t="trisk" aria-pressed="false">帳戶風險</button><button type="button" data-t="tr5" aria-pressed="false">交易明細 近5年</button><button type="button" data-t="tr20" aria-pressed="false">交易明細 2020起</button></div>
+  <button type="button" class="btn" id="editBtn" aria-pressed="false">⇅ 排列版面</button>
+</div></nav>
+
+<div class="edit-bar" id="editBar"><div class="wrap">
+  <p class="edit-tip" id="editTip">拖曳或點 ↑ ↓ 可自由排列「頁面大區塊」與「8 檔個股卡片」。</p>
+  <div class="edit-actions">
+    <button type="button" class="btn sm" id="copyOrderBtn">複製目前排法</button>
+    <button type="button" class="btn sm" id="resetOrderBtn">恢復預設</button>
+    <button type="button" class="btn sm primary" id="doneEditBtn">完成</button>
+  </div>
+</div></div>
+
+<div id="t8">
+<section class="band" id="top-band"><div class="wrap">
+  <div class="top">
+    <div><!--HEAD-->
+      <h1>今天 8 檔沒有綠燈，Apple 在三線持有</h1>
+      <p class="meta" style="margin:0">台股收盤到 2026-12-10、美股到 2026-12-09。燈號用新版 v2，舊版 v1 寫在每張卡的說明裡。</p>
+    <!--/HEAD--></div>
+    <div class="count" id="count"></div>
+  </div>
+</div></section>
+
+<div id="sec-list">
+<section class="band" data-sec="macro" data-label="總經指標"><div class="wrap">
+  <div class="sec-bar">
+    <span class="sec-handle">⋮⋮ 區塊：總經指標</span>
+    <span class="move-btns"><button type="button" class="mv" data-sec-mv="-1" aria-label="上移總經指標">↑</button><button type="button" class="mv" data-sec-mv="1" aria-label="下移總經指標">↓</button></span>
+  </div>
+  <div class="macro"><!--MACRO-->
+    <div><span>台灣景氣對策信號</span><b style="color:light-dark(#d1242f,#ff6b6b)">紅燈 40 分</b><small>2026/10，上月 41 分；11 月約 12/27 公布</small></div>
+    <div><span>美元兌台幣</span><b style="color:light-dark(#d1242f,#ff6b6b)">33.05</b><small>20 日台幣貶 0.57%，在 60 日線 32.48 上（偏弱）；33 以上是近 10 年最弱區</small></div>
+  <!--/MACRO--></div>
+  <p class="note" style="margin-top:6px">景氣燈號、匯率和美債殖利率回測都不能預測台股，只當背景參考。殖利率 2010 年起回測：10 年期 4.5% 以上後 60 天加權指數比平常差 1.9%，利差倒掛結束後半年差 7.5%，但樣本少、統計上不顯著。顏色：10 年期 4.5% 以上紅、4–4.5% 琥珀；利差小於 0（倒掛）紅、0–0.5 琥珀。</p>
+</div></section>
+
+<section class="band" data-sec="scan" data-label="今日 8 檔燈號"><div class="wrap">
+  <div class="sec-bar">
+    <span class="sec-handle">⋮⋮ 區塊：今日 8 檔燈號</span>
+    <span class="move-btns"><button type="button" class="mv" data-sec-mv="-1" aria-label="上移今日 8 檔燈號">↑</button><button type="button" class="mv" data-sec-mv="1" aria-label="下移今日 8 檔燈號">↓</button></span>
+  </div>
+  <div class="scan-head">
+    <h2>今日個股燈號</h2>
+    <div class="scan-tools">
+      <div class="seg sm" id="trendSel" role="group" aria-label="燈號趨勢線"><button type="button" data-ma="5" aria-pressed="false">5 日</button><button type="button" data-ma="10" aria-pressed="false">10 日</button><button type="button" data-ma="20" aria-pressed="false">20 日</button><button type="button" data-ma="60" aria-pressed="true">60 日</button></div>
+      <div class="seg sm" id="scanSort" role="group" aria-label="個股排序方式">
+        <button type="button" data-mode="light" aria-pressed="true">依燈號</button>
+        <button type="button" data-mode="custom" aria-pressed="false">自訂順序</button>
+      </div>
+    </div>
+  </div>
+  <p class="note" id="trendNote" style="margin:0 0 10px"></p>
+  <div class="lights" id="scan"></div>
+  <p class="warnbox"><b>回測提醒：</b>新版綠燈之後 20 天比該股平常多 +2.6%（舊版只有 +0.3%），但亮的次數只有舊版約四分之一。黃燈沒有預示作用。</p>
+  <p class="warnbox"><b>怎麼用：</b>綠燈才是進場訊號；黃燈觀察、等突破；紅燈不進場，手上有的要考慮出場。紅燈評分高只代表跌深可以留意，不是買點：回測裡逢低買結果最差，剛轉紅後 20 天平均比平常差約 2%。想試著逢低買，部位要小、先設停損。</p>
+<p class="warnbox"><b>短線訊號：</b>測了急殺出量反轉、RSI、KD、MACD、第一次大跌等 12 種，只有「MACD 零軸下死亡交叉」在 2020–2023 和 2024 年起都比平常準，所以只顯示這一個，標成「⚠ 轉弱提醒」（近 3 個交易日內出現）。它是賣出／減碼提醒，不是買點：之後 10 天下跌機率 47%，平常是 42%。其他買進訊號回測都沒有比隨便哪天買好，不放上來。大跌後 10 天內常有反彈，但用收盤價買賣賺不到。</p>
+  <p class="note">綠燈：帶量突破且站上 60 日均線。黃燈：接近進場條件。紅燈：有出場訊號，或跌破 60 日均線。評分 0–10：基本 5 分，負乖離過大（低於 60 日線 15% 以上）、底背離、KD 低檔各 +2；2025 年後驗證不穩定，只當參考。</p>
+</div></section>
+
+<section class="band" data-sec="backtest" data-label="策略回測圖表"><div class="wrap">
+  <div class="sec-bar">
+    <span class="sec-handle">⋮⋮ 區塊：策略回測圖表</span>
+    <span class="move-btns"><button type="button" class="mv" data-sec-mv="-1" aria-label="上移策略回測圖表">↑</button><button type="button" class="mv" data-sec-mv="1" aria-label="下移策略回測圖表">↓</button></span>
+  </div>
+  <h2 class="big">回測：沒有策略贏過買進持有，但帶量突破跌得最少</h2>
+  <p class="lede">左邊紅色是期間內最大回撤，右邊綠色是總報酬。初始資金 100 萬，收盤出訊號、隔天開盤成交。</p>
+  <div class="ctrl">
+    <div class="seg" id="stk" role="group" aria-label="股票"></div>
+    <div class="seg" id="per" role="group" aria-label="期間"></div>
+  </div>
+  <div class="meta" id="meta"></div>
+  <div class="chart">
+    <div class="hd"><span>策略</span><span>最大回撤</span><span>總報酬</span></div>
+    <div id="rows"></div>
+  </div>
+  <p class="note" id="take"></p>
+  <h3 style="margin-top:24px">各策略細節</h3>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>策略</th><th>交易次數</th><th>勝率</th><th>年化</th><th>持倉時間</th><th>交易成本</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" data-sec="research" data-label="規則與進場排名"><div class="wrap">
+  <div class="sec-bar">
+    <span class="sec-handle">⋮⋮ 區塊：規則與進場排名</span>
+    <span class="move-btns"><button type="button" class="mv" data-sec-mv="-1" aria-label="上移規則與進場排名">↑</button><button type="button" class="mv" data-sec-mv="1" aria-label="下移規則與進場排名">↓</button></span>
+  </div>
+  <div class="grid2">
+  <div class="block">
+    <h2>你的規則：站上三條均線試單</h2>
+    <p>8 檔、5 年、18 種組合（含交易成本）。沒有一組贏過買進持有，但出場線越慢越好。</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>做法</th><th>年化</th><th>最大回撤</th></tr></thead><tbody>
+    <tr><td data-l="做法">買進持有</td><td data-l="年化">+30.7%</td><td data-l="最大回撤" class="neg">-52.5%</td></tr>
+    <tr><td data-l="做法"><b>站上 5／20／60 日線，跌破 20 日線出場</b></td><td data-l="年化" class="pos">+16.3%</td><td data-l="最大回撤" class="neg">-34.5%</td></tr>
+    <tr><td data-l="做法">帶量突破</td><td data-l="年化" class="pos">+14.0%</td><td data-l="最大回撤" class="neg">-19.3%</td></tr>
+    <tr><td data-l="做法">站上 5／10／20 日線，跌破 5 日線出場</td><td data-l="年化" class="pos">+6.3%</td><td data-l="最大回撤">—</td></tr>
+    </tbody></table></div>
+    <p class="note">年化和回撤都是 8 檔中位數。</p>
+    <ul style="margin-top:10px">
+      <li><b>分批出場</b>（破 5 或 10 日線先賣一半，破 20 日線全出）：回撤較小，但年化輸給一次全出。8 檔最好的是三線進、破 10 日線減半 +13.4%（一次全出 +16.5%）；前 50 大 +6.3%（一次全出 +7.4%）；報酬集中在 2025、2026 年。決定維持破 20 日線全出。</li>
+      <li>出場線平均：跌破 20 日線 +13.1%、10 日線 +9.3%、5 日線 +3.7%。5 日線太敏感，常被洗出場。</li>
+      <li>只在爆量上漲時進場：回撤少 10–13 個百分點，報酬沒有穩定變好。</li>
+      <li>爆量收黑就提早出場：報酬變差。</li>
+      <li>剛站上三條均線那天進場，之後 20 天沒有比平常好，不適合當綠燈。</li>
+    </ul>
+  </div>
+  <div class="block">
+    <h2>進場點排名：帶量突破第一</h2>
+    <p>所有進場用同一個出場（跌破 20 日線、10% 停損）比較，8 檔和前 50 大結果一樣。</p>
+    <ol class="rank">
+      <li><b>帶量突破</b>：20 天相對 +2.2%、勝率 65%。平均先跌 4.1%，只有 36% 會先跌破買價 5%（最少）。雖然買在 20 日線上 8.4%，卻最不容易套。</li>
+      <li class="more">三線 5／20／60</li><li class="more">三線 5／10／20</li><li class="more">MACD 快線在 0 軸上＋KD 交叉</li><li class="more">MACD</li><li class="more">拉回 10 日線</li><li class="more">均線交叉</li><li class="more">拉回 20 日線</li>
+    </ol>
+    <p class="note">第 2 名以後差距不到 1%，約 44–48% 的進場會先跌 5%。拉回買得最便宜，結果卻最差。</p>
+  </div>
+  <div class="block">
+    <h2>KD＋MACD 文章的方法</h2>
+    <p>24 種組合裡最好的是「MACD 快線在 0 軸上時 KD 黃金交叉進場，快線跌破 0 軸出場」：年化 +13.3%、最大回撤 -30.9%，輸給三線 5／20／60 和買進持有。</p>
+    <p>文章說的「KD 20 以下交叉」5 年只出現約 1 次，不能當綠燈。</p>
+  </div>
+  <div class="block">
+    <h2>燈號在 0050 和 00631L 上</h2>
+    <div class="scroll"><table><thead><tr><th>亮燈後 20 天（扣自身平均）</th><th>0050</th><th>00631L</th></tr></thead><tbody>
+    <tr><td>綠燈★ 帶量突破</td><td class="pos">+2.3%</td><td class="pos">+3.6%</td></tr>
+    <tr><td>綠燈</td><td class="neg">-0.1%</td><td class="neg">-1.3%</td></tr>
+    <tr><td>紅燈</td><td class="neg">-0.4%</td><td class="neg">-1.0%</td></tr>
+    </tbody></table></div>
+    <p class="note">00631L 波動是 0050 的 1.8 倍，方向一樣但放大，燈號沒有比較準。綠燈樣本各只有幾十次。</p>
+  </div>
+  </div>
+</div></section>
+
+<section class="band" data-sec="rules" data-label="回測規則與限制"><div class="wrap">
+  <div class="sec-bar">
+    <span class="sec-handle">⋮⋮ 區塊：回測規則與限制</span>
+    <span class="move-btns"><button type="button" class="mv" data-sec-mv="-1" aria-label="上移回測規則與限制">↑</button><button type="button" class="mv" data-sec-mv="1" aria-label="下移回測規則與限制">↓</button></span>
+  </div>
+  <h2>回測規則與限制</h2>
+  <ul>
+    <li>只做多、每次全額進出、整數股；停損 10%，帶量突破另加 15% 移動停損。</li>
+    <li>台股計手續費 0.1425%（最低 20 元）和證交稅（股票 0.3%、ETF 0.1%）；美股成本預設為 0。</li>
+    <li>價格為還原權息；期末未平倉以最後收盤價假設賣出。</li>
+    <li>沒有模擬滑價和漲跌停買不到、賣不掉。</li>
+    <li>參數可能剛好配合過去行情，不代表未來表現。這是技術訊號，不是投資建議，程式不會下單。</li>
+  </ul>
+</div></section>
+</div>
+</div>
+
+<div id="tr5" class="trpane" hidden><iframe class="trframe" data-src="trades-5y.html" title="交易明細 近5年"></iframe></div>
+<div id="tr20" class="trpane" hidden><iframe class="trframe" data-src="trades-2020.html" title="交易明細 2020–2026"></iframe></div>
+
+<div id="tsent" hidden>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h1>市場情緒</h1>
+  <p class="meta" style="margin:0" id="sentMeta"></p>
+  <div class="gauge-row">
+    <div class="gauge" id="sentGauge"></div>
+    <div>
+      <p class="lede" style="margin:0 0 8px">恐慌指數和乖離率合成的 0–100 分：越低越恐慌，越高越貪婪。每個成分用近 5 年歷史百分位換算。</p>
+      <p class="note" style="margin:0">回測方向符合直覺（恐慌之後報酬較好、貪婪之後較差），但統計上不顯著，只當背景參考，不當進出場訊號。</p>
+    </div>
+  </div>
+  <h3 style="margin-top:22px">近 1 年走勢</h3>
+  <div id="sentHist"></div>
+  <h3 style="margin-top:22px">各成分</h3>
+  <div class="scroll"><table class="stack" id="sentComp"><thead><tr><th>成分</th><th>原始值</th><th>分數</th><th>權重</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>回測：各等級之後的平均報酬</h2>
+  <p class="meta" id="sentBtMeta"></p>
+  <div class="scroll"><table class="stack" id="sentBt"><thead><tr><th>等級</th><th>加權 20 日</th><th>加權 60 日</th><th>S&amp;P 20 日</th><th>S&amp;P 60 日</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">每格是平均報酬（勝率）。訊號當天收盤後才知道分數，所以從隔天起算。</p>
+</div></section>
+</div>
+
+<div id="trisk" hidden>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h1>帳戶風險</h1>
+  <p class="meta" style="margin:0" id="riskMeta"></p>
+  <p class="warnbox" style="margin-top:14px"><b>隱私：</b>持股只存在這支手機（或這台電腦）的瀏覽器裡，在本機計算，不會上傳，也不會寫進網頁。換裝置要重新輸入。</p>
+  <div class="risk-in">
+    <div class="risk-head"><span>股號</span><span>輸入方式</span><span>數量</span><span></span></div>
+    <div id="riskRows"></div>
+    <datalist id="riskSyms"></datalist>
+    <div class="edit-actions" style="margin-top:10px">
+      <button type="button" class="btn sm" id="riskAdd">＋ 新增持股</button>
+      <button type="button" class="btn sm" id="riskExample">填入範例</button>
+      <button type="button" class="btn sm" id="riskClear">清空</button>
+    </div>
+    <div class="risk-cash">
+      <label>現金（台幣）<input type="number" inputmode="decimal" min="0" step="any" id="cashTwd" placeholder="0"></label>
+      <label>現金（美元）<input type="number" inputmode="decimal" min="0" step="any" id="cashUsd" placeholder="0"></label>
+    </div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="gauge-row">
+    <div class="gauge" id="riskGauge"></div>
+    <div id="riskSum"></div>
+  </div>
+  <div class="macro" id="riskKpi" style="margin-top:18px"></div>
+  <h3 style="margin-top:22px">風險分數怎麼來</h3>
+  <div id="riskSub"></div>
+  <h3 style="margin-top:22px">各持股</h3>
+  <div class="scroll"><table class="stack" id="riskPos"><thead><tr><th>持股</th><th>市值（台幣）</th><th>占比</th><th>實際曝險</th><th>年化波動</th><th>近 1 年最大回撤</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="riskErr"></p>
+  <p class="note">公式：總曝險＝Σ 占比×槓桿（00631L 算 2 倍）；組合波動用近 1 年相關係數；VaR 為 95% 參數法；大盤下跌情境用各檔 beta，台股看加權、美股看 S&amp;P 500。ETF 不拆成分股，所以大量持有 0050 時集中度會偏低。VaR 假設常態分布，大跌時可能低估。只提供資訊，不是投資建議。</p>
+</div></section>
+</div>
+
+<div id="t50" hidden>
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <!--TW50H-->
+  <h1>50 檔今日燈號</h1>
+  <p class="meta" style="margin:0">收盤到 2026-12-10，50/50 檔有資料</p>
+  <!--/TW50H-->
+  <p class="lede" style="margin-top:12px">0050 成分股當換股候選池：綠燈排最前面，看到有興趣的可以換進 8 檔觀察清單。燈號規則和 8 檔相同。</p>
+  <div class="count" id="count50" style="margin:8px 0 18px"></div>
+  <div class="seg sm" id="f50" role="group" aria-label="篩選燈號" style="margin-bottom:14px"><button type="button" data-f="all" aria-pressed="true">全部</button><button type="button" data-f="g" aria-pressed="false">綠燈</button><button type="button" data-f="y" aria-pressed="false">黃燈</button><button type="button" data-f="r" aria-pressed="false">紅燈</button></div>
+  <div class="lights" id="scan50"></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>回測結論（50 檔、5 年）</h2>
+  <p>綠燈★（帶量突破）之後 20 天比該股平常多 +1.4%、勝率 61%；一般綠燈只多 +0.4%，黃燈沒有預示作用，紅燈 -0.3%。站上 60 日線是最穩的條件；三線 5／20／60 進場、跌破 20 日線出場在 18 組裡排第 3，和 8 檔結論一致。名單用現在的成分股，有倖存者偏差、未扣成本。</p>
+</div></section>
+</div>
+
+<!--CLOUDBT--><!--/CLOUDBT-->
+<footer class="band"><div class="wrap">資料來源：yfinance，台股最後一兩天以證交所／櫃買中心補上；利率 FRED，景氣燈號國發會。由股票訊號程式產生，<!--GEN-->2026-12-11 02:55<!--/GEN-->。</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const N=["均線交叉","MACD 交叉","RSI 超賣反彈","KD 低檔交叉","帶量突破","買進持有"];
+const SUB=["20／60 日","12／26／9","14 日 30／70","9 日 30／70","20 日高點＋1.5 倍量","對照組"];
+// [trades, win%, total%, annual%, mdd%, exposure%, cost]
+const D={
+ "2330":{name:"台積電 2330",tw:1,p:{"5":{range:"2021-12-09 至 2026-12-09",r:[[7,57,223.2,26.4,-24.5,66,73358],[51,35,60.0,9.9,-29.0,48,428039],[8,25,-18.9,-4.1,-43.4,18,38062],[19,53,-17.3,-3.7,-34.5,25,107071],[16,56,96.6,14.5,-18.3,40,123156],[1,100,280.8,30.7,-44.8,100,18346]]},
+  "3":{range:"2023-12-11 至 2026-12-09",r:[[3,67,105.8,27.2,-22.2,60,31158],[35,34,30.8,9.4,-29.0,51,265742],[3,33,4.9,1.6,-20.0,9,19859],[9,56,-22.9,-8.3,-28.6,14,50262],[8,62,98.3,25.7,-18.3,50,76367],[1,100,280.8,56.3,-30.5,100,18346]]}}},
+ "NVDA":{name:"NVIDIA",tw:0,p:{"5":{range:"2021-12-08 至 2026-12-08",r:[[10,40,85.1,13.1,-32.7,43,0],[49,37,34.4,6.1,-56.1,46,0],[6,17,-25.9,-5.8,-41.3,6,0],[22,45,-0.9,-0.2,-50.1,27,0],[8,62,262.1,29.4,-20.0,24,0],[1,100,311.6,32.7,-64.6,100,0]]},
+  "3":{range:"2023-12-08 至 2026-12-08",r:[[6,50,39.7,11.8,-27.0,51,0],[29,38,43.3,12.7,-39.8,49,0],[3,33,1.6,0.5,-23.9,4,0],[10,40,-15.1,-5.3,-36.9,25,0],[5,60,102.8,26.6,-20.0,20,0],[1,100,174.7,40.0,-47.5,100,0]]}}},
+ "SNDK":{name:"SanDisk",tw:0,p:{"all":{range:"2025-02-13 至 2026-12-08（上市僅 1.8 年）",r:[[3,67,2077.4,445.9,-58.5,65,0],[16,50,1747.0,398.5,-41.5,51,0],[6,0,-44.7,-27.9,-51.8,5,0],[8,12,18.7,9.9,-45.0,12,0],[6,67,237.4,95.4,-18.5,16,0],[1,100,1837.3,411.8,-74.8,100,0]]}}}
+};
+const TAKE={
+ "2330|5":"5 年下來買進持有賺 281%，但中途最多跌 45%。帶量突破只賺 97%，最大回撤卻只有 18%。MACD 交易 51 次，光成本就花掉約 43 萬。",
+ "2330|3":"近 3 年均線交叉和帶量突破都賺約一倍，回撤都在 22% 以內；買進持有賺 281%、最多跌 31%。",
+ "NVDA|5":"帶量突破賺 262%，接近買進持有的 312%，但最大回撤只有 20%，買進持有則一度跌掉 65%。",
+ "NVDA|3":"近 3 年帶量突破賺 103%、最多跌 20%；買進持有賺 175%、最多跌 48%。",
+ "SNDK|all":"SanDisk 上市後大漲，順勢的均線交叉甚至略勝買進持有；RSI 抄底 6 次全輸。歷史太短，參考就好。"
+};
+/*SCAN*/const SCAN=[["y", "Apple", "352.27", "收盤在 60 日均線 343.95 之上，但今天沒有帶量突破進場；三線持有中，20 日線 351.87（2026-12-09 以 353.56 進場，目前 -0.4%；停損/移動停損價 318.20）；評分 5/10；舊版也是黃燈", {"5": ["y", "收盤在 5 日均線 349.7 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 351.88 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 351.87 之上，但今天沒有帶量突破進場"], "60": ["y", "收盤在 60 日均線 343.95 之上，但今天沒有帶量突破進場"]}, []], ["r", "台積電 2330", "2,110", "收盤跌破 60 日均線 2,332.41；今天出現 MACD 出場訊號；三線空手；評分 5/10；舊版也是紅燈", {"5": ["r", "收盤跌破 5 日均線 2,146.29"], "10": ["r", "收盤跌破 10 日均線 2,205.89"], "20": ["r", "收盤跌破 20 日均線 2,177.64"], "60": ["r", "收盤跌破 60 日均線 2,332.41"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-10"]]], ["r", "聯發科 2454", "3,795", "收盤跌破 60 日均線 4,190.5；三線空手；評分 5/10；舊版也是紅燈", {"5": ["y", "收盤在 5 日均線 3,750 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 3,850.5"], "20": ["r", "收盤跌破 20 日均線 3,817.75"], "60": ["r", "收盤跌破 60 日均線 4,190.5"]}, []], ["r", "楠梓電 2316", "135", "收盤跌破 60 日均線 138.85；三線空手；評分 5/10；舊版也是紅燈", {"5": ["y", "收盤在 5 日均線 125.9 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 126.35 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 116.06 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 138.85"]}, []], ["r", "NVIDIA", "132.82", "收盤跌破 60 日均線 194.56；三線空手；評分 7/10（負乖離過大 +2）；舊版黃燈（RSI14 33.8 低於 35，接近超賣）", {"5": ["r", "收盤跌破 5 日均線 136.59"], "10": ["r", "收盤跌破 10 日均線 144.27"], "20": ["r", "收盤跌破 20 日均線 149.87"], "60": ["r", "收盤跌破 60 日均線 194.56"]}, []], ["r", "SanDisk", "93.42", "收盤跌破 60 日均線 151.66；三線空手；評分 7/10（負乖離過大 +2）；舊版也是紅燈", {"5": ["r", "收盤跌破 5 日均線 95.49"], "10": ["y", "收盤在 10 日均線 91.02 之上，但今天沒有帶量突破進場"], "20": ["r", "收盤跌破 20 日均線 94.87"], "60": ["r", "收盤跌破 60 日均線 151.66"]}, []], ["r", "元大台灣50 0050", "91.10", "收盤跌破 60 日均線 103.15；三線空手；評分 5/10；舊版也是紅燈", {"5": ["r", "收盤跌破 5 日均線 92.18"], "10": ["r", "收盤跌破 10 日均線 94.46"], "20": ["r", "收盤跌破 20 日均線 93.61"], "60": ["r", "收盤跌破 60 日均線 103.15"]}, []], ["r", "元大台灣50正2 00631L", "24.57", "收盤跌破 60 日均線 32.85；三線空手；評分 7/10（負乖離過大 +2）；舊版也是紅燈", {"5": ["r", "收盤跌破 5 日均線 25.1"], "10": ["r", "收盤跌破 10 日均線 26.39"], "20": ["r", "收盤跌破 20 日均線 26.1"], "60": ["r", "收盤跌破 60 日均線 32.85"]}, []]];/*/SCAN*/
+const LT={g:["綠燈","var(--up)"],y:["黃燈","var(--warn)"],r:["紅燈","var(--dn)"]};
+const DEFAULT_SEC_ORDER=["macro","scan","backtest","research","rules"];
+const DEFAULT_STOCK_ORDER=[];
+const STORE_KEY="stock-page-layout-v1";
+const order={g:0,y:1,r:2,x:3};
+let trendMa="60";
+try{const t=localStorage.getItem("stock-page-trend-ma");if(["5","10","20","60"].includes(t))trendMa=t;}catch(e){}
+const TREND_NOTE={"60":"主燈號：紅燈＝跌破 60 日線。雜訊最少，轉紅後 20 天平均比平常差 2.05%（8 檔回測）。",
+ "20":"20 日線版：看短線反彈與修正，切換次數約是 60 日線的 1.7 倍。只當參考，主燈號仍是 60 日線。",
+ "10":"10 日線版：很敏感，每檔每年約切換 46–51 次，只當參考，不要拿來決定進出場。",
+ "5":"5 日線版：最敏感，每檔每年約切換 68–72 次，照它進出光交易成本就很高，只當參考。"};
+function eff(r){if(trendMa==="60"||!r[4]||!r[4][trendMa])return r;const a=r[4][trendMa],i=r[3].indexOf("；");return [a[0],r[1],r[2],a[1]+(i>=0?r[3].slice(i):""),r[4],r[5]];}
+function shortTags(sh){return Array.isArray(sh)&&sh.length?`<span class="stags">${sh.map(s=>`<span class="stag">⚠ 轉弱提醒：${s[0]}<small>${s[2]?s[2].slice(5).replace("-","/")+" · ":""}${s[1]}</small></span>`).join("")}</span>`:"";}
+
+let st={s:"2330",p:"5"};
+let editing=false;
+let canStore=true;
+let toastTimer=null;
+
+function showToast(msg){
+ const el=document.getElementById("toast");
+ el.textContent=msg;
+ el.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.classList.remove("show"),2200);
+}
+
+function loadPref(){
+ try{
+  const raw=window.localStorage.getItem(STORE_KEY);
+  return raw?JSON.parse(raw):{};
+ }catch(e){
+  canStore=false;
+  return {};
+ }
+}
+function savePref(p){
+ try{
+  window.localStorage.setItem(STORE_KEY,JSON.stringify(p));
+ }catch(e){
+  canStore=false;
+ }
+}
+function clearPref(){
+ try{window.localStorage.removeItem(STORE_KEY);}catch(e){}
+}
+
+const pref=loadPref();
+let secOrder=Array.isArray(pref.secOrder)?pref.secOrder.slice():DEFAULT_SEC_ORDER.slice();
+let stockMode=pref.stockMode==="custom"?"custom":(DEFAULT_STOCK_ORDER.length?"custom":"light");
+let stockOrder=Array.isArray(pref.stockOrder)?pref.stockOrder.slice():DEFAULT_STOCK_ORDER.slice();
+
+function persist(){
+ savePref({secOrder,stockMode,stockOrder});
+}
+
+function normalizedSecOrder(){
+ const valid=secOrder.filter(k=>DEFAULT_SEC_ORDER.includes(k));
+ for(const k of DEFAULT_SEC_ORDER) if(!valid.includes(k)) valid.push(k);
+ secOrder=valid;
+ return valid;
+}
+
+function lightSortedNames(){
+ return SCAN.map(eff).sort((a,b)=>order[a[0]]-order[b[0]]).map(x=>x[1]);
+}
+
+function normalizedStockOrder(){
+ const names=SCAN.map(x=>x[1]);
+ const base=stockOrder.length?stockOrder:lightSortedNames();
+ const valid=base.filter(n=>names.includes(n));
+ for(const n of lightSortedNames()) if(!valid.includes(n)) valid.push(n);
+ stockOrder=valid;
+ return valid;
+}
+
+function applySecOrder(){
+ const list=document.getElementById("sec-list");
+ const map=new Map([...list.querySelectorAll(":scope > section[data-sec]")].map(el=>[el.dataset.sec,el]));
+ const ord=normalizedSecOrder();
+ ord.forEach((k,i)=>{
+  const el=map.get(k);
+  if(!el) return;
+  list.appendChild(el);
+  el.draggable=editing;
+  const up=el.querySelector('[data-sec-mv="-1"]');
+  const dn=el.querySelector('[data-sec-mv="1"]');
+  if(up) up.disabled=i===0;
+  if(dn) dn.disabled=i===ord.length-1;
+ });
+}
+
+function moveSec(key,delta){
+ const ord=normalizedSecOrder();
+ const i=ord.indexOf(key), j=i+delta;
+ if(i<0||j<0||j>=ord.length) return;
+ [ord[i],ord[j]]=[ord[j],ord[i]];
+ secOrder=ord;
+ persist();
+ applySecOrder();
+}
+
+function moveSecTo(srcKey,dstKey){
+ if(!srcKey||!dstKey||srcKey===dstKey) return;
+ const ord=normalizedSecOrder().filter(k=>k!==srcKey);
+ const idx=ord.indexOf(dstKey);
+ if(idx<0) return;
+ ord.splice(idx,0,srcKey);
+ secOrder=ord;
+ persist();
+ applySecOrder();
+}
+
+function renderScan(){
+ const wrap=document.getElementById("scan");
+ const map=new Map(SCAN.map(r=>[r[1],r]));
+ const list=stockMode==="custom"
+  ? normalizedStockOrder().map(n=>map.get(n)).filter(Boolean).map(eff)
+  : SCAN.map(eff).sort((a,b)=>order[a[0]]-order[b[0]]);
+ wrap.classList.toggle("custom-ctl",stockMode==="custom");
+ document.querySelectorAll("#scanSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===stockMode));
+ wrap.innerHTML=list.map(([l,n,c,why,,sh],i)=>`<div class="card" data-stock="${n.replace(/"/g,'&quot;')}" draggable="${editing||stockMode==="custom"}" style="--c:${LT[l][1]}">
+  <div class="card-ctl">
+    <span class="card-drag">⋮⋮ 拖曳排序</span>
+    <span class="move-btns">
+      <button type="button" class="mv" data-stk-mv="-1" aria-label="往前移 ${n}" ${i===0?"disabled":""}>↑</button>
+      <button type="button" class="mv" data-stk-mv="1" aria-label="往後移 ${n}" ${i===list.length-1?"disabled":""}>↓</button>
+    </span>
+  </div>
+  <span class="dot"></span><span class="n">${n}<span class="l">${LT[l][0]}</span></span><span class="c">${c}</span><span class="w">${why}</span>${shortTags(sh)}
+ </div>`).join("");
+ bindCardEvents();
+}
+
+function ensureCustomStock(){
+ if(stockMode!=="custom"){
+  stockOrder=lightSortedNames();
+  stockMode="custom";
+ }
+}
+
+function moveStock(name,delta){
+ ensureCustomStock();
+ const ord=normalizedStockOrder();
+ const i=ord.indexOf(name), j=i+delta;
+ if(i<0||j<0||j>=ord.length) return;
+ [ord[i],ord[j]]=[ord[j],ord[i]];
+ stockOrder=ord;
+ persist();
+ renderScan();
+}
+
+function moveStockTo(srcName,dstName){
+ if(!srcName||!dstName||srcName===dstName) return;
+ ensureCustomStock();
+ const ord=normalizedStockOrder().filter(n=>n!==srcName);
+ const idx=ord.indexOf(dstName);
+ if(idx<0) return;
+ ord.splice(idx,0,srcName);
+ stockOrder=ord;
+ persist();
+ renderScan();
+}
+
+let dragStock=null;
+function bindCardEvents(){
+ document.querySelectorAll("#scan .card").forEach(card=>{
+  const name=card.dataset.stock;
+  card.querySelectorAll("[data-stk-mv]").forEach(btn=>{
+   btn.onclick=e=>{e.stopPropagation();moveStock(name,Number(btn.dataset.stkMv));};
+  });
+  card.ondragstart=e=>{
+   if(!editing&&stockMode!=="custom"){e.preventDefault();return;}
+   dragStock=name;
+   card.classList.add("dragging");
+   e.dataTransfer.effectAllowed="move";
+   try{e.dataTransfer.setData("text/plain","stock:"+name);}catch(_){}
+  };
+  card.ondragend=()=>{dragStock=null;card.classList.remove("dragging");document.querySelectorAll("#scan .drag-over").forEach(x=>x.classList.remove("drag-over"));};
+  card.ondragover=e=>{if(!dragStock||dragStock===name) return;e.preventDefault();card.classList.add("drag-over");};
+  card.ondragleave=()=>card.classList.remove("drag-over");
+  card.ondrop=e=>{if(!dragStock||dragStock===name) return;e.preventDefault();card.classList.remove("drag-over");moveStockTo(dragStock,name);};
+ });
+}
+
+let dragSec=null;
+function bindSecEvents(){
+ document.querySelectorAll("#sec-list > section[data-sec]").forEach(sec=>{
+  const key=sec.dataset.sec;
+  sec.querySelectorAll("[data-sec-mv]").forEach(btn=>{
+   btn.onclick=e=>{e.stopPropagation();moveSec(key,Number(btn.dataset.secMv));};
+  });
+  sec.ondragstart=e=>{
+   if(!editing||dragStock){return;}
+   if(e.target.closest&&e.target.closest(".card")) return;
+   dragSec=key;
+   sec.classList.add("dragging");
+   e.dataTransfer.effectAllowed="move";
+   try{e.dataTransfer.setData("text/plain","sec:"+key);}catch(_){}
+  };
+  sec.ondragend=()=>{dragSec=null;sec.classList.remove("dragging");document.querySelectorAll("#sec-list .drag-over").forEach(x=>x.classList.remove("drag-over"));};
+  sec.ondragover=e=>{if(!dragSec||dragSec===key) return;e.preventDefault();sec.classList.add("drag-over");};
+  sec.ondragleave=()=>sec.classList.remove("drag-over");
+  sec.ondrop=e=>{if(!dragSec||dragSec===key) return;e.preventDefault();sec.classList.remove("drag-over");moveSecTo(dragSec,key);};
+ });
+}
+
+function setEditing(on){
+ editing=on;
+ document.body.classList.toggle("editing",on);
+ const eb=document.getElementById("editBtn");
+ eb.setAttribute("aria-pressed",String(on));
+ eb.textContent=on?"✓ 完成排列":"⇅ 排列版面";
+ if(!canStore){
+  document.getElementById("editTip").textContent="拖曳或點 ↑ ↓ 調整順序。目前預覽環境無法本機記住設定，排好後可點「複製目前排法」傳給飽隊長固定成預設。";
+ }
+ applySecOrder();
+ renderScan();
+}
+
+const pct=x=>(x>0?"+":"")+x.toFixed(1)+"%";
+const money=x=>x?Math.round(x/1000).toLocaleString()+" 千":"—";
+function btn(el,items,cur,fn){el.innerHTML=items.map(([k,t,dis])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}" ${dis?"disabled":""}>${t}</button>`).join("");el.querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.k));}
+function render(){
+ const s=D[st.s];
+ if(!s.p[st.p])st.p=Object.keys(s.p)[0];
+ btn(document.getElementById("stk"),Object.keys(D).map(k=>[k,D[k].name]),st.s,k=>{st.s=k;render();});
+ const pers=st.s==="SNDK"?[["all","全部 1.8 年"]]:[["5","近 5 年"],["3","近 3 年"]];
+ btn(document.getElementById("per"),pers,st.p,k=>{st.p=k;render();});
+ const P=s.p[st.p];
+ document.getElementById("meta").textContent=`${s.name}｜${P.range}｜${s.tw?"已計台股手續費與證交稅":"美股，未計交易成本"}`;
+ const maxR=Math.max(...P.r.map(r=>Math.abs(r[2])));
+ const maxD=Math.max(...P.r.map(r=>Math.abs(r[4])));
+ document.getElementById("rows").innerHTML=P.r.map((r,i)=>{
+  const rw=Math.abs(r[2])/maxR*60, dw=Math.abs(r[4])/maxD*50;
+  return `<div class="row${i===5?" bh":""}"><div class="nm">${N[i]}<small>${SUB[i]}</small></div>
+  <div class="side l"><div class="bar" style="width:${dw}%"></div><span class="v" style="right:calc(${dw}% + 4px)">${pct(r[4])}</span></div>
+  <div class="side r"><div class="bar${r[2]<0?" neg":""}" style="width:${Math.max(rw,.8)}%"></div><span class="v ${r[2]<0?"neg":""}" style="left:calc(${Math.max(rw,.8)}% + 5px)">${pct(r[2])}</span></div></div>`;}).join("");
+ document.getElementById("take").textContent=TAKE[st.s+"|"+st.p]+" 負報酬用空心紅框表示。";
+ document.querySelector("#tbl tbody").innerHTML=P.r.map((r,i)=>`<tr><td data-l="策略">${N[i]}</td><td data-l="交易次數">${r[0]}</td><td data-l="勝率">${r[1]}%</td><td data-l="年化" class="${r[3]<0?"neg":"pos"}">${pct(r[3])}</td><td data-l="持倉時間">${r[5]}%</td><td data-l="交易成本">${money(r[6])}</td></tr>`).join("");
+}
+
+function renderCount(){document.getElementById("count").innerHTML=["g","y","r"].map(k=>`<div style="color:${LT[k][1]}"><b>${SCAN.map(eff).filter(x=>x[0]===k).length}</b>${LT[k][0]}</div>`).join("");
+ document.querySelectorAll("#trendSel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ma===trendMa));
+ const tn=document.getElementById("trendNote");if(tn)tn.textContent=TREND_NOTE[trendMa];}
+renderCount();
+document.querySelectorAll("#trendSel button").forEach(b=>b.onclick=()=>{trendMa=b.dataset.ma;try{localStorage.setItem("stock-page-trend-ma",trendMa);}catch(e){}renderCount();renderScan();if(typeof render50==="function")render50();});
+document.getElementById("editBtn").onclick=()=>setEditing(!editing);
+document.getElementById("doneEditBtn").onclick=()=>setEditing(false);
+document.getElementById("resetOrderBtn").onclick=()=>{
+ secOrder=DEFAULT_SEC_ORDER.slice();
+ stockOrder=DEFAULT_STOCK_ORDER.slice();
+ stockMode=DEFAULT_STOCK_ORDER.length?"custom":"light";
+ clearPref();
+ applySecOrder();
+ renderScan();
+ showToast("已恢復預設排列");
+};
+document.getElementById("copyOrderBtn").onclick=async()=>{
+ const labels=new Map([...document.querySelectorAll("#sec-list > section[data-sec]")].map(el=>[el.dataset.sec,el.dataset.label]));
+ const secText=normalizedSecOrder().map(k=>labels.get(k)||k).join(" → ");
+ const stkText=stockMode==="custom"?normalizedStockOrder().join("、"):"依燈號（綠→黃→紅）";
+ const txt=`區塊順序：${secText}\n個股順序：${stkText}`;
+ try{
+  await navigator.clipboard.writeText(txt);
+  showToast("已複製排法，貼給飽隊長即可固定");
+ }catch(e){
+  window.prompt("請複製以下排法：",txt);
+ }
+};
+document.querySelectorAll("#scanSort button").forEach(b=>b.onclick=()=>{
+ stockMode=b.dataset.mode;
+ if(stockMode==="custom"&&!stockOrder.length) stockOrder=lightSortedNames();
+ persist();
+ renderScan();
+});
+
+bindSecEvents();
+applySecOrder();
+renderScan();
+render();
+
+/*SENT*/const SENT={"as_of":"2026-12-09","score":20.6,"level":"fear","label":"恐慌","levels":[{"key":"extreme_fear","label":"極度恐慌","min":0,"max":20.0},{"key":"fear","label":"恐慌","min":20,"max":40.0},{"key":"neutral","label":"中性","min":40,"max":60.0},{"key":"greed","label":"貪婪","min":60,"max":80.0},{"key":"extreme_greed","label":"極度貪婪","min":80,"max":100}],"comps":[{"key":"us_vix","name":"美股 VIX","raw":20.73,"unit":"點","score":29.5,"weight_used":22.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越恐慌（分數反轉）"},{"key":"tw_vol","name":"台股波動（台指 VIX／加權實現波動）","raw":60.49,"unit":"%（年化）","score":1.5,"weight_used":20.0,"date":"2026-12-09","status":"ok","note":"台指 VIX 本機歷史只有 68 天（\u003c 2 年），改用加權指數 20 日實現波動率計分；台指 VIX 原始值見 tw_vix","direction":"越高越恐慌（分數反轉）"},{"key":"twii_bias20","name":"加權指數 20 日乖離","raw":-3.36,"unit":"%","score":10.2,"weight_used":8.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越貪婪"},{"key":"twii_bias60","name":"加權指數 60 日乖離","raw":-12.8,"unit":"%","score":1.4,"weight_used":8.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越貪婪"},{"key":"twii_bias240","name":"加權指數 240 日乖離","raw":-3.57,"unit":"%","score":17.5,"weight_used":8.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越貪婪"},{"key":"spx_bias20","name":"S&P 500 20 日乖離","raw":-0.88,"unit":"%","score":26.3,"weight_used":8.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越貪婪"},{"key":"spx_bias60","name":"S&P 500 60 日乖離","raw":-3.99,"unit":"%","score":12.1,"weight_used":8.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越貪婪"},{"key":"spx_bias240","name":"S&P 500 240 日乖離","raw":-0.52,"unit":"%","score":21.4,"weight_used":8.0,"date":"2026-12-09","status":"ok","note":"","direction":"越高越貪婪"},{"key":"tw_pcr","name":"台指選擇權 Put/Call 成交量比（5 日平均）","raw":90.43,"unit":"%","score":91.4,"weight_used":10.0,"date":"2026-12-10","status":"ok","note":"","direction":"越高越恐慌（分數反轉）"}],"hist":[["2025-12-09",51.4],["2025-12-10",57.6],["2025-12-11",57.3],["2025-12-12",52.8],["2025-12-15",49.8],["2025-12-16",47.8],["2025-12-17",42.0],["2025-12-18",45.3],["2025-12-19",57.9],["2025-12-22",58.3],["2025-12-23",59.9],["2025-12-24",64.6],["2025-12-26",64.5],["2025-12-29",63.0],["2025-12-30",63.5],["2025-12-31",63.4],["2026-01-02",64.7],["2026-01-05",63.1],["2026-01-06",66.7],["2026-01-07",64.3],["2026-01-08",64.2],["2026-01-09",69.3],["2026-01-12",70.5],["2026-01-13",68.3],["2026-01-14",65.7],["2026-01-15",71.1],["2026-01-16",68.9],["2026-01-19",71.2],["2026-01-20",57.6],["2026-01-21",61.6],["2026-01-22",63.1],["2026-01-23",61.3],["2026-01-26",61.8],["2026-01-27",62.2],["2026-01-28",61.9],["2026-01-29",60.4],["2026-01-30",55.7],["2026-02-02",61.0],["2026-02-03",57.4],["2026-02-04",55.8],["2026-02-05",44.9],["2026-02-06",49.4],["2026-02-09",54.7],["2026-02-10",55.7],["2026-02-11",57.3],["2026-02-12",49.1],["2026-02-13",49.5],["2026-02-17",50.1],["2026-02-18",51.8],["2026-02-19",50.5],["2026-02-20",53.4],["2026-02-23",47.6],["2026-02-24",48.3],["2026-02-25",52.9],["2026-02-26",50.8],["2026-02-27",47.7],["2026-03-02",46.5],["2026-03-03",41.9],["2026-03-04",39.5],["2026-03-05",39.6],["2026-03-06",34.4],["2026-03-09",31.7],["2026-03-10",32.2],["2026-03-11",35.3],["2026-03-12",28.9],["2026-03-13",27.3],["2026-03-16",27.5],["2026-03-17",30.3],["2026-03-18",29.8],["2026-03-19",27.8],["2026-03-20",24.1],["2026-03-23",22.6],["2026-03-24",22.9],["2026-03-25",27.2],["2026-03-26",23.0],["2026-03-27",20.7],["2026-03-30",18.0],["2026-03-31",21.8],["2026-04-01",26.6],["2026-04-02",24.8],["2026-04-06",25.4],["2026-04-07",25.5],["2026-04-08",41.9],["2026-04-09",44.8],["2026-04-10",46.8],["2026-04-13",47.9],["2026-04-14",51.4],["2026-04-15",53.4],["2026-04-16",53.6],["2026-04-17",56.9],["2026-04-20",55.6],["2026-04-21",53.5],["2026-04-22",55.9],["2026-04-23",56.8],["2026-04-24",55.7],["2026-04-27",56.1],["2026-04-28",56.3],["2026-04-29",54.7],["2026-04-30",58.8],["2026-05-01",58.7],["2026-05-04",54.6],["2026-05-05",57.8],["2026-05-06",59.7],["2026-05-07",61.0],["2026-05-08",61.2],["2026-05-11",58.9],["2026-05-12",58.9],["2026-05-13",59.4],["2026-05-14",61.4],["2026-05-15",55.1],["2026-05-18",55.1],["2026-05-19",50.3],["2026-05-20",54.1],["2026-05-21",57.7],["2026-05-22",59.8],["2026-05-25",59.4],["2026-05-26",59.0],["2026-05-27",60.7],["2026-05-28",62.7],["2026-05-29",63.5],["2026-06-01",63.6],["2026-06-02",64.3],["2026-06-03",60.6],["2026-06-04",62.9],["2026-06-05",47.2],["2026-06-08",50.4],["2026-06-09",49.6],["2026-06-10",39.6],["2026-06-11",44.2],["2026-06-12",49.8],["2026-06-15",56.5],["2026-06-16",53.9],["2026-06-17",45.7],["2026-06-18",53.3],["2026-06-22",50.3],["2026-06-23",42.6],["2026-06-24",44.3],["2026-06-25",45.3],["2026-06-26",43.2],["2026-06-29",49.0],["2026-06-30",51.2],["2026-07-01",50.5],["2026-07-02",50.8],["2026-07-03",50.4],["2026-07-06",54.3],["2026-07-07",53.5],["2026-07-08",52.6],["2026-07-09",56.3],["2026-07-10",58.5],["2026-07-13",50.8],["2026-07-14",51.0],["2026-07-15",54.2],["2026-07-16",49.7],["2026-07-17",36.5],["2026-07-20",36.6],["2026-07-21",41.8],["2026-07-22",44.6],["2026-07-23",36.2],["2026-07-24",32.0],["2026-07-27",30.4],["2026-07-28",31.6],["2026-07-29",25.6],["2026-07-30",35.1],["2026-07-31",41.9],["2026-08-03",47.8],["2026-08-04",50.2],["2026-08-05",54.9],["2026-08-06",52.9],["2026-08-07",54.1],["2026-08-10",54.1],["2026-08-11",53.2],["2026-08-12",56.2],["2026-08-13",58.8],["2026-08-14",58.0],["2026-08-17",53.4],["2026-08-18",48.0],["2026-08-19",47.7],["2026-08-20",42.9],["2026-08-21",46.5],["2026-08-24",42.5],["2026-08-25",45.3],["2026-08-26",47.9],["2026-08-27",50.6],["2026-08-28",59.5],["2026-08-31",55.3],["2026-09-01",52.6],["2026-09-02",55.1],["2026-09-03",60.0],["2026-09-04",60.4],["2026-09-07",60.8],["2026-09-08",57.9],["2026-09-09",52.8],["2026-09-10",48.3],["2026-09-11",50.5],["2026-09-14",46.9],["2026-09-15",44.9],["2026-09-16",45.3],["2026-09-17",52.2],["2026-09-18",55.0],["2026-09-21",60.2],["2026-09-22",61.6],["2026-09-23",59.5],["2026-09-24",56.5],["2026-09-25",59.5],["2026-09-28",54.5],["2026-09-29",52.4],["2026-09-30",54.8],["2026-10-01",58.6],["2026-10-02",65.7],["2026-10-05",69.1],["2026-10-06",71.2],["2026-10-07",71.0],["2026-10-08",67.0],["2026-10-09",70.1],["2026-10-12",67.0],["2026-10-13",61.6],["2026-10-14",57.1],["2026-10-15",49.2],["2026-10-16",40.9],["2026-10-19",43.5],["2026-10-20",41.7],["2026-10-21",45.2],["2026-10-22",34.9],["2026-10-23",33.4],["2026-10-26",36.5],["2026-10-27",38.8],["2026-10-28",42.3],["2026-10-29",43.3],["2026-10-30",34.8],["2026-11-02",31.7],["2026-11-03",30.0],["2026-11-04",39.6],["2026-11-05",22.1],["2026-11-06",21.0],["2026-11-09",28.8],["2026-11-10",29.7],["2026-11-11",36.8],["2026-11-12",30.5],["2026-11-13",27.8],["2026-11-16",17.2],["2026-11-17",18.0],["2026-11-18",19.1],["2026-11-19",15.7],["2026-11-20",12.4],["2026-11-23",16.9],["2026-11-24",17.9],["2026-11-25",16.0],["2026-11-26",17.1],["2026-11-27",21.0],["2026-11-30",27.6],["2026-12-01",32.7],["2026-12-02",32.4],["2026-12-03",31.8],["2026-12-04",19.6],["2026-12-07",14.4],["2026-12-08",18.9],["2026-12-09",20.6]],"bt":{"extreme_fear":{"twii20":[0.023,0.6456,24],"twii60":[0.0458,0.6582,14],"spx20":[0.0283,0.6892,26],"spx60":[0.061,0.749,14]},"fear":{"twii20":[0.0097,0.6167,73],"twii60":[0.0465,0.6891,36],"spx20":[0.009,0.6422,79],"spx60":[0.0347,0.7434,37]},"neutral":{"twii20":[0.0118,0.6276,117],"twii60":[0.0328,0.702,49],"spx20":[0.0088,0.6845,121],"spx60":[0.0301,0.7595,51]},"greed":{"twii20":[0.0088,0.6208,105],"twii60":[0.0287,0.6991,45],"spx20":[0.0085,0.6711,108],"spx60":[0.0238,0.7737,45]},"extreme_greed":{"twii20":[-0.0073,0.439,23],"twii60":[0.0063,0.5671,14],"spx20":[0.0058,0.6325,22],"spx60":[0.0152,0.7349,14]},"all":{"twii20":[0.0102,0.6159,180],"twii60":[0.0334,0.6896,60],"spx20":[0.0099,0.6704,186],"spx60":[0.0302,0.7597,62]}},"start":"2012-02-17","verdict":"加權指數 20 日：極度恐慌比全期平均 +1.3 個百分點（非重疊 24 段 +0.6，t≈0.4，不顯著）；極度貪婪比全期平均 -1.8 個百分點（非重疊 23 段 -0.4，t≈-0.5，不顯著）。加權指數 60 日：極度恐慌比全期平均 +1.2 個百分點（非重疊 14 段 +2.7，t≈0.7，不顯著）；極度貪婪比全期平均 -2.7 個百分點（非重疊 14 段 -1.2，t≈-1.0，不顯著）。S&P 500 20 日：極度恐慌比全期平均 +1.8 個百分點（非重疊 26 段 +0.4，t≈0.3，不顯著）；極度貪婪比全期平均 -0.4 個百分點（非重疊 22 段 -0.1，t≈-0.2，不顯著）。S&P 500 60 日：極度恐慌比全期平均 +3.1 個百分點（非重疊 14 段 +0.6，t≈0.3，不顯著）；極度貪婪比全期平均 -1.5 個百分點（非重疊 14 段 +0.4，t≈0.4，不顯著）"};/*/SENT*/
+/*RISK*/const RISK={"as_of":"2026-12-10","fx":33.05,"assets":[{"symbol":"2330","name":"台積電","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":2110.0,"date":"2026-12-10","vol_annual":0.352363,"beta_twii":0.976983,"beta_spx":1.978115,"max_drawdown_1y":-0.226306,"drawdown_from_1y_high":-0.181048},{"symbol":"2454","name":"聯發科","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":3795.0,"date":"2026-12-10","vol_annual":0.691997,"beta_twii":1.527687,"beta_spx":3.043171,"max_drawdown_1y":-0.366131,"drawdown_from_1y_high":-0.28193},{"symbol":"2316","name":"楠梓電","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":135.0,"date":"2026-12-10","vol_annual":0.734313,"beta_twii":1.368797,"beta_spx":2.738004,"max_drawdown_1y":-0.60645,"drawdown_from_1y_high":-0.418718},{"symbol":"NVDA","name":"NVIDIA","type":"stock","market":"us","currency":"USD","industry":"半導體業","leverage":1.0,"price":132.82,"date":"2026-12-09","vol_annual":0.53135,"beta_twii":0.964186,"beta_spx":2.47919,"max_drawdown_1y":-0.475297,"drawdown_from_1y_high":-0.443938},{"symbol":"SNDK","name":"SanDisk","type":"stock","market":"us","currency":"USD","industry":"半導體業","leverage":1.0,"price":93.42,"date":"2026-12-09","vol_annual":1.14936,"beta_twii":2.240917,"beta_spx":3.808985,"max_drawdown_1y":-0.747803,"drawdown_from_1y_high":-0.679931},{"symbol":"AAPL","name":"Apple","type":"stock","market":"us","currency":"USD","industry":"電腦及週邊設備業","leverage":1.0,"price":352.27,"date":"2026-12-09","vol_annual":0.249276,"beta_twii":0.060558,"beta_spx":0.574473,"max_drawdown_1y":-0.127062,"drawdown_from_1y_high":-0.017488},{"symbol":"0050","name":"元大台灣50","type":"etf","market":"tw","currency":"TWD","industry":"ETF（台股大盤）","leverage":1.0,"price":91.1,"date":"2026-12-10","vol_annual":0.344183,"beta_twii":1.031076,"beta_spx":2.069206,"max_drawdown_1y":-0.275107,"drawdown_from_1y_high":-0.218026},{"symbol":"00631L","name":"元大台灣50正2","type":"etf","market":"tw","currency":"TWD","industry":"ETF（台股大盤）","leverage":2.0,"price":24.57,"date":"2026-12-10","vol_annual":0.683387,"beta_twii":2.048647,"beta_spx":4.065009,"max_drawdown_1y":-0.492958,"drawdown_from_1y_high":-0.413464},{"symbol":"2317","name":"鴻海","type":"stock","market":"tw","currency":"TWD","industry":"其他電子業","leverage":1.0,"price":213.0,"date":"2026-12-10","vol_annual":0.404214,"beta_twii":0.950065,"beta_spx":1.933932,"max_drawdown_1y":-0.31348,"drawdown_from_1y_high":-0.290152},{"symbol":"2308","name":"台達電","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":1045.0,"date":"2026-12-10","vol_annual":0.659482,"beta_twii":1.629146,"beta_spx":3.135106,"max_drawdown_1y":-0.64099,"drawdown_from_1y_high":-0.583149},{"symbol":"3711","name":"日月光投控","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":536.0,"date":"2026-12-10","vol_annual":0.673619,"beta_twii":1.67178,"beta_spx":3.527578,"max_drawdown_1y":-0.400262,"drawdown_from_1y_high":-0.296588},{"symbol":"1303","name":"南亞","type":"stock","market":"tw","currency":"TWD","industry":"塑膠工業","leverage":1.0,"price":247.0,"date":"2026-12-10","vol_annual":0.860076,"beta_twii":1.684678,"beta_spx":3.348223,"max_drawdown_1y":-0.409742,"drawdown_from_1y_high":-0.292264},{"symbol":"2383","name":"台光電","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":3970.0,"date":"2026-12-10","vol_annual":0.747337,"beta_twii":1.652616,"beta_spx":3.121351,"max_drawdown_1y":-0.55546,"drawdown_from_1y_high":-0.371948},{"symbol":"2881","name":"富邦金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":123.0,"date":"2026-12-10","vol_annual":0.336854,"beta_twii":0.531731,"beta_spx":0.88046,"max_drawdown_1y":-0.240741,"drawdown_from_1y_high":-0.240741},{"symbol":"2891","name":"中信金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":60.3,"date":"2026-12-10","vol_annual":0.328057,"beta_twii":0.420395,"beta_spx":0.654482,"max_drawdown_1y":-0.233799,"drawdown_from_1y_high":-0.233799},{"symbol":"3037","name":"欣興","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":671.0,"date":"2026-12-10","vol_annual":0.85529,"beta_twii":1.822818,"beta_spx":3.742543,"max_drawdown_1y":-0.594717,"drawdown_from_1y_high":-0.493585},{"symbol":"2303","name":"聯電","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":88.1,"date":"2026-12-10","vol_annual":0.707806,"beta_twii":1.33929,"beta_spx":2.55264,"max_drawdown_1y":-0.542441,"drawdown_from_1y_high":-0.497996},{"symbol":"2882","name":"國泰金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":95.6,"date":"2026-12-10","vol_annual":0.356517,"beta_twii":0.583312,"beta_spx":0.936145,"max_drawdown_1y":-0.196567,"drawdown_from_1y_high":-0.179399},{"symbol":"2887","name":"台新新光金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":32.1,"date":"2026-12-10","vol_annual":0.365421,"beta_twii":0.564956,"beta_spx":1.091033,"max_drawdown_1y":-0.28491,"drawdown_from_1y_high":-0.277027},{"symbol":"3017","name":"奇鋐","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":2535.0,"date":"2026-12-10","vol_annual":0.733272,"beta_twii":1.440005,"beta_spx":2.781982,"max_drawdown_1y":-0.401628,"drawdown_from_1y_high":-0.312076},{"symbol":"2382","name":"廣達","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":268.0,"date":"2026-12-10","vol_annual":0.418791,"beta_twii":0.75451,"beta_spx":1.619925,"max_drawdown_1y":-0.369883,"drawdown_from_1y_high":-0.329876},{"symbol":"2885","name":"元大金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":62.2,"date":"2026-12-10","vol_annual":0.332781,"beta_twii":0.614074,"beta_spx":1.624098,"max_drawdown_1y":-0.20436,"drawdown_from_1y_high":-0.152589},{"symbol":"2345","name":"智邦","type":"stock","market":"tw","currency":"TWD","industry":"通信網路業","leverage":1.0,"price":1685.0,"date":"2026-12-10","vol_annual":0.71672,"beta_twii":1.501977,"beta_spx":3.001272,"max_drawdown_1y":-0.549201,"drawdown_from_1y_high":-0.382441},{"symbol":"2327","name":"國巨","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":367.5,"date":"2026-12-10","vol_annual":0.797596,"beta_twii":1.700051,"beta_spx":3.646423,"max_drawdown_1y":-0.740351,"drawdown_from_1y_high":-0.677632},{"symbol":"2884","name":"玉山金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":39.7,"date":"2026-12-10","vol_annual":0.261549,"beta_twii":0.226049,"beta_spx":0.485667,"max_drawdown_1y":-0.229146,"drawdown_from_1y_high":-0.20201},{"symbol":"2360","name":"致茂","type":"stock","market":"tw","currency":"TWD","industry":"其他電子業","leverage":1.0,"price":1120.0,"date":"2026-12-10","vol_annual":0.77053,"beta_twii":1.592221,"beta_spx":3.424555,"max_drawdown_1y":-0.64387,"drawdown_from_1y_high":-0.569725},{"symbol":"2886","name":"兆豐金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":46.45,"date":"2026-12-10","vol_annual":0.263777,"beta_twii":0.188902,"beta_spx":0.271485,"max_drawdown_1y":-0.1787,"drawdown_from_1y_high":-0.161552},{"symbol":"2357","name":"華碩","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":768.0,"date":"2026-12-10","vol_annual":0.448139,"beta_twii":0.806728,"beta_spx":1.601251,"max_drawdown_1y":-0.268293,"drawdown_from_1y_high":-0.250732},{"symbol":"2412","name":"中華電","type":"stock","market":"tw","currency":"TWD","industry":"通信網路業","leverage":1.0,"price":169.0,"date":"2026-12-10","vol_annual":0.137195,"beta_twii":-0.030883,"beta_spx":-0.252278,"max_drawdown_1y":-0.056999,"drawdown_from_1y_high":0.0},{"symbol":"2890","name":"永豐金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":36.5,"date":"2026-12-10","vol_annual":0.327214,"beta_twii":0.485274,"beta_spx":0.772445,"max_drawdown_1y":-0.246237,"drawdown_from_1y_high":-0.215054},{"symbol":"3443","name":"創意","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":6570.0,"date":"2026-12-10","vol_annual":0.80918,"beta_twii":1.64686,"beta_spx":4.001434,"max_drawdown_1y":-0.422337,"drawdown_from_1y_high":-0.236934},{"symbol":"2883","name":"凱基金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":28.9,"date":"2026-12-10","vol_annual":0.369998,"beta_twii":0.64007,"beta_spx":1.072341,"max_drawdown_1y":-0.28801,"drawdown_from_1y_high":-0.285538},{"symbol":"2408","name":"南亞科","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":325.0,"date":"2026-12-10","vol_annual":0.908739,"beta_twii":1.802247,"beta_spx":3.854359,"max_drawdown_1y":-0.512891,"drawdown_from_1y_high":-0.401473},{"symbol":"6669","name":"緯穎","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":1480.0,"date":"2026-12-10","vol_annual":0.617215,"beta_twii":1.177523,"beta_spx":2.771662,"max_drawdown_1y":-0.493307,"drawdown_from_1y_high":-0.434034},{"symbol":"3231","name":"緯創","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":156.5,"date":"2026-12-10","vol_annual":0.476924,"beta_twii":0.941351,"beta_spx":2.271305,"max_drawdown_1y":-0.257576,"drawdown_from_1y_high":-0.209596},{"symbol":"3653","name":"健策","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":5100.0,"date":"2026-12-10","vol_annual":0.80691,"beta_twii":1.242611,"beta_spx":2.878588,"max_drawdown_1y":-0.48855,"drawdown_from_1y_high":-0.292158},{"symbol":"2059","name":"川湖","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":6525.0,"date":"2026-12-10","vol_annual":0.738426,"beta_twii":1.256094,"beta_spx":2.945087,"max_drawdown_1y":-0.629988,"drawdown_from_1y_high":-0.548724},{"symbol":"2344","name":"華邦電","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":109.0,"date":"2026-12-10","vol_annual":0.866409,"beta_twii":1.636615,"beta_spx":3.46434,"max_drawdown_1y":-0.590792,"drawdown_from_1y_high":-0.499958},{"symbol":"3008","name":"大立光","type":"stock","market":"tw","currency":"TWD","industry":"光電業","leverage":1.0,"price":4275.0,"date":"2026-12-10","vol_annual":0.71205,"beta_twii":1.172056,"beta_spx":2.558694,"max_drawdown_1y":-0.536492,"drawdown_from_1y_high":-0.452625},{"symbol":"2892","name":"第一金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":36.25,"date":"2026-12-10","vol_annual":0.250346,"beta_twii":0.278554,"beta_spx":0.42388,"max_drawdown_1y":-0.214126,"drawdown_from_1y_high":-0.18722},{"symbol":"2301","name":"光寶科","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":211.0,"date":"2026-12-10","vol_annual":0.654427,"beta_twii":1.42336,"beta_spx":3.221529,"max_drawdown_1y":-0.447244,"drawdown_from_1y_high":-0.335433},{"symbol":"2880","name":"華南金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":41.45,"date":"2026-12-10","vol_annual":0.345692,"beta_twii":0.307244,"beta_spx":0.528788,"max_drawdown_1y":-0.223097,"drawdown_from_1y_high":-0.201349},{"symbol":"1216","name":"統一","type":"stock","market":"tw","currency":"TWD","industry":"食品工業","leverage":1.0,"price":78.7,"date":"2026-12-10","vol_annual":0.198573,"beta_twii":0.009514,"beta_spx":-0.071699,"max_drawdown_1y":-0.146584,"drawdown_from_1y_high":-0.029593},{"symbol":"4958","name":"臻鼎-KY","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":344.0,"date":"2026-12-10","vol_annual":0.802854,"beta_twii":1.513313,"beta_spx":3.12441,"max_drawdown_1y":-0.520124,"drawdown_from_1y_high":-0.467492},{"symbol":"6446","name":"藥華藥","type":"stock","market":"tw","currency":"TWD","industry":"生技醫療業","leverage":1.0,"price":1325.0,"date":"2026-12-10","vol_annual":0.588975,"beta_twii":0.639405,"beta_spx":1.707345,"max_drawdown_1y":-0.321767,"drawdown_from_1y_high":-0.164038},{"symbol":"2368","name":"金像電","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":719.0,"date":"2026-12-10","vol_annual":0.797761,"beta_twii":1.611048,"beta_spx":3.060314,"max_drawdown_1y":-0.521049,"drawdown_from_1y_high":-0.51566},{"symbol":"2395","name":"研華","type":"stock","market":"tw","currency":"TWD","industry":"電腦及週邊設備業","leverage":1.0,"price":674.0,"date":"2026-12-10","vol_annual":0.483661,"beta_twii":0.958929,"beta_spx":1.96894,"max_drawdown_1y":-0.297297,"drawdown_from_1y_high":-0.089189},{"symbol":"5880","name":"合庫金","type":"stock","market":"tw","currency":"TWD","industry":"金融保險業","leverage":1.0,"price":26.2,"date":"2026-12-10","vol_annual":0.178962,"beta_twii":0.201951,"beta_spx":0.28938,"max_drawdown_1y":-0.108434,"drawdown_from_1y_high":-0.098107},{"symbol":"8046","name":"南電","type":"stock","market":"tw","currency":"TWD","industry":"電子零組件業","leverage":1.0,"price":614.0,"date":"2026-12-10","vol_annual":0.882604,"beta_twii":1.588409,"beta_spx":3.055645,"max_drawdown_1y":-0.592027,"drawdown_from_1y_high":-0.592027},{"symbol":"2449","name":"京元電子","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":180.0,"date":"2026-12-10","vol_annual":0.717081,"beta_twii":1.54344,"beta_spx":2.973555,"max_drawdown_1y":-0.532544,"drawdown_from_1y_high":-0.464063},{"symbol":"2603","name":"長榮","type":"stock","market":"tw","currency":"TWD","industry":"航運業","leverage":1.0,"price":259.5,"date":"2026-12-10","vol_annual":0.339625,"beta_twii":0.359119,"beta_spx":0.637036,"max_drawdown_1y":-0.176534,"drawdown_from_1y_high":-0.054645},{"symbol":"3665","name":"貿聯-KY","type":"stock","market":"tw","currency":"TWD","industry":"其他電子業","leverage":1.0,"price":1435.0,"date":"2026-12-10","vol_annual":0.750132,"beta_twii":1.218864,"beta_spx":2.463393,"max_drawdown_1y":-0.553948,"drawdown_from_1y_high":-0.507628},{"symbol":"7769","name":"鴻勁","type":"stock","market":"tw","currency":"TWD","industry":"半導體業","leverage":1.0,"price":3055.0,"date":"2026-12-10","vol_annual":0.725274,"beta_twii":1.468006,"beta_spx":3.528541,"max_drawdown_1y":-0.645671,"drawdown_from_1y_high":-0.625441},{"symbol":"4904","name":"遠傳","type":"stock","market":"tw","currency":"TWD","industry":"通信網路業","leverage":1.0,"price":105.0,"date":"2026-12-10","vol_annual":0.222164,"beta_twii":0.013301,"beta_spx":-0.09538,"max_drawdown_1y":-0.13974,"drawdown_from_1y_high":-0.086957},{"symbol":"3045","name":"台灣大","type":"stock","market":"tw","currency":"TWD","industry":"通信網路業","leverage":1.0,"price":126.5,"date":"2026-12-10","vol_annual":0.163549,"beta_twii":-0.019931,"beta_spx":-0.114057,"max_drawdown_1y":-0.103704,"drawdown_from_1y_high":-0.062963},{"symbol":"6505","name":"台塑化","type":"stock","market":"tw","currency":"TWD","industry":"油電燃氣業","leverage":1.0,"price":83.7,"date":"2026-12-10","vol_annual":0.586903,"beta_twii":0.24686,"beta_spx":0.179542,"max_drawdown_1y":-0.34449,"drawdown_from_1y_high":-0.316735}],"csym":["2330","2454","2316","NVDA","SNDK","AAPL","0050","00631L","2317","2308","3711","1303","2383","2881","2891","3037","2303","2882","2887","3017","2382","2885","2345","2327","2884","2360","2886","2357","2412","2890","3443","2883","2408","6669","3231","3653","2059","2344","3008","2892","2301","2880","1216","4958","6446","2368","2395","5880","8046","2449","2603","3665","7769","4904","3045","6505","^TWII","^GSPC"],"corr":[[1.0,0.5413,0.48,0.1952,0.1763,-0.0884,0.9185,0.9012,0.6585,0.6576,0.6776,0.4741,0.592,0.431,0.3596,0.5333,0.4852,0.4365,0.4326,0.4854,0.4662,0.5262,0.5622,0.5237,0.2616,0.539,0.2421,0.4727,-0.0489,0.4208,0.5394,0.4445,0.4848,0.4936,0.5095,0.3747,0.4085,0.4666,0.4373,0.3333,0.5511,0.2521,0.0188,0.425,0.2455,0.5233,0.5295,0.3411,0.4107,0.5677,0.2432,0.4388,0.5547,0.0218,-0.0362,0.0082,0.9078,0.2428],[0.5413,1.0,0.4488,0.2432,0.2254,0.0301,0.7101,0.7093,0.5647,0.6165,0.6577,0.4568,0.5388,0.382,0.2978,0.5006,0.5209,0.4482,0.3457,0.5032,0.3987,0.4408,0.562,0.5825,0.1552,0.5079,0.1466,0.447,-0.0907,0.3064,0.5903,0.4397,0.4782,0.509,0.51,0.3973,0.4353,0.4858,0.3147,0.2259,0.5688,0.1342,-0.0697,0.4541,0.3249,0.5021,0.5159,0.1922,0.3829,0.5067,0.2238,0.3907,0.5118,-0.0753,-0.1343,0.1283,0.7274,0.3243],[0.48,0.4488,1.0,0.1691,0.2833,-0.0446,0.5909,0.6173,0.5008,0.5292,0.5537,0.4845,0.5482,0.3545,0.2279,0.5673,0.4485,0.3492,0.2684,0.4783,0.4039,0.4202,0.4983,0.5668,0.1036,0.4593,0.0518,0.3764,-0.1108,0.3077,0.4473,0.3608,0.4602,0.4388,0.4322,0.4123,0.4449,0.4321,0.4298,0.1743,0.4899,0.1203,-0.0423,0.5491,0.2771,0.532,0.4348,0.1553,0.4599,0.535,0.1927,0.3677,0.4869,-0.0769,-0.1006,0.0935,0.6283,0.1897],[0.1952,0.2432,0.1691,1.0,0.3983,0.0935,0.2413,0.235,0.1035,0.2435,0.1811,0.2705,0.2117,0.0091,-0.0658,0.1679,0.1935,0.019,0.0169,0.1625,0.2099,0.0634,0.2062,0.1853,-0.0127,0.1156,-0.0514,0.1447,0.0824,0.144,0.0821,0.0577,0.2569,0.2104,0.1698,0.0631,0.1976,0.2552,0.1426,0.0905,0.1891,0.0284,0.062,0.1851,0.1266,0.1877,0.2018,-0.0237,0.2023,0.0906,0.0877,0.0963,0.1427,0.0579,0.1076,0.1318,0.2383,0.7059],[0.1763,0.2254,0.2833,0.3983,1.0,-0.1036,0.2194,0.2162,0.1371,0.2691,0.18,0.2126,0.2055,0.0519,0.0467,0.2595,0.1854,0.0187,0.0612,0.1918,0.1176,0.0916,0.1284,0.2564,0.0217,0.2335,-0.0324,0.1098,-0.1025,0.1145,0.2354,0.0598,0.2616,0.1465,0.1398,0.1087,0.2171,0.2248,0.176,0.0606,0.1928,0.066,-0.0119,0.1728,0.1037,0.15,0.1463,0.0488,0.2021,0.2151,0.0149,0.055,0.249,-0.0386,-0.0146,0.0437,0.2412,0.4996],[-0.0884,0.0301,-0.0446,0.0935,-0.1036,1.0,-0.0583,-0.0593,-0.0323,-0.074,0.0291,0.0243,-0.0357,0.0359,-0.0133,-0.1134,0.0048,-0.0568,-0.043,0.0074,-0.034,0.0082,-0.0593,-0.0339,0.0493,-0.0482,-0.039,-0.0148,0.0729,-0.0301,-0.0385,0.0034,-0.08,0.055,-0.0403,0.0398,-0.0676,-0.0471,-0.0312,-0.0071,-0.038,-0.0208,0.0888,-0.0169,0.0332,-0.0312,0.0507,-0.002,-0.0981,0.0062,0.0698,0.0076,0.0309,0.0838,0.1087,0.061,-0.0523,0.3476],[0.9185,0.7101,0.5909,0.2413,0.2194,-0.0583,1.0,0.9847,0.7687,0.7861,0.7873,0.6145,0.6999,0.5094,0.4094,0.6657,0.596,0.5268,0.5029,0.6121,0.5661,0.6068,0.6686,0.648,0.2913,0.6463,0.2583,0.567,-0.0531,0.4909,0.6434,0.5539,0.6071,0.608,0.6329,0.4586,0.5282,0.6007,0.5084,0.3826,0.6886,0.2998,0.0032,0.5821,0.3382,0.6139,0.616,0.3732,0.5487,0.6763,0.3132,0.4959,0.6474,0.0302,-0.0437,0.1186,0.9797,0.3071],[0.9012,0.7093,0.6173,0.235,0.2162,-0.0593,0.9847,1.0,0.7719,0.788,0.7821,0.6376,0.6926,0.5163,0.427,0.667,0.6035,0.5467,0.5209,0.6163,0.5956,0.6165,0.6636,0.6555,0.3016,0.6543,0.2629,0.5834,-0.0427,0.4931,0.639,0.5666,0.6291,0.5988,0.6504,0.4817,0.5365,0.6142,0.5257,0.3964,0.6959,0.308,0.0332,0.5962,0.3459,0.6174,0.636,0.3886,0.5626,0.6844,0.3342,0.5028,0.6467,0.0442,-0.0178,0.1386,0.9803,0.2926],[0.6585,0.5647,0.5008,0.1035,0.1371,-0.0323,0.7687,0.7719,1.0,0.5959,0.5836,0.5058,0.4885,0.4828,0.4296,0.4597,0.4138,0.4638,0.4288,0.5025,0.6524,0.5277,0.4713,0.525,0.2491,0.4512,0.2695,0.6094,0.0051,0.4025,0.459,0.4617,0.5344,0.567,0.7231,0.3551,0.4278,0.5073,0.4131,0.3084,0.5598,0.3677,0.0426,0.4481,0.3044,0.4682,0.5611,0.3333,0.432,0.5341,0.2434,0.3879,0.5097,0.0794,-0.0118,0.1611,0.7723,0.1688],[0.6576,0.6165,0.5292,0.2435,0.2691,-0.074,0.7861,0.788,0.5959,1.0,0.7025,0.5396,0.6934,0.3387,0.2722,0.6563,0.5476,0.3756,0.3428,0.613,0.4887,0.4227,0.6353,0.5982,0.1646,0.691,0.0648,0.4775,-0.1435,0.3358,0.5231,0.4249,0.5483,0.5219,0.5135,0.4567,0.5427,0.5069,0.4181,0.2062,0.7066,0.1145,-0.0326,0.5819,0.2886,0.6175,0.5457,0.1873,0.5605,0.6093,0.2775,0.5124,0.5677,-0.0908,-0.1004,0.1128,0.8143,0.3106],[0.6776,0.6577,0.5537,0.1811,0.18,0.0291,0.7873,0.7821,0.5836,0.7025,1.0,0.5542,0.6232,0.326,0.2173,0.6483,0.5284,0.3305,0.3135,0.57,0.4232,0.408,0.6718,0.622,0.1151,0.6192,0.0502,0.3787,-0.1158,0.2976,0.6333,0.3565,0.5717,0.51,0.505,0.4564,0.5088,0.5351,0.3872,0.167,0.6657,0.1181,-0.1131,0.5389,0.2836,0.5673,0.4935,0.1755,0.5278,0.7295,0.2928,0.4893,0.6319,-0.0351,-0.0813,0.0901,0.8134,0.2864],[0.4741,0.4568,0.4845,0.2705,0.2126,0.0243,0.6145,0.6376,0.5058,0.5396,0.5542,1.0,0.4916,0.3508,0.243,0.5356,0.4608,0.361,0.3918,0.4276,0.4244,0.4369,0.4221,0.4709,0.2093,0.4635,0.1224,0.4324,-0.0654,0.36,0.491,0.416,0.5923,0.4423,0.4322,0.3589,0.4167,0.5564,0.4037,0.2196,0.5038,0.2337,0.0307,0.5436,0.289,0.4676,0.4106,0.2065,0.5841,0.4888,0.2418,0.2726,0.4074,-0.0436,-0.0499,0.377,0.6488,0.2833],[0.592,0.5388,0.5482,0.2117,0.2055,-0.0357,0.6999,0.6926,0.4885,0.6934,0.6232,0.4916,1.0,0.2934,0.1551,0.6439,0.443,0.3453,0.2856,0.6036,0.3914,0.3693,0.6147,0.5151,0.1255,0.5832,0.0627,0.3812,-0.118,0.2987,0.5328,0.3397,0.4597,0.5301,0.4248,0.5011,0.5226,0.4258,0.4521,0.1745,0.5808,0.1119,-0.0961,0.579,0.2553,0.7258,0.4733,0.1269,0.5522,0.5336,0.2275,0.4577,0.5517,-0.0765,-0.1076,0.0738,0.7274,0.2743],[0.431,0.382,0.3545,0.0091,0.0519,0.0359,0.5094,0.5163,0.4828,0.3387,0.326,0.3508,0.2934,1.0,0.6183,0.2939,0.3558,0.8091,0.5722,0.2529,0.2538,0.6554,0.2394,0.3664,0.4553,0.2502,0.5046,0.3357,0.0949,0.553,0.2567,0.6706,0.3317,0.2395,0.3354,0.1962,0.2344,0.3472,0.3326,0.5267,0.3158,0.4057,0.1658,0.3015,0.2602,0.2438,0.3752,0.5697,0.2462,0.2979,0.2162,0.1877,0.288,0.2089,0.064,0.0757,0.5185,0.0894],[0.3596,0.2978,0.2279,-0.0658,0.0467,-0.0133,0.4094,0.427,0.4296,0.2722,0.2173,0.243,0.1551,0.6183,1.0,0.1973,0.1614,0.6361,0.7005,0.141,0.3051,0.6569,0.1516,0.2762,0.5606,0.1655,0.5136,0.29,0.0781,0.5887,0.2343,0.6764,0.2286,0.1852,0.3334,0.0682,0.167,0.2553,0.2587,0.5144,0.2429,0.6058,0.2145,0.2269,0.2079,0.1327,0.3302,0.5727,0.1977,0.2076,0.298,0.0917,0.2538,0.1907,0.1262,0.0346,0.422,0.0008],[0.5333,0.5006,0.5673,0.1679,0.2595,-0.1134,0.6657,0.667,0.4597,0.6563,0.6483,0.5356,0.6439,0.2939,0.1973,1.0,0.4785,0.2869,0.2953,0.5223,0.3541,0.3325,0.5576,0.554,0.0798,0.6024,0.047,0.3059,-0.0777,0.2562,0.5805,0.3585,0.5874,0.3988,0.3699,0.4288,0.4725,0.5505,0.3976,0.1579,0.58,0.1086,-0.1078,0.7115,0.2899,0.5825,0.419,0.1617,0.7908,0.6122,0.2745,0.3831,0.5938,-0.0501,-0.0789,0.0929,0.7041,0.2179],[0.4852,0.5209,0.4485,0.1935,0.1854,0.0048,0.596,0.6035,0.4138,0.5476,0.5284,0.4608,0.443,0.3558,0.1614,0.4785,1.0,0.3373,0.2711,0.3106,0.3328,0.3545,0.4395,0.5504,0.1155,0.4809,0.1195,0.3459,-0.048,0.2769,0.403,0.3093,0.43,0.3044,0.3339,0.2228,0.3608,0.4498,0.2946,0.2293,0.4942,0.0703,-0.041,0.4109,0.2452,0.3785,0.4123,0.1784,0.4346,0.4676,0.2239,0.2785,0.4702,-0.0524,-0.0446,0.1224,0.6204,0.2312],[0.4365,0.4482,0.3492,0.019,0.0187,-0.0568,0.5268,0.5467,0.4638,0.3756,0.3305,0.361,0.3453,0.8091,0.6361,0.2869,0.3373,1.0,0.657,0.27,0.2876,0.6882,0.2462,0.3273,0.5002,0.2907,0.4998,0.3633,0.0744,0.5766,0.2931,0.773,0.3362,0.268,0.3673,0.2564,0.2957,0.3513,0.3823,0.5477,0.3077,0.4461,0.1847,0.3521,0.2513,0.2974,0.3744,0.5882,0.2596,0.3112,0.2225,0.2356,0.3014,0.2014,0.0514,0.0932,0.5404,0.0727],[0.4326,0.3457,0.2684,0.0169,0.0612,-0.043,0.5029,0.5209,0.4288,0.3428,0.3135,0.3918,0.2856,0.5722,0.7005,0.2953,0.2711,0.657,1.0,0.2574,0.315,0.6765,0.2452,0.3282,0.5806,0.2768,0.4821,0.3541,0.0403,0.6343,0.2827,0.7232,0.3622,0.2901,0.3651,0.1821,0.25,0.3691,0.3231,0.5656,0.3046,0.5757,0.2074,0.3029,0.2631,0.2416,0.3233,0.5955,0.333,0.2626,0.315,0.203,0.3193,0.1904,0.02,0.1219,0.5138,0.0496],[0.4854,0.5032,0.4783,0.1625,0.1918,0.0074,0.6121,0.6163,0.5025,0.613,0.57,0.4276,0.6036,0.2529,0.141,0.5223,0.3106,0.27,0.2574,1.0,0.4094,0.2908,0.5952,0.456,0.1246,0.4824,-0.0221,0.4601,-0.1225,0.2208,0.5224,0.2571,0.3139,0.5271,0.5121,0.5835,0.5244,0.288,0.4106,0.127,0.5306,0.0863,0.0192,0.4496,0.232,0.6592,0.4828,0.1306,0.4702,0.5412,0.2433,0.5571,0.499,-0.0298,-0.046,0.1523,0.6444,0.2426],[0.4662,0.3987,0.4039,0.2099,0.1176,-0.034,0.5661,0.5956,0.6524,0.4887,0.4232,0.4244,0.3914,0.2538,0.3051,0.3541,0.3328,0.2876,0.315,0.4094,1.0,0.3331,0.4157,0.4418,0.1466,0.314,0.1394,0.6054,-0.0149,0.2841,0.3136,0.351,0.4731,0.5408,0.7357,0.3796,0.434,0.4282,0.337,0.1923,0.4706,0.2537,0.0278,0.3984,0.2404,0.3767,0.4745,0.1961,0.4086,0.3964,0.3691,0.3768,0.3085,0.0256,0.0386,0.1782,0.5922,0.1645],[0.5262,0.4408,0.4202,0.0634,0.0916,0.0082,0.6068,0.6165,0.5277,0.4227,0.408,0.4369,0.3693,0.6554,0.6569,0.3325,0.3545,0.6882,0.6765,0.2908,0.3331,1.0,0.3534,0.3809,0.5042,0.3884,0.4607,0.3858,0.016,0.6487,0.4147,0.7459,0.3772,0.2997,0.3746,0.2156,0.3041,0.3838,0.3254,0.5616,0.3648,0.4661,0.1045,0.3774,0.3122,0.3429,0.4083,0.5546,0.3097,0.3808,0.2853,0.2312,0.391,0.1446,0.0293,0.1152,0.6117,0.1617],[0.5622,0.562,0.4983,0.2062,0.1284,-0.0593,0.6686,0.6636,0.4713,0.6353,0.6718,0.4221,0.6147,0.2394,0.1516,0.5576,0.4395,0.2462,0.2452,0.5952,0.4157,0.3534,1.0,0.4791,0.0634,0.5657,-0.0013,0.4031,-0.0417,0.1895,0.5338,0.2882,0.4388,0.524,0.4298,0.4728,0.4632,0.4133,0.382,0.1214,0.5958,0.0333,-0.0446,0.4429,0.2022,0.6352,0.4948,0.1108,0.4817,0.5826,0.281,0.4804,0.5798,-0.0415,-0.0333,0.0569,0.6958,0.2194],[0.5237,0.5825,0.5668,0.1853,0.2564,-0.0339,0.648,0.6555,0.525,0.5982,0.622,0.4709,0.5151,0.3664,0.2762,0.554,0.5504,0.3273,0.3282,0.456,0.4418,0.3809,0.4791,1.0,0.1,0.4864,0.0802,0.4208,-0.0849,0.292,0.4735,0.3618,0.5916,0.4535,0.5364,0.3435,0.3974,0.5698,0.4672,0.1804,0.5329,0.1184,-0.0449,0.5607,0.3384,0.4429,0.4963,0.15,0.4742,0.5543,0.2172,0.39,0.4746,-0.0442,-0.0241,0.1045,0.6976,0.2398],[0.2616,0.1552,0.1036,-0.0127,0.0217,0.0493,0.2913,0.3016,0.2491,0.1646,0.1151,0.2093,0.1255,0.4553,0.5606,0.0798,0.1155,0.5002,0.5806,0.1246,0.1466,0.5042,0.0634,0.1,1.0,0.1255,0.5871,0.1938,0.2401,0.5661,0.1781,0.4876,0.1264,0.1089,0.1601,0.0639,0.1158,0.1176,0.1865,0.6105,0.1632,0.5515,0.2635,0.0628,0.1336,0.0357,0.2134,0.6471,0.0767,0.0754,0.2256,-0.0554,0.1791,0.3066,0.243,0.024,0.2855,0.0378],[0.539,0.5079,0.4593,0.1156,0.2335,-0.0482,0.6463,0.6543,0.4512,0.691,0.6192,0.4635,0.5832,0.2502,0.1655,0.6024,0.4809,0.2907,0.2768,0.4824,0.314,0.3884,0.5657,0.4864,0.1255,1.0,0.0736,0.3582,-0.0789,0.3033,0.5339,0.3542,0.4511,0.4015,0.3557,0.3627,0.4744,0.4184,0.3448,0.206,0.4876,0.1086,-0.0113,0.5018,0.1729,0.5129,0.4139,0.2235,0.4747,0.578,0.2964,0.4188,0.5963,-0.0031,-0.07,0.1265,0.6768,0.1993],[0.2421,0.1466,0.0518,-0.0514,-0.0324,-0.039,0.2583,0.2629,0.2695,0.0648,0.0502,0.1224,0.0627,0.5046,0.5136,0.047,0.1195,0.4998,0.4821,-0.0221,0.1394,0.4607,-0.0013,0.0802,0.5871,0.0736,1.0,0.152,0.3095,0.6145,0.0966,0.4895,0.0797,0.0311,0.1485,-0.0374,-0.0025,0.0641,0.1327,0.7091,0.0806,0.553,0.2455,0.1067,0.0952,-0.0119,0.1392,0.6944,0.0664,0.0053,0.1932,-0.0213,0.1234,0.3739,0.2849,-0.0211,0.2373,-0.0321],[0.4727,0.447,0.3764,0.1447,0.1098,-0.0148,0.567,0.5834,0.6094,0.4775,0.3787,0.4324,0.3812,0.3357,0.29,0.3059,0.3459,0.3633,0.3541,0.4601,0.6054,0.3858,0.4031,0.4208,0.1938,0.3582,0.152,1.0,-0.0275,0.2926,0.3925,0.3825,0.4263,0.4975,0.6316,0.4117,0.3713,0.3741,0.371,0.231,0.463,0.207,0.0665,0.4004,0.1969,0.3935,0.5053,0.2085,0.3034,0.3259,0.2826,0.382,0.3393,0.0345,-0.0004,0.1588,0.5914,0.1114],[-0.0489,-0.0907,-0.1108,0.0824,-0.1025,0.0729,-0.0531,-0.0427,0.0051,-0.1435,-0.1158,-0.0654,-0.118,0.0949,0.0781,-0.0777,-0.048,0.0744,0.0403,-0.1225,-0.0149,0.016,-0.0417,-0.0849,0.2401,-0.0789,0.3095,-0.0275,1.0,0.1166,-0.0923,0.089,-0.0438,-0.0974,-0.0306,-0.1586,-0.1673,-0.0484,0.0236,0.2636,-0.1168,0.2599,0.3122,-0.1181,-0.0256,-0.1121,-0.0045,0.2612,-0.1027,-0.1106,0.0788,-0.13,-0.128,0.6013,0.5743,0.0236,-0.0728,-0.0571],[0.4208,0.3064,0.3077,0.144,0.1145,-0.0301,0.4909,0.4931,0.4025,0.3358,0.2976,0.36,0.2987,0.553,0.5887,0.2562,0.2769,0.5766,0.6343,0.2208,0.2841,0.6487,0.1895,0.292,0.5661,0.3033,0.6145,0.2926,0.1166,1.0,0.261,0.6636,0.2922,0.2072,0.2989,0.1076,0.2082,0.3098,0.2695,0.7336,0.3009,0.5058,0.1866,0.2576,0.2277,0.2081,0.3166,0.6015,0.2375,0.3059,0.2911,0.1273,0.2555,0.2845,0.1447,0.0698,0.4874,0.1384],[0.5394,0.5903,0.4473,0.0821,0.2354,-0.0385,0.6434,0.639,0.459,0.5231,0.6333,0.491,0.5328,0.2567,0.2343,0.5805,0.403,0.2931,0.2827,0.5224,0.3136,0.4147,0.5338,0.4735,0.1781,0.5339,0.0966,0.3925,-0.0923,0.261,1.0,0.337,0.42,0.397,0.3756,0.4672,0.4252,0.4131,0.3899,0.1842,0.4495,0.1497,-0.1016,0.5134,0.2217,0.503,0.4358,0.1663,0.4836,0.5061,0.1941,0.4033,0.5286,-0.0188,-0.0241,0.0683,0.6705,0.2135],[0.4445,0.4397,0.3608,0.0577,0.0598,0.0034,0.5539,0.5666,0.4617,0.4249,0.3565,0.416,0.3397,0.6706,0.6764,0.3585,0.3093,0.773,0.7232,0.2571,0.351,0.7459,0.2882,0.3618,0.4876,0.3542,0.4895,0.3825,0.089,0.6636,0.337,1.0,0.393,0.3077,0.3553,0.2161,0.2979,0.4082,0.3539,0.597,0.3402,0.5469,0.1114,0.4005,0.3038,0.3289,0.4132,0.6112,0.3448,0.3444,0.2789,0.2198,0.3362,0.2579,0.0653,0.1928,0.5663,0.1113],[0.4848,0.4782,0.4602,0.2569,0.2616,-0.08,0.6071,0.6291,0.5344,0.5483,0.5717,0.5923,0.4597,0.3317,0.2286,0.5874,0.43,0.3362,0.3622,0.3139,0.4731,0.3772,0.4388,0.5916,0.1264,0.4511,0.0797,0.4263,-0.0438,0.2922,0.42,0.393,1.0,0.4233,0.4921,0.303,0.4369,0.8552,0.378,0.1545,0.5228,0.1552,-0.0354,0.523,0.3135,0.3906,0.3868,0.1728,0.4937,0.5151,0.272,0.2473,0.4992,-0.0189,-0.0341,0.1227,0.6523,0.2846],[0.4936,0.509,0.4388,0.2104,0.1465,0.055,0.608,0.5988,0.567,0.5219,0.51,0.4423,0.5301,0.2395,0.1852,0.3988,0.3044,0.268,0.2901,0.5271,0.5408,0.2997,0.524,0.4535,0.1089,0.4015,0.0311,0.4975,-0.0974,0.2072,0.397,0.3077,0.4233,1.0,0.6452,0.4308,0.5031,0.3676,0.3952,0.1505,0.5417,0.1484,-0.0015,0.3497,0.2326,0.4609,0.5383,0.124,0.3565,0.4428,0.2816,0.4737,0.4282,-0.0231,-0.0332,0.1139,0.6245,0.2619],[0.5095,0.51,0.4322,0.1698,0.1398,-0.0403,0.6329,0.6504,0.7231,0.5135,0.505,0.4322,0.4248,0.3354,0.3334,0.3699,0.3339,0.3673,0.3651,0.5121,0.7357,0.3746,0.4298,0.5364,0.1601,0.3557,0.1485,0.6316,-0.0306,0.2989,0.3756,0.3553,0.4921,0.6452,1.0,0.4292,0.4346,0.4541,0.4176,0.207,0.5314,0.2391,-0.005,0.4061,0.2678,0.3938,0.5266,0.1766,0.3566,0.4543,0.2906,0.4459,0.3409,0.0548,0.048,0.1513,0.648,0.2145],[0.3747,0.3973,0.4123,0.0631,0.1087,0.0398,0.4586,0.4817,0.3551,0.4567,0.4564,0.3589,0.5011,0.1962,0.0682,0.4288,0.2228,0.2564,0.1821,0.5835,0.3796,0.2156,0.4728,0.3435,0.0639,0.3627,-0.0374,0.4117,-0.1586,0.1076,0.4672,0.2161,0.303,0.4308,0.4292,1.0,0.4097,0.2589,0.4012,0.1239,0.3844,-0.0005,-0.0263,0.3524,0.1775,0.5255,0.401,0.1019,0.402,0.3987,0.1424,0.5097,0.3396,-0.0289,-0.0287,0.1398,0.5073,0.1838],[0.4085,0.4353,0.4449,0.1976,0.2171,-0.0676,0.5282,0.5365,0.4278,0.5427,0.5088,0.4167,0.5226,0.2344,0.167,0.4725,0.3608,0.2957,0.25,0.5244,0.434,0.3041,0.4632,0.3974,0.1158,0.4744,-0.0025,0.3713,-0.1673,0.2082,0.4252,0.2979,0.4369,0.5031,0.4346,0.4097,1.0,0.348,0.3289,0.1138,0.5555,0.0688,0.0534,0.3866,0.2829,0.496,0.4051,0.0822,0.4096,0.4385,0.2549,0.3782,0.4352,-0.0427,-0.0577,0.0448,0.5599,0.2308],[0.4666,0.4858,0.4321,0.2552,0.2248,-0.0471,0.6007,0.6142,0.5073,0.5069,0.5351,0.5564,0.4258,0.3472,0.2553,0.5505,0.4498,0.3513,0.3691,0.288,0.4282,0.3838,0.4133,0.5698,0.1176,0.4184,0.0641,0.3741,-0.0484,0.3098,0.4131,0.4082,0.8552,0.3676,0.4541,0.2589,0.348,1.0,0.3521,0.1448,0.5008,0.1721,-0.0854,0.4924,0.3499,0.3498,0.4005,0.1556,0.4681,0.4969,0.2433,0.1966,0.4251,0.0029,-0.0327,0.1242,0.6267,0.2943],[0.4373,0.3147,0.4298,0.1426,0.176,-0.0312,0.5084,0.5257,0.4131,0.4181,0.3872,0.4037,0.4521,0.3326,0.2587,0.3976,0.2946,0.3823,0.3231,0.4106,0.337,0.3254,0.382,0.4672,0.1865,0.3448,0.1327,0.371,0.0236,0.2695,0.3899,0.3539,0.378,0.3952,0.4176,0.4012,0.3289,0.3521,1.0,0.2622,0.4044,0.2853,0.0547,0.3905,0.1805,0.4465,0.3957,0.2603,0.3614,0.4245,0.1725,0.3058,0.3756,0.1182,0.116,0.1558,0.5409,0.1557],[0.3333,0.2259,0.1743,0.0905,0.0606,-0.0071,0.3826,0.3964,0.3084,0.2062,0.167,0.2196,0.1745,0.5267,0.5144,0.1579,0.2293,0.5477,0.5656,0.127,0.1923,0.5616,0.1214,0.1804,0.6105,0.206,0.7091,0.231,0.2636,0.7336,0.1842,0.597,0.1545,0.1505,0.207,0.1239,0.1138,0.1448,0.2622,1.0,0.213,0.5274,0.2845,0.1742,0.1329,0.1309,0.2946,0.6941,0.1481,0.1581,0.2381,0.0697,0.2068,0.3373,0.2446,0.0461,0.364,0.0917],[0.5511,0.5688,0.4899,0.1891,0.1928,-0.038,0.6886,0.6959,0.5598,0.7066,0.6657,0.5038,0.5808,0.3158,0.2429,0.58,0.4942,0.3077,0.3046,0.5306,0.4706,0.3648,0.5958,0.5329,0.1632,0.4876,0.0806,0.463,-0.1168,0.3009,0.4495,0.3402,0.5228,0.5417,0.5314,0.3844,0.5555,0.5008,0.4044,0.213,1.0,0.1658,0.0215,0.4454,0.3158,0.5625,0.5854,0.186,0.4496,0.5692,0.2417,0.4151,0.4863,-0.0793,-0.0747,0.0681,0.7129,0.2696],[0.2521,0.1342,0.1203,0.0284,0.066,-0.0208,0.2998,0.308,0.3677,0.1145,0.1181,0.2337,0.1119,0.4057,0.6058,0.1086,0.0703,0.4461,0.5757,0.0863,0.2537,0.4661,0.0333,0.1184,0.5515,0.1086,0.553,0.207,0.2599,0.5058,0.1497,0.5469,0.1552,0.1484,0.2391,-0.0005,0.0688,0.1721,0.2853,0.5274,0.1658,1.0,0.2292,0.1491,0.128,0.101,0.2667,0.6171,0.1598,0.1145,0.2659,0.0281,0.1296,0.4049,0.2235,0.1156,0.2931,0.0247],[0.0188,-0.0697,-0.0423,0.062,-0.0119,0.0888,0.0032,0.0332,0.0426,-0.0326,-0.1131,0.0307,-0.0961,0.1658,0.2145,-0.1078,-0.041,0.1847,0.2074,0.0192,0.0278,0.1045,-0.0446,-0.0449,0.2635,-0.0113,0.2455,0.0665,0.3122,0.1866,-0.1016,0.1114,-0.0354,-0.0015,-0.005,-0.0263,0.0534,-0.0854,0.0547,0.2845,0.0215,0.2292,1.0,-0.1012,0.1161,-0.0549,0.1585,0.3021,-0.0804,-0.0896,0.1539,0.0123,0.0162,0.304,0.2762,0.1461,0.0173,-0.012],[0.425,0.4541,0.5491,0.1851,0.1728,-0.0169,0.5821,0.5962,0.4481,0.5819,0.5389,0.5436,0.579,0.3015,0.2269,0.7115,0.4109,0.3521,0.3029,0.4496,0.3984,0.3774,0.4429,0.5607,0.0628,0.5018,0.1067,0.4004,-0.1181,0.2576,0.5134,0.4005,0.523,0.3497,0.4061,0.3524,0.3866,0.4924,0.3905,0.1742,0.4454,0.1491,-0.1012,1.0,0.2642,0.5751,0.3985,0.1371,0.6862,0.4929,0.2528,0.3321,0.485,0.0007,-0.0713,0.1791,0.6198,0.1961],[0.2455,0.3249,0.2771,0.1266,0.1037,0.0332,0.3382,0.3459,0.3044,0.2886,0.2836,0.289,0.2553,0.2602,0.2079,0.2899,0.2452,0.2513,0.2631,0.232,0.2404,0.3122,0.2022,0.3384,0.1336,0.1729,0.0952,0.1969,-0.0256,0.2277,0.2217,0.3038,0.3135,0.2326,0.2678,0.1775,0.2829,0.3499,0.1805,0.1329,0.3158,0.128,0.1161,0.2642,1.0,0.2202,0.2785,0.1072,0.2319,0.294,-0.063,0.0717,0.2544,-0.0141,-0.0246,0.0956,0.3566,0.2009],[0.5233,0.5021,0.532,0.1877,0.15,-0.0312,0.6139,0.6174,0.4682,0.6175,0.5673,0.4676,0.7258,0.2438,0.1327,0.5825,0.3785,0.2974,0.2416,0.6592,0.3767,0.3429,0.6352,0.4429,0.0357,0.5129,-0.0119,0.3935,-0.1121,0.2081,0.503,0.3289,0.3906,0.4609,0.3938,0.5255,0.496,0.3498,0.4465,0.1309,0.5625,0.101,-0.0549,0.5751,0.2202,1.0,0.4068,0.0722,0.5358,0.5506,0.2109,0.5234,0.4992,-0.0389,-0.0659,0.1684,0.6643,0.2287],[0.5295,0.5159,0.4348,0.2018,0.1463,0.0507,0.616,0.636,0.5611,0.5457,0.4935,0.4106,0.4733,0.3752,0.3302,0.419,0.4123,0.3744,0.3233,0.4828,0.4745,0.4083,0.4948,0.4963,0.2134,0.4139,0.1392,0.5053,-0.0045,0.3166,0.4358,0.4132,0.3868,0.5383,0.5266,0.401,0.4051,0.4005,0.3957,0.2946,0.5854,0.2667,0.1585,0.3985,0.2785,0.4068,1.0,0.261,0.3565,0.4267,0.2993,0.3601,0.3958,0.0017,-0.0068,0.1275,0.6522,0.2253],[0.3411,0.1922,0.1553,-0.0237,0.0488,-0.002,0.3732,0.3886,0.3333,0.1873,0.1755,0.2065,0.1269,0.5697,0.5727,0.1617,0.1784,0.5882,0.5955,0.1306,0.1961,0.5546,0.1108,0.15,0.6471,0.2235,0.6944,0.2085,0.2612,0.6015,0.1663,0.6112,0.1728,0.124,0.1766,0.1019,0.0822,0.1556,0.2603,0.6941,0.186,0.6171,0.3021,0.1371,0.1072,0.0722,0.261,1.0,0.126,0.1655,0.3287,0.0347,0.2379,0.4346,0.2912,0.1088,0.3693,0.0292],[0.4107,0.3829,0.4599,0.2023,0.2021,-0.0981,0.5487,0.5626,0.432,0.5605,0.5278,0.5841,0.5522,0.2462,0.1977,0.7908,0.4346,0.2596,0.333,0.4702,0.4086,0.3097,0.4817,0.4742,0.0767,0.4747,0.0664,0.3034,-0.1027,0.2375,0.4836,0.3448,0.4937,0.3565,0.3566,0.402,0.4096,0.4681,0.3614,0.1481,0.4496,0.1598,-0.0804,0.6862,0.2319,0.5358,0.3565,0.126,1.0,0.4666,0.2565,0.3502,0.4448,-0.0081,-0.0487,0.196,0.5938,0.1965],[0.5677,0.5067,0.535,0.0906,0.2151,0.0062,0.6763,0.6844,0.5341,0.6093,0.7295,0.4888,0.5336,0.2979,0.2076,0.6122,0.4676,0.3112,0.2626,0.5412,0.3964,0.3808,0.5826,0.5543,0.0754,0.578,0.0053,0.3259,-0.1106,0.3059,0.5061,0.3444,0.5151,0.4428,0.4543,0.3987,0.4385,0.4969,0.4245,0.1581,0.5692,0.1145,-0.0896,0.4929,0.294,0.5506,0.4267,0.1655,0.4666,1.0,0.2404,0.4412,0.527,-0.0276,-0.0741,0.1695,0.7051,0.202],[0.2432,0.2238,0.1927,0.0877,0.0149,0.0698,0.3132,0.3342,0.2434,0.2775,0.2928,0.2418,0.2275,0.2162,0.298,0.2745,0.2239,0.2225,0.315,0.2433,0.3691,0.2853,0.281,0.2172,0.2256,0.2964,0.1932,0.2826,0.0788,0.2911,0.1941,0.2789,0.272,0.2816,0.2906,0.1424,0.2549,0.2433,0.1725,0.2381,0.2417,0.2659,0.1539,0.2528,-0.063,0.2109,0.2993,0.3287,0.2565,0.2404,1.0,0.3096,0.2873,0.1779,0.0751,0.2646,0.3513,0.1011],[0.4388,0.3907,0.3677,0.0963,0.055,0.0076,0.4959,0.5028,0.3879,0.5124,0.4893,0.2726,0.4577,0.1877,0.0917,0.3831,0.2785,0.2356,0.203,0.5571,0.3768,0.2312,0.4804,0.39,-0.0554,0.4188,-0.0213,0.382,-0.13,0.1273,0.4033,0.2198,0.2473,0.4737,0.4459,0.5097,0.3782,0.1966,0.3058,0.0697,0.4151,0.0281,0.0123,0.3321,0.0717,0.5234,0.3601,0.0347,0.3502,0.4412,0.3096,1.0,0.3776,-0.0319,-0.0807,0.2016,0.5348,0.1251],[0.5547,0.5118,0.4869,0.1427,0.249,0.0309,0.6474,0.6467,0.5097,0.5677,0.6319,0.4074,0.5517,0.288,0.2538,0.5938,0.4702,0.3014,0.3193,0.499,0.3085,0.391,0.5798,0.4746,0.1791,0.5963,0.1234,0.3393,-0.128,0.2555,0.5286,0.3362,0.4992,0.4282,0.3409,0.3396,0.4352,0.4251,0.3756,0.2068,0.4863,0.1296,0.0162,0.485,0.2544,0.4992,0.3958,0.2379,0.4448,0.527,0.2873,0.3776,1.0,-0.0232,-0.0529,0.0797,0.6707,0.2705],[0.0218,-0.0753,-0.0769,0.0579,-0.0386,0.0838,0.0302,0.0442,0.0794,-0.0908,-0.0351,-0.0436,-0.0765,0.2089,0.1907,-0.0501,-0.0524,0.2014,0.1904,-0.0298,0.0256,0.1446,-0.0415,-0.0442,0.3066,-0.0031,0.3739,0.0345,0.6013,0.2845,-0.0188,0.2579,-0.0189,-0.0231,0.0548,-0.0289,-0.0427,0.0029,0.1182,0.3373,-0.0793,0.4049,0.304,0.0007,-0.0141,-0.0389,0.0017,0.4346,-0.0081,-0.0276,0.1779,-0.0319,-0.0232,1.0,0.6091,0.0763,0.0246,0.013],[-0.0362,-0.1343,-0.1006,0.1076,-0.0146,0.1087,-0.0437,-0.0178,-0.0118,-0.1004,-0.0813,-0.0499,-0.1076,0.064,0.1262,-0.0789,-0.0446,0.0514,0.02,-0.046,0.0386,0.0293,-0.0333,-0.0241,0.243,-0.07,0.2849,-0.0004,0.5743,0.1447,-0.0241,0.0653,-0.0341,-0.0332,0.048,-0.0287,-0.0577,-0.0327,0.116,0.2446,-0.0747,0.2235,0.2762,-0.0713,-0.0246,-0.0659,-0.0068,0.2912,-0.0487,-0.0741,0.0751,-0.0807,-0.0529,0.6091,1.0,0.0451,-0.0398,0.1019],[0.0082,0.1283,0.0935,0.1318,0.0437,0.061,0.1186,0.1386,0.1611,0.1128,0.0901,0.377,0.0738,0.0757,0.0346,0.0929,0.1224,0.0932,0.1219,0.1523,0.1782,0.1152,0.0569,0.1045,0.024,0.1265,-0.0211,0.1588,0.0236,0.0698,0.0683,0.1928,0.1227,0.1139,0.1513,0.1398,0.0448,0.1242,0.1558,0.0461,0.0681,0.1156,0.1461,0.1791,0.0956,0.1684,0.1275,0.1088,0.196,0.1695,0.2646,0.2016,0.0797,0.0763,0.0451,1.0,0.1395,0.1131],[0.9078,0.7274,0.6283,0.2383,0.2412,-0.0523,0.9797,0.9803,0.7723,0.8143,0.8134,0.6488,0.7274,0.5185,0.422,0.7041,0.6204,0.5404,0.5138,0.6444,0.5922,0.6117,0.6958,0.6976,0.2855,0.6768,0.2373,0.5914,-0.0728,0.4874,0.6705,0.5663,0.6523,0.6245,0.648,0.5073,0.5599,0.6267,0.5409,0.364,0.7129,0.2931,0.0173,0.6198,0.3566,0.6643,0.6522,0.3693,0.5938,0.7051,0.3513,0.5348,0.6707,0.0246,-0.0398,0.1395,1.0,0.309],[0.2428,0.3243,0.1897,0.7059,0.4996,0.3476,0.3071,0.2926,0.1688,0.3106,0.2864,0.2833,0.2743,0.0894,0.0008,0.2179,0.2312,0.0727,0.0496,0.2426,0.1645,0.1617,0.2194,0.2398,0.0378,0.1993,-0.0321,0.1114,-0.0571,0.1384,0.2135,0.1113,0.2846,0.2619,0.2145,0.1838,0.2308,0.2943,0.1557,0.0917,0.2696,0.0247,-0.012,0.1961,0.2009,0.2287,0.2253,0.0292,0.1965,0.202,0.1011,0.1251,0.2705,0.013,0.1019,0.1131,0.309,1.0]],"example":{"input":{"positions":[{"symbol":"2330","shares":200},{"symbol":"0050","amount":300000,"currency":"TWD"},{"symbol":"00631L","shares":2000},{"symbol":"NVDA","shares":20},{"symbol":"2881","shares":3000}],"cash":[{"amount":200000,"currency":"TWD"},{"amount":3000,"currency":"USD"}]},"expected":{"total_equity_twd":1527084.02,"invested_twd":1227934.02,"cash_twd":299150.0,"cash_ratio":0.195896,"positions":[{"symbol":"2330","value_twd":422000.0,"weight":0.276344,"leverage":1.0,"exposure":0.276344,"industry":"半導體業","type":"stock"},{"symbol":"0050","value_twd":300000.0,"weight":0.196453,"leverage":1.0,"exposure":0.196453,"industry":"ETF（台股大盤）","type":"etf"},{"symbol":"00631L","value_twd":49140.0,"weight":0.032179,"leverage":2.0,"exposure":0.064358,"industry":"ETF（台股大盤）","type":"etf"},{"symbol":"NVDA","value_twd":87794.02,"weight":0.057491,"leverage":1.0,"exposure":0.057491,"industry":"半導體業","type":"stock"},{"symbol":"2881","value_twd":369000.0,"weight":0.241637,"leverage":1.0,"exposure":0.241637,"industry":"金融保險業","type":"stock"}],"gross_exposure":0.836283,"max_single_stock":{"symbol":"2330","exposure":0.276344},"industry_exposure":{"半導體業":0.333835,"金融保險業":0.241637},"max_industry":{"industry":"半導體業","exposure":0.333835},"portfolio_vol_annual":0.240385,"var95_1d":{"pct":0.024908,"twd":38036.0},"var95_1m":{"pct":0.114141,"twd":174304.0},"scenarios":{"twii_down_10":{"loss_pct":0.072238,"loss_twd":110314.0},"twii_down_20":{"loss_pct":0.144476,"loss_twd":220628.0},"spx_down_10":{"loss_pct":0.143923,"loss_twd":219783.0},"spx_down_20":{"loss_pct":0.287846,"loss_twd":439566.0},"home_down_10":{"loss_pct":0.080948,"loss_twd":123615.0},"home_down_20":{"loss_pct":0.161896,"loss_twd":247229.0}},"subscores":{"exposure":41.81,"volatility":60.1,"single":55.27,"industry":41.73,"crash":53.97,"cash":60.82},"risk_score":52.73,"level":{"key":"moderate","label":"中","color":"#eab308","min":40,"max":60.0},"errors":[]}}};/*/RISK*/
+const LVC=["#2563eb","#0ea5e9","#eab308","#f97316","#dc2626"];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pc=(x,d=1)=>x==null||!isFinite(x)?"—":(x*100).toFixed(d)+"%";
+const spc=(x,d=1)=>x==null||!isFinite(x)?"—":(x>0?"+":"")+(x*100).toFixed(d)+"%";
+const twd=x=>x==null||!isFinite(x)?"—":Math.round(x).toLocaleString()+" 元";
+function lvIdx(s){return s<20?0:s<40?1:s<60?2:s<80?3:4;}
+function gaugeSvg(score,labels,title){
+ const cx=110,cy=104,r=86,w=18,pt=a=>[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+ let arcs="";
+ for(let i=0;i<5;i++){const a0=Math.PI*(1-i/5),a1=Math.PI*(1-(i+1)/5)+.012,[x0,y0]=pt(a0),[x1,y1]=pt(a1);
+  arcs+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" stroke="${LVC[i]}" stroke-width="${w}" fill="none"/>`;}
+ const a=Math.PI*(1-Math.max(0,Math.min(100,score))/100),nx=cx+(r-4)*Math.cos(a),ny=cy-(r-4)*Math.sin(a);
+ const i=lvIdx(score);
+ return `<svg viewBox="0 0 220 150" role="img" aria-label="${esc(title)} ${score.toFixed(1)} 分，${esc(labels[i])}">${arcs}
+ <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/>
+ <text x="${cx}" y="${cy+36}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${score.toFixed(1)}</text>
+ <text x="16" y="${cy+18}" font-size="11" fill="var(--mute)">0</text><text x="204" y="${cy+18}" font-size="11" fill="var(--mute)" text-anchor="end">100</text></svg>
+ <div class="gauge-lab" style="color:${LVC[i]}">${esc(labels[i])}</div>`;
+}
+function renderSent(){
+ const g=document.getElementById("sentGauge"); if(!g) return;
+ if(!SENT){g.innerHTML='<p class="note">還沒有市場情緒資料。</p>';return;}
+ const labels=(SENT.levels||[]).map(l=>l.label);
+ document.getElementById("sentMeta").textContent=`資料到 ${SENT.as_of}，目前 ${SENT.label}`;
+ g.innerHTML=gaugeSvg(SENT.score,labels,"市場情緒");
+ const H=SENT.hist||[];
+ if(H.length>1){
+  const W=640,Ht=160,px=i=>8+i*(W-16)/(H.length-1),py=v=>8+(100-v)*(Ht-16)/100;
+  let bands="";for(let i=0;i<5;i++)bands+=`<rect x="8" y="${py((i+1)*20)}" width="${W-16}" height="${(Ht-16)/5}" fill="${LVC[i]}" opacity=".10"/>`;
+  const d=H.map((h,i)=>(i?"L":"M")+px(i).toFixed(1)+","+py(h[1]).toFixed(1)).join("");
+  const last=H[H.length-1];
+  document.getElementById("sentHist").innerHTML=`<svg viewBox="0 0 ${W} ${Ht+22}" class="hist" role="img" aria-label="近 1 年市場情緒分數走勢">${bands}<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${px(H.length-1)}" cy="${py(last[1])}" r="5" fill="${LVC[lvIdx(last[1])]}"/><text x="8" y="${Ht+18}" font-size="13" fill="var(--mute)">${esc(H[0][0])}</text><text x="${W-8}" y="${Ht+18}" font-size="13" fill="var(--mute)" text-anchor="end">${esc(last[0])}</text></svg><p class="note" style="margin-top:4px">底色由藍（極度恐慌）到紅（極度貪婪）。</p>`;
+ }
+ document.querySelector("#sentComp tbody").innerHTML=(SENT.comps||[]).map(c=>{
+  const raw=c.raw==null?"—":(c.unit==="%"&&/bias/.test(c.key)?(c.raw>0?"+":"")+Number(c.raw).toFixed(1)+"%":Number(c.raw).toFixed(2)+(c.unit?(c.unit.startsWith("%")?"":" ")+c.unit:""));
+  const sc=c.score==null?"—":`<span style="color:${LVC[lvIdx(c.score)]};font-weight:800">${c.score.toFixed(1)}</span>`;
+  return `<tr><td data-l="成分">${esc(c.name)}${c.note?`<br><small style="color:var(--mute);white-space:normal">${esc(c.note)}</small>`:""}</td><td data-l="原始值">${esc(raw)}</td><td data-l="分數">${sc}</td><td data-l="權重">${c.weight_used==null?"—":c.weight_used}</td></tr>`;}).join("");
+ document.getElementById("sentBtMeta").textContent=`${SENT.start||""} 起，和全期平均比較`;
+ const rows=[["all","全期平均"]].concat((SENT.levels||[]).map(l=>[l.key,l.label]));
+ const cell=(v)=>v?`${spc(v[0])}<small style="display:block;color:var(--mute)">勝率 ${pc(v[1],0)}</small>`:"—";
+ document.querySelector("#sentBt tbody").innerHTML=rows.map(([k,lab],i)=>{const b=(SENT.bt||{})[k]||{};
+  return `<tr><td data-l="等級"${i?` style="color:${LVC[i-1]};font-weight:800"`:""}>${esc(lab)}</td><td data-l="加權 20 日">${cell(b.twii20)}</td><td data-l="加權 60 日">${cell(b.twii60)}</td><td data-l="S&amp;P 20 日">${cell(b.spx20)}</td><td data-l="S&amp;P 60 日">${cell(b.spx60)}</td></tr>`;}).join("");
+}
+
+/* ---- 帳戶風險：依 D:\stock-signals\docs\risk-spec.md ---- */
+const RISK_KEY="stock-page-holdings-v1";
+const RLV=[["low","低"],["moderate_low","偏低"],["moderate","中"],["moderate_high","偏高"],["high","高"]];
+const normSym=s=>String(s||"").trim().toUpperCase().replace(/\.(TW|TWO)$/,"");
+function assess(inp){
+ const A=new Map(RISK.assets.map(a=>[a.symbol,a])), fx=RISK.fx, errors=[];
+ const cur=c=>c==="USD"?fx:1;
+ const agg=new Map();
+ for(const p of inp.positions){
+  const sym=normSym(p.symbol); if(!sym) continue;
+  const a=A.get(sym); if(!a){errors.push(`${sym}：不在資料裡（目前支援觀察清單、前 50 大、0050、00631L）`);continue;}
+  let v=null;
+  if(p.shares!=null&&p.shares!==""){const s=Number(p.shares); if(!(s>=0)){errors.push(`${sym}：股數不能是負數`);continue;} v=s*a.price*cur(a.currency);}
+  else if(p.amount!=null&&p.amount!==""){const m=Number(p.amount); if(!(m>=0)){errors.push(`${sym}：金額不能是負數`);continue;} v=m*cur(p.currency||a.currency);}
+  else continue;
+  agg.set(sym,(agg.get(sym)||0)+v);
+ }
+ let cash=0; for(const c of inp.cash){const m=Number(c.amount)||0; if(m<0){errors.push("現金不能是負數");continue;} cash+=m*cur(c.currency);}
+ const inv=[...agg.values()].reduce((s,x)=>s+x,0), E=inv+cash;
+ if(!(E>0)) return {empty:true,errors};
+ const pos=[...agg.entries()].map(([sym,v])=>{const a=A.get(sym),w=v/E;return {a,sym,v,w,exp:w*a.leverage};});
+ const gross=pos.reduce((s,p)=>s+p.exp,0);
+ let single=null,ind={};
+ for(const p of pos) if(p.a.type==="stock"){ if(!single||p.exp>single.exp) single=p; ind[p.a.industry]=(ind[p.a.industry]||0)+p.exp; }
+ const indTop=Object.entries(ind).sort((x,y)=>y[1]-x[1])[0]||null;
+ const ci=new Map(RISK.csym.map((s,i)=>[s,i]));
+ let varp=0;
+ for(const p of pos)for(const q of pos){
+  let rho; if(p.sym===q.sym) rho=1; else {const i=ci.get(p.sym),j=ci.get(q.sym); rho=(i==null||j==null)?0:(RISK.corr[i][j]??0);}
+  varp+=p.w*q.w*p.a.vol_annual*q.a.vol_annual*rho;
+ }
+ const vol=Math.sqrt(Math.max(0,varp)), z=1.6448536269514722, v1=z*vol/Math.sqrt(252), v21=v1*Math.sqrt(21);
+ const bt=p=>p.a.beta_twii??p.a.leverage, bs=p=>p.a.beta_spx??p.a.leverage, bh=p=>p.a.market==="us"?bs(p):bt(p);
+ const sc=(f,s)=>pos.reduce((t,p)=>t+p.w*f(p)*s,0);
+ const S={twii10:sc(bt,.1),twii20:sc(bt,.2),spx10:sc(bs,.1),spx20:sc(bs,.2),home10:sc(bh,.1),home20:sc(bh,.2)};
+ const cr=cash/E, cl=x=>Math.max(0,Math.min(100,x));
+ const sub={exposure:cl(gross*50),volatility:cl(vol/.4*100),single:cl((single?single.exp:0)*200),industry:cl((indTop?indTop[1]:0)*125),crash:cl(Math.max(0,S.home20)/.3*100),cash:cl(100*(1-Math.min(1,cr/.5)))};
+ const W={exposure:20,volatility:25,single:15,industry:10,crash:20,cash:10};
+ const score=Object.keys(W).reduce((s,k)=>s+sub[k]*W[k],0)/100;
+ return {E,inv,cash,cr,pos,gross,single,indTop,vol,v1,v21,S,sub,W,score,errors};
+}
+function loadHold(){try{const r=localStorage.getItem(RISK_KEY);if(r)return JSON.parse(r);}catch(e){} return {positions:[{symbol:"",mode:"shares",val:""}],cashTwd:"",cashUsd:""};}
+function saveHold(h){try{localStorage.setItem(RISK_KEY,JSON.stringify(h));}catch(e){}}
+let hold=null;
+function readForm(){
+ const rows=[...document.querySelectorAll("#riskRows .risk-row")].map(r=>({symbol:r.querySelector("[data-k=sym]").value,mode:r.querySelector("[data-k=mode]").value,val:r.querySelector("[data-k=val]").value}));
+ hold={positions:rows,cashTwd:document.getElementById("cashTwd").value,cashUsd:document.getElementById("cashUsd").value};
+ saveHold(hold);
+}
+function rowHtml(p){
+ return `<div class="risk-row"><input data-k="sym" list="riskSyms" placeholder="2330 或 NVDA" value="${esc(p.symbol)}" aria-label="股號" autocomplete="off">
+ <select data-k="mode" aria-label="輸入方式"><option value="shares"${p.mode!=="amount"?" selected":""}>股數</option><option value="amount"${p.mode==="amount"?" selected":""}>金額（標的幣別）</option></select>
+ <input data-k="val" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(p.val)}" aria-label="數量">
+ <button type="button" class="mv" data-k="del" aria-label="刪除這筆">✕</button></div>`;
+}
+function renderRows(){
+ const box=document.getElementById("riskRows");
+ box.innerHTML=hold.positions.map(rowHtml).join("");
+ box.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{readForm();renderRisk();}));
+ box.querySelectorAll("[data-k=del]").forEach((b,i)=>b.onclick=()=>{readForm();hold.positions.splice(i,1);if(!hold.positions.length)hold.positions.push({symbol:"",mode:"shares",val:""});saveHold(hold);renderRows();renderRisk();});
+ document.getElementById("cashTwd").value=hold.cashTwd||""; document.getElementById("cashUsd").value=hold.cashUsd||"";
+}
+function renderRisk(){
+ if(!RISK||!hold) return;
+ const inp={positions:hold.positions.map(p=>p.mode==="amount"?{symbol:p.symbol,amount:p.val}:{symbol:p.symbol,shares:p.val}),cash:[{amount:hold.cashTwd||0,currency:"TWD"},{amount:hold.cashUsd||0,currency:"USD"}]};
+ const r=assess(inp);
+ document.getElementById("riskErr").textContent=r.errors.length?"沒算進去："+r.errors.join("；"):"";
+ if(r.empty){document.getElementById("riskGauge").innerHTML='<p class="note">輸入持股或現金後，這裡會顯示風險分數。</p>';["riskSum","riskKpi","riskSub"].forEach(id=>document.getElementById(id).innerHTML="");document.querySelector("#riskPos tbody").innerHTML="";return;}
+ const li=lvIdx(r.score);
+ document.getElementById("riskGauge").innerHTML=gaugeSvg(r.score,RLV.map(x=>x[1]),"帳戶風險分數");
+ const top=Object.entries(r.sub).map(([k,v])=>[k,v*r.W[k]/100]).sort((a,b)=>b[1]-a[1])[0][0];
+ const SUBN={exposure:"總曝險",volatility:"組合波動",single:"單一個股集中",industry:"單一產業集中",crash:"大盤急跌的虧損",cash:"現金不足"};
+ document.getElementById("riskSum").innerHTML=`<p class="lede" style="margin:0 0 6px">風險 <b style="color:${LVC[li]}">${RLV[li][1]}</b>（${r.score.toFixed(1)} 分）。最大來源是<b>${SUBN[top]}</b>。</p><p class="note" style="margin:0">大盤跌 20%（台股看加權、美股看 S&amp;P 500）估計虧 <b>${twd(r.S.home20*r.E)}</b>（${pc(r.S.home20)}）。</p>`;
+ const kpi=(a,b,c,col)=>`<div><span>${a}</span><b${col?` style="color:${col}"`:""}>${b}</b><small>${c}</small></div>`;
+ const colBy=(v,lo,hi)=>v>=hi?LVC[4]:v>=lo?LVC[3]:"";
+ document.getElementById("riskKpi").innerHTML=[
+  kpi("總資產",twd(r.E),`股票 ${twd(r.inv)}，現金 ${twd(r.cash)}`),
+  kpi("現金比例",pc(r.cr),"低於 10% 時急跌沒有緩衝",r.cr<.1?LVC[4]:r.cr<.25?LVC[3]:""),
+  kpi("實際曝險",pc(r.gross),"含槓桿（00631L 算 2 倍）；超過 100% 等於借錢",colBy(r.gross,.9,1.2)),
+  kpi("最大個股",r.single?pc(r.single.exp):"—",r.single?esc(r.single.a.name+" "+r.single.sym):"沒有個股",colBy(r.single?r.single.exp:0,.2,.35)),
+  kpi("最大產業",r.indTop?pc(r.indTop[1]):"—",r.indTop?esc(r.indTop[0]):"沒有個股",colBy(r.indTop?r.indTop[1]:0,.35,.6)),
+  kpi("組合年化波動",pc(r.vol),"近 1 年波動與相關係數",colBy(r.vol,.25,.35)),
+  kpi("95% 一日可能虧損",twd(r.v1*r.E),`${pc(r.v1)}；20 天裡約有 1 天會超過`),
+  kpi("95% 一月可能虧損",twd(r.v21*r.E),pc(r.v21)),
+  kpi("加權指數跌 10%／20%",`${twd(r.S.twii10*r.E)}／${twd(r.S.twii20*r.E)}`,`${pc(r.S.twii10)}／${pc(r.S.twii20)}`),
+  kpi("S&amp;P 500 跌 10%／20%",`${twd(r.S.spx10*r.E)}／${twd(r.S.spx20*r.E)}`,`${pc(r.S.spx10)}／${pc(r.S.spx20)}（台股對美股 beta 偏高，為保守估計）`)
+ ].join("");
+ document.getElementById("riskSub").innerHTML=Object.keys(r.W).map(k=>{const v=r.sub[k],c=LVC[lvIdx(v)];
+  return `<div class="subrow"><span>${SUBN[k]}<small>權重 ${r.W[k]}</small></span><span class="subbar"><i style="width:${v.toFixed(1)}%;background:${c}"></i></span><b style="color:${c}">${v.toFixed(0)}</b></div>`;}).join("");
+ document.querySelector("#riskPos tbody").innerHTML=r.pos.sort((a,b)=>b.v-a.v).map(p=>`<tr><td data-l="持股">${esc(p.a.name)} ${esc(p.sym)}${p.a.leverage>1?` <small style="color:var(--dn)">${p.a.leverage} 倍槓桿</small>`:""}</td><td data-l="市值（台幣）">${twd(p.v)}</td><td data-l="占比">${pc(p.w)}</td><td data-l="實際曝險">${pc(p.exp)}</td><td data-l="年化波動">${pc(p.a.vol_annual)}</td><td data-l="近 1 年最大回撤" class="neg">${pc(p.a.max_drawdown_1y)}</td></tr>`).join("");
+}
+function initRisk(){
+ if(!document.getElementById("riskRows")) return;
+ if(!RISK){document.getElementById("riskMeta").textContent="還沒有風險參數資料。";return;}
+ document.getElementById("riskMeta").textContent=`市場參數到 ${RISK.as_of}，美元兌台幣 ${RISK.fx}`;
+ document.getElementById("riskSyms").innerHTML=RISK.assets.map(a=>`<option value="${esc(a.symbol)}">${esc(a.name)}</option>`).join("");
+ hold=loadHold(); renderRows(); renderRisk();
+ document.getElementById("riskAdd").onclick=()=>{readForm();hold.positions.push({symbol:"",mode:"shares",val:""});saveHold(hold);renderRows();};
+ document.getElementById("riskClear").onclick=()=>{hold={positions:[{symbol:"",mode:"shares",val:""}],cashTwd:"",cashUsd:""};saveHold(hold);renderRows();renderRisk();};
+ document.getElementById("riskExample").onclick=()=>{const ex=(RISK.example||{}).input;if(!ex)return;
+  hold={positions:ex.positions.map(p=>p.shares!=null?{symbol:p.symbol,mode:"shares",val:String(p.shares)}:{symbol:p.symbol,mode:"amount",val:String(p.amount)}),
+   cashTwd:String((ex.cash.find(c=>c.currency==="TWD")||{}).amount||""),cashUsd:String((ex.cash.find(c=>c.currency==="USD")||{}).amount||"")};
+  saveHold(hold);renderRows();renderRisk();};
+ ["cashTwd","cashUsd"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{readForm();renderRisk();}));
+}
+renderSent();
+initRisk();
+
+function fitFrame(f){try{const d=f.contentDocument;if(d&&d.body){const h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);if(h>200){f.style.height=h+"px";f.classList.add("auto");}}}catch(e){}}
+/*TW50*/const TW50=[["y", "中華電 2412", "169", "收盤在 60 日均線 155.91 之上，但今天沒有帶量突破進場；三線持有中；評分 5/10", {"5": ["y", "收盤在 5 日均線 165.5 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 164.1 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 164.3 之上，但今天沒有帶量突破進場"], "60": ["y", "收盤在 60 日均線 155.91 之上，但今天沒有帶量突破進場"]}, []], ["y", "統一 1216", "78.70", "收盤在 60 日均線 77.12 之上，但今天沒有帶量突破進場；三線持有中；評分 5/10", {"5": ["y", "收盤在 5 日均線 77.18 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 77.16 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 77.51 之上，但今天沒有帶量突破進場"], "60": ["y", "收盤在 60 日均線 77.12 之上，但今天沒有帶量突破進場"]}, []], ["y", "藥華藥 6446", "1,325", "收盤在 60 日均線 1,213.83 之上，但今天沒有帶量突破進場；三線持有中；評分 5/10", {"5": ["y", "收盤在 5 日均線 1,282 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 1,257.5 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 1,230 之上，但今天沒有帶量突破進場"], "60": ["y", "收盤在 60 日均線 1,213.83 之上，但今天沒有帶量突破進場"]}, []], ["y", "研華 2395", "674", "收盤在 60 日均線 652.95 之上，但今天沒有帶量突破進場；三線持有中；評分 5/10", {"5": ["y", "收盤在 5 日均線 644.4 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 630.8 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 599.6 之上，但今天沒有帶量突破進場"], "60": ["y", "收盤在 60 日均線 652.95 之上，但今天沒有帶量突破進場"]}, []], ["y", "長榮 2603", "259.50", "收盤在 60 日均線 252.3 之上，但今天沒有帶量突破進場；三線持有中；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 261.7"], "10": ["y", "收盤在 10 日均線 259.15 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 254.9 之上，但今天沒有帶量突破進場"], "60": ["y", "收盤在 60 日均線 252.3 之上，但今天沒有帶量突破進場"]}, []], ["r", "台積電 2330", "2,110", "收盤跌破 60 日均線 2,332.41；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 2,146.29"], "10": ["r", "收盤跌破 10 日均線 2,205.89"], "20": ["r", "收盤跌破 20 日均線 2,177.64"], "60": ["r", "收盤跌破 60 日均線 2,332.41"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-10"]]], ["r", "聯發科 2454", "3,795", "收盤跌破 60 日均線 4,190.5；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 3,750 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 3,850.5"], "20": ["r", "收盤跌破 20 日均線 3,817.75"], "60": ["r", "收盤跌破 60 日均線 4,190.5"]}, []], ["r", "鴻海 2317", "213", "收盤跌破 60 日均線 237.46；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 216.5"], "10": ["r", "收盤跌破 10 日均線 220.75"], "20": ["r", "收盤跌破 20 日均線 219.65"], "60": ["r", "收盤跌破 60 日均線 237.46"]}, []], ["r", "台達電 2308", "1,045", "收盤跌破 60 日均線 1,450；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 1,088"], "10": ["r", "收盤跌破 10 日均線 1,125.5"], "20": ["r", "收盤跌破 20 日均線 1,094"], "60": ["r", "收盤跌破 60 日均線 1,450"]}, []], ["r", "日月光投控 3711", "536", "收盤跌破 60 日均線 621.52；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 544.4"], "10": ["r", "收盤跌破 10 日均線 552.2"], "20": ["y", "收盤在 20 日均線 535.5 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 621.52"]}, []], ["r", "南亞 1303", "247", "收盤跌破 60 日均線 268.87；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 243.9 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 251.5"], "20": ["r", "收盤跌破 20 日均線 249.43"], "60": ["r", "收盤跌破 60 日均線 268.87"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-09"]]], ["r", "台光電 2383", "3,970", "收盤跌破 60 日均線 4,578.17；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 4,072"], "10": ["r", "收盤跌破 10 日均線 4,085.5"], "20": ["y", "收盤在 20 日均線 3,765 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 4,578.17"]}, []], ["r", "富邦金 2881", "123", "收盤跌破 60 日均線 149.78；三線空手；評分 10/10", {"5": ["r", "收盤跌破 5 日均線 125.5"], "10": ["r", "收盤跌破 10 日均線 132.3"], "20": ["r", "收盤跌破 20 日均線 138.28"], "60": ["r", "收盤跌破 60 日均線 149.78"]}, []], ["r", "中信金 2891", "60.30", "收盤跌破 60 日均線 70.52；三線空手；評分 9/10", {"5": ["r", "收盤跌破 5 日均線 61.5"], "10": ["r", "收盤跌破 10 日均線 64.46"], "20": ["r", "收盤跌破 20 日均線 68.03"], "60": ["r", "收盤跌破 60 日均線 70.52"]}, []], ["r", "欣興 3037", "671", "收盤跌破 60 日均線 931.55；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 703.2"], "10": ["r", "收盤跌破 10 日均線 723.8"], "20": ["r", "收盤跌破 20 日均線 678.05"], "60": ["r", "收盤跌破 60 日均線 931.55"]}, []], ["r", "聯電 2303", "88.10", "收盤跌破 60 日均線 118.7；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 88.42"], "10": ["r", "收盤跌破 10 日均線 90.36"], "20": ["r", "收盤跌破 20 日均線 90.79"], "60": ["r", "收盤跌破 60 日均線 118.7"]}, []], ["r", "國泰金 2882", "95.60", "收盤跌破 60 日均線 108.94；三線空手；評分 7/10", {"5": ["y", "收盤在 5 日均線 95 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 98.8"], "20": ["r", "收盤跌破 20 日均線 101.92"], "60": ["r", "收盤跌破 60 日均線 108.94"]}, []], ["r", "台新新光金 2887", "32.10", "收盤跌破 60 日均線 39.53；三線空手；評分 9/10", {"5": ["r", "收盤跌破 5 日均線 32.23"], "10": ["r", "收盤跌破 10 日均線 33.27"], "20": ["r", "收盤跌破 20 日均線 34.83"], "60": ["r", "收盤跌破 60 日均線 39.53"]}, []], ["r", "奇鋐 3017", "2,535", "收盤跌破 60 日均線 3,027.58；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 2,624"], "10": ["r", "收盤跌破 10 日均線 2,772"], "20": ["r", "收盤跌破 20 日均線 2,682"], "60": ["r", "收盤跌破 60 日均線 3,027.58"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-10"]]], ["r", "廣達 2382", "268", "收盤跌破 60 日均線 305.08；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 267 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 271.85"], "20": ["r", "收盤跌破 20 日均線 269.15"], "60": ["r", "收盤跌破 60 日均線 305.08"]}, []], ["r", "元大金 2885", "62.20", "收盤跌破 60 日均線 68.17；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 62.06 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 63.46"], "20": ["r", "收盤跌破 20 日均線 63.96"], "60": ["r", "收盤跌破 60 日均線 68.17"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-08"]]], ["r", "智邦 2345", "1,685", "收盤跌破 60 日均線 1,704.61；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 1,575 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 1,598.36 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 1,506.58 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 1,704.61"]}, []], ["r", "國巨 2327", "367.50", "收盤跌破 60 日均線 475.34；三線空手；評分 7/10", {"5": ["y", "收盤在 5 日均線 365.2 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 370.35"], "20": ["y", "收盤在 20 日均線 355.98 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 475.34"]}, []], ["r", "玉山金 2884", "39.70", "收盤跌破 60 日均線 45.03；三線空手；評分 7/10", {"5": ["y", "收盤在 5 日均線 39.07 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 39.27 之上，但今天沒有帶量突破進場"], "20": ["r", "收盤跌破 20 日均線 40.85"], "60": ["r", "收盤跌破 60 日均線 45.03"]}, []], ["r", "致茂 2360", "1,120", "收盤跌破 60 日均線 1,702.48；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 1,167"], "10": ["r", "收盤跌破 10 日均線 1,197"], "20": ["r", "收盤跌破 20 日均線 1,145.45"], "60": ["r", "收盤跌破 60 日均線 1,702.48"]}, []], ["r", "兆豐金 2886", "46.45", "收盤跌破 60 日均線 51.35；三線空手；評分 9/10", {"5": ["y", "收盤在 5 日均線 46.26 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 47.31"], "20": ["r", "收盤跌破 20 日均線 49.92"], "60": ["r", "收盤跌破 60 日均線 51.35"]}, []], ["r", "華碩 2357", "768", "收盤跌破 60 日均線 896.88；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 769.8"], "10": ["r", "收盤跌破 10 日均線 789.7"], "20": ["r", "收盤跌破 20 日均線 799.25"], "60": ["r", "收盤跌破 60 日均線 896.88"]}, []], ["r", "永豐金 2890", "36.50", "收盤跌破 60 日均線 42.52；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 37.76"], "10": ["r", "收盤跌破 10 日均線 37.3"], "20": ["r", "收盤跌破 20 日均線 38.28"], "60": ["r", "收盤跌破 60 日均線 42.52"]}, []], ["r", "創意 3443", "6,570", "收盤跌破 60 日均線 7,144；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 6,569 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 6,268 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 6,264.5 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 7,144"]}, []], ["r", "凱基金 2883", "28.90", "收盤跌破 60 日均線 35.5；三線空手；評分 9/10", {"5": ["r", "收盤跌破 5 日均線 29.13"], "10": ["r", "收盤跌破 10 日均線 29.8"], "20": ["r", "收盤跌破 20 日均線 31.07"], "60": ["r", "收盤跌破 60 日均線 35.5"]}, []], ["r", "南亞科 2408", "325", "收盤跌破 60 日均線 416.73；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 332.1"], "10": ["r", "收盤跌破 10 日均線 340.25"], "20": ["r", "收盤跌破 20 日均線 325.3"], "60": ["r", "收盤跌破 60 日均線 416.73"]}, []], ["r", "緯穎 6669", "1,480", "收盤跌破 60 日均線 1,828.08；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 1,492"], "10": ["r", "收盤跌破 10 日均線 1,572"], "20": ["r", "收盤跌破 20 日均線 1,520.75"], "60": ["r", "收盤跌破 60 日均線 1,828.08"]}, []], ["r", "緯創 3231", "156.50", "收盤跌破 60 日均線 175.38；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 158.4"], "10": ["r", "收盤跌破 10 日均線 162"], "20": ["r", "收盤跌破 20 日均線 160.12"], "60": ["r", "收盤跌破 60 日均線 175.38"]}, []], ["r", "健策 3653", "5,100", "收盤跌破 60 日均線 5,768.75；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 4,862 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 5,028 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 4,682.75 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 5,768.75"]}, []], ["r", "川湖 2059", "6,525", "收盤跌破 60 日均線 9,315.08；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 6,645"], "10": ["r", "收盤跌破 10 日均線 7,055.5"], "20": ["r", "收盤跌破 20 日均線 6,771.75"], "60": ["r", "收盤跌破 60 日均線 9,315.08"]}, []], ["r", "華邦電 2344", "109", "收盤跌破 60 日均線 141.72；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 112.6"], "10": ["r", "收盤跌破 10 日均線 113.7"], "20": ["y", "收盤在 20 日均線 108.64 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 141.72"]}, []], ["r", "大立光 3008", "4,275", "收盤跌破 60 日均線 5,463.58；三線空手；評分 7/10", {"5": ["y", "收盤在 5 日均線 4,265 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 4,396"], "20": ["r", "收盤跌破 20 日均線 4,333.75"], "60": ["r", "收盤跌破 60 日均線 5,463.58"]}, []], ["r", "第一金 2892", "36.25", "收盤跌破 60 日均線 39.96；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 36.37"], "10": ["r", "收盤跌破 10 日均線 36.7"], "20": ["r", "收盤跌破 20 日均線 38.23"], "60": ["r", "收盤跌破 60 日均線 39.96"]}, []], ["r", "光寶科 2301", "211", "收盤跌破 60 日均線 244.72；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 210.6 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 211.35"], "20": ["y", "收盤在 20 日均線 205.95 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 244.72"]}, []], ["r", "華南金 2880", "41.45", "收盤跌破 60 日均線 47；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 41.71"], "10": ["r", "收盤跌破 10 日均線 42.15"], "20": ["r", "收盤跌破 20 日均線 44.92"], "60": ["r", "收盤跌破 60 日均線 47"]}, []], ["r", "臻鼎-KY 4958", "344", "收盤跌破 60 日均線 461.09；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 367.4"], "10": ["r", "收盤跌破 10 日均線 380.5"], "20": ["r", "收盤跌破 20 日均線 371.38"], "60": ["r", "收盤跌破 60 日均線 461.09"]}, []], ["r", "金像電 2368", "719", "收盤跌破 60 日均線 1,018.25；三線空手；評分 9/10", {"5": ["r", "收盤跌破 5 日均線 780"], "10": ["r", "收盤跌破 10 日均線 871.7"], "20": ["r", "收盤跌破 20 日均線 871.45"], "60": ["r", "收盤跌破 60 日均線 1,018.25"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-08"]]], ["r", "合庫金 5880", "26.20", "收盤跌破 60 日均線 27.25；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 26.11 之上，但今天沒有帶量突破進場"], "10": ["r", "收盤跌破 10 日均線 26.3"], "20": ["r", "收盤跌破 20 日均線 26.77"], "60": ["r", "收盤跌破 60 日均線 27.25"]}, []], ["r", "南電 8046", "614", "收盤跌破 60 日均線 1,065.65；三線空手；評分 10/10", {"5": ["r", "收盤跌破 5 日均線 670.2"], "10": ["r", "收盤跌破 10 日均線 712.3"], "20": ["r", "收盤跌破 20 日均線 733.85"], "60": ["r", "收盤跌破 60 日均線 1,065.65"]}, []], ["r", "京元電子 2449", "180", "收盤跌破 60 日均線 242.81；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 183"], "10": ["r", "收盤跌破 10 日均線 189.7"], "20": ["r", "收盤跌破 20 日均線 184.82"], "60": ["r", "收盤跌破 60 日均線 242.81"]}, []], ["r", "貿聯-KY 3665", "1,435", "收盤跌破 60 日均線 1,856.17；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 1,497"], "10": ["r", "收盤跌破 10 日均線 1,630"], "20": ["r", "收盤跌破 20 日均線 1,570.5"], "60": ["r", "收盤跌破 60 日均線 1,856.17"]}, [["MACD零軸下死亡交叉", "10日下跌機率47%（基準42%）", "2026-12-09"]]], ["r", "鴻勁 7769", "3,055", "收盤跌破 60 日均線 4,676.67；三線空手；評分 7/10", {"5": ["r", "收盤跌破 5 日均線 3,096"], "10": ["r", "收盤跌破 10 日均線 3,244"], "20": ["r", "收盤跌破 20 日均線 3,285.5"], "60": ["r", "收盤跌破 60 日均線 4,676.67"]}, []], ["r", "遠傳 4904", "105", "收盤跌破 60 日均線 107.64；三線空手；評分 5/10", {"5": ["y", "收盤在 5 日均線 104.6 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 104 之上，但今天沒有帶量突破進場"], "20": ["r", "收盤跌破 20 日均線 105.25"], "60": ["r", "收盤跌破 60 日均線 107.64"]}, []], ["r", "台灣大 3045", "126.50", "收盤跌破 60 日均線 126.67；三線持有中；評分 5/10", {"5": ["y", "收盤在 5 日均線 125 之上，但今天沒有帶量突破進場"], "10": ["y", "收盤在 10 日均線 124 之上，但今天沒有帶量突破進場"], "20": ["y", "收盤在 20 日均線 125.08 之上，但今天沒有帶量突破進場"], "60": ["r", "收盤跌破 60 日均線 126.67"]}, []], ["r", "台塑化 6505", "83.70", "收盤跌破 60 日均線 94.19；三線空手；評分 5/10", {"5": ["r", "收盤跌破 5 日均線 84.28"], "10": ["r", "收盤跌破 10 日均線 86.36"], "20": ["r", "收盤跌破 20 日均線 85.92"], "60": ["r", "收盤跌破 60 日均線 94.19"]}, []]];/*/TW50*/
+let f50="all";
+function render50(){
+ const w=document.getElementById("scan50"); if(!w) return;
+ const all=TW50.map(eff), list=all.filter(r=>f50==="all"||r[0]===f50);
+ w.innerHTML=list.length?list.map(([l,n,c,why,,sh])=>`<div class="card" style="--c:${LT[l]?LT[l][1]:"var(--mute)"}"><span class="dot"></span><span class="n">${n}<span class="l">${LT[l]?LT[l][0]:"無資料"}</span></span><span class="c">${c}</span><span class="w">${why}</span>${shortTags(sh)}</div>`).join(""):'<p class="note">沒有符合的股票。</p>';
+ document.getElementById("count50").innerHTML=["g","y","r"].map(k=>`<div style="color:${LT[k][1]}"><b>${all.filter(x=>x[0]===k).length}</b>${LT[k][0]}</div>`).join("");
+ document.querySelectorAll("#f50 button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f50));
+}
+document.querySelectorAll("#f50 button").forEach(b=>b.onclick=()=>{f50=b.dataset.f;render50();});
+render50();
+
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+ const t=b.dataset.t, is8=t==="t8";
+ document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ ["t8","t50","tsent","trisk","tr5","tr20"].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=id!==t;});
+ const pane=document.getElementById(t), f=pane&&pane.querySelector("iframe[data-src]");
+ if(f&&!f.src){f.addEventListener("load",()=>{fitFrame(f);try{new ResizeObserver(()=>fitFrame(f)).observe(f.contentDocument.body);}catch(e){}});f.src=f.dataset.src;}
+ document.getElementById("editBtn").hidden=!is8;
+ if(!is8&&editing) setEditing(false);
+ window.scrollTo(0,0);
+});
+}
+</script>
