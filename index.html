@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="site-version" content="20261210T215050Z">
 <title>股票訊號回測報告</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,6 +151,26 @@ footer{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.count{gap:24px}.macro b{font-size:19px}table{font-size:13px}th,td{padding:6px 4px}.hd,.row{grid-template-columns:minmax(0,5.6em) minmax(0,1fr) minmax(0,1.6fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
 </style>
 
+<style>
+.cloud-bar{background:var(--panel);border-bottom:1px solid var(--rule);padding:calc(env(safe-area-inset-top,0px) + 10px) max(5vw,16px,env(safe-area-inset-right,0px)) 10px max(5vw,16px,env(safe-area-inset-left,0px))}
+.cloud-bar .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.cloud-time{font-size:15px;line-height:1.4}
+.cloud-time b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cloud-time small{font-size:13px;color:var(--mute)}
+#cloudFresh{display:block;font-size:14px;font-weight:600}
+#cloudFresh.ok{color:var(--up)}
+#cloudFresh.old{color:var(--dn)}
+.cloud-act{display:flex;gap:10px;align-items:center}
+.cloud-act .btn{flex:none;text-decoration:none;white-space:nowrap}
+.cloud-act small{font-size:13px;line-height:1.35;color:var(--mute)}
+#cloudNew{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:max-content;max-width:calc(100vw - 32px);min-height:48px;background:var(--ink);color:var(--bg);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+#cloudNew[hidden]{display:none}
+</style>
+<div class="cloud-bar" id="cloudBar" data-version="20261210T215050Z" data-updated="2026-12-11T03:56+08:00"><div class="wrap">
+  <div class="cloud-time">資料更新時間 <b>2026-12-11（五）03:56</b> <small>台灣時間</small><span id="cloudFresh"></span></div>
+  <div class="cloud-act"><a class="btn primary" id="cloudRun" href="https://github.com/boodax-dev/stock-signals/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer">立即更新</a><small>要登入 GitHub、按 Run workflow，約 6 分鐘後更新</small></div>
+</div></div>
+<button type="button" class="btn" id="cloudNew" hidden>有新資料，點這裡更新</button>
 <nav class="tabs"><div class="wrap nav-row">
   <div class="seg" id="tabs" role="tablist"><button type="button" data-t="t8" aria-pressed="true">觀察清單 8 檔</button><button type="button" data-t="t50" aria-pressed="false">50 檔燈號</button><button type="button" data-t="tsent" aria-pressed="false">市場情緒</button><button type="button" data-t="trisk" aria-pressed="false">帳戶風險</button><button type="button" data-t="tr5" aria-pressed="false">交易明細 近5年</button><button type="button" data-t="tr20" aria-pressed="false">交易明細 2020起</button></div>
   <button type="button" class="btn" id="editBtn" aria-pressed="false">⇅ 排列版面</button>
@@ -866,4 +887,127 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
  window.scrollTo(0,0);
 });
 }
+</script>
+<script>
+/* 雲端網頁專用：自動換新＋「資料更新時間」。由 cloud_live.py 內嵌進 site/index.html（本機小網站與 page/ 樣板沒有這段）。
+   只讀 version.json 與自己的 HTML；持股（localStorage）不讀、不送出、不寫進網址。sessionStorage 只放分頁與捲動位置。 */
+(function(root){
+"use strict";
+const H=3600e3,POLL=90e3,TIMEOUT=15e3,KEY="cloud-live-restore";
+
+// 最近一次「應該已經跑完」的排程（平日台灣 15:00，給 1 小時寬限）的開始時間
+function lastDue(now){
+ const d=new Date(now+8*H-16*H);            // 台灣時間往前挪 16 小時：日期＝最近一個已過 16:00 的日子
+ let day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+ for(let w=new Date(day).getUTCDay();w===0||w===6;w=new Date(day).getUTCDay())day-=24*H;
+ return day+15*H-8*H;
+}
+function ago(ms){
+ const m=Math.max(0,Math.floor(ms/60e3));
+ return m<1?"剛剛":m<60?m+" 分鐘前":m<48*60?Math.floor(m/60)+" 小時前":Math.floor(m/1440)+" 天前";
+}
+function freshness(updated,now){
+ const due=lastDue(now);
+ if(updated>=due)return {ok:true,text:"✓ 最新（"+ago(now-updated)+"）"};
+ const t=new Date(due+8*H);
+ return {ok:false,text:"⚠ 可能不是最新："+(t.getUTCMonth()+1)+"/"+t.getUTCDate()+" 15:00 的排程還沒更新"};
+}
+// 版本是 UTC 時間字串（可直接比大小）；比自己舊的＝CDN 還沒換新，不理它，才不會新舊來回跳
+function isNewer(mine,remote){return typeof remote==="string"&&/^\d{8}T\d{6}Z$/.test(remote)&&remote>mine;}
+// none＝沒事；ask＝只顯示「有新資料」；reload＝自動換新。tried＝已經為這個版本重新載入過，卻還是舊 HTML
+function decide(s){return !isNewer(s.mine,s.remote)?"none":(s.busy||s.tried===s.remote)?"ask":"reload";}
+function htmlIs(text,version){return text.includes('<meta name="site-version" content="'+version+'">');}
+
+const api={lastDue,ago,freshness,isNewer,decide,htmlIs};
+if(typeof module!=="undefined"&&module.exports){module.exports=api;return;}
+
+const doc=document,$=id=>doc.getElementById(id);
+const bar=$("cloudBar"),chip=$("cloudFresh"),btn=$("cloudNew");
+const mine=bar.dataset.version,updated=Date.parse(bar.dataset.updated);
+let pending=null,dirty=false,timer=0,ctl=null,leaving=false;
+
+function showFresh(){
+ if(isNaN(updated))return;
+ const f=freshness(updated,Date.now());
+ chip.textContent=f.text;chip.className=f.ok?"ok":"old";
+}
+
+// ---- 網址的 ?v=版本 只用來避開快取，載入後就拿掉；同時記下「已為這版重載過」避免無限重載
+const here=new URL(location.href),tried=here.searchParams.get("v");
+if(tried!==null){here.searchParams.delete("v");try{history.replaceState(history.state,"",here);}catch(e){}}
+function target(v){const u=new URL(location.href);u.searchParams.set("v",v);return u;}
+
+// ---- 保留分頁與捲動位置
+const tabNow=()=>{const b=doc.querySelector('#tabs button[aria-pressed="true"]');return b?b.dataset.t:"t8";};
+function remember(){
+ const f=doc.querySelector('#f50 button[aria-pressed="true"]');
+ try{sessionStorage.setItem(KEY,JSON.stringify({tab:tabNow(),f50:f?f.dataset.f:"all",y:Math.round(scrollY),at:Date.now()}));}catch(e){}
+}
+function restore(){
+ let s=null;
+ try{s=JSON.parse(sessionStorage.getItem(KEY));sessionStorage.removeItem(KEY);}catch(e){}
+ if(!s||Date.now()-s.at>60e3)return;
+ const press=(box,k,v)=>{const b=[...doc.querySelectorAll(box+" button")].find(x=>x.dataset[k]===v);if(b&&b.getAttribute("aria-pressed")!=="true")b.click();};
+ press("#f50","f",s.f50);press("#tabs","t",s.tab);
+ // 交易明細的 iframe、字型載入後頁面才夠長：最多試 6 秒，使用者一動就停
+ let stop=false;const end=Date.now()+6e3,quit=()=>{stop=true;};
+ ["wheel","touchstart","keydown","pointerdown"].forEach(e=>addEventListener(e,quit,{once:true,passive:true}));
+ (function go(){
+  if(stop)return;
+  if(Math.abs(scrollY-s.y)>1)scrollTo(0,s.y);
+  if(Date.now()<end)setTimeout(go,150);
+ })();
+}
+
+// ---- 正在「帳戶風險」輸入（或正在排列版面）就不打斷
+function canSave(){try{localStorage.setItem("cloud-live-test","1");localStorage.removeItem("cloud-live-test");return true;}catch(e){return false;}}
+function busy(){
+ const a=doc.activeElement;
+ if(a&&a.closest&&a.closest(".risk-in")&&/^(INPUT|SELECT)$/.test(a.tagName))return true;
+ if(dirty&&(tabNow()==="trisk"||!canSave()))return true;
+ return doc.body.classList.contains("editing");
+}
+
+function leave(v){
+ if(leaving)return;
+ leaving=true;remember();location.replace(target(v));
+}
+async function get(url,opt){
+ const c=ctl=new AbortController(),t=setTimeout(()=>c.abort(),TIMEOUT);
+ try{const r=await fetch(url,Object.assign({signal:c.signal,credentials:"omit"},opt));if(!r.ok)throw new Error(r.status);return await r.text();}
+ finally{clearTimeout(t);}
+}
+async function act(v){
+ let what=decide({mine,remote:v,busy:busy(),tried});
+ if(what==="reload"){
+  // 先確認伺服器真的給得出新 HTML，才換頁；還是舊的就等下一輪
+  const html=await get(target(v),{cache:"reload"});
+  if(!htmlIs(html,v))return;
+  what=decide({mine,remote:v,busy:busy(),tried});   // 下載期間可能開始輸入了
+ }
+ if(what==="none"||doc.hidden)return;
+ pending=v;
+ if(what==="reload")leave(v);else btn.hidden=false;
+}
+async function check(){
+ clearTimeout(timer);
+ if(doc.hidden||leaving)return;
+ if(ctl)ctl.abort();
+ showFresh();
+ try{
+  const u=new URL("version.json",location.href);u.search="t="+Date.now();
+  const v=JSON.parse(await get(u,{cache:"no-store"})).version;
+  await act(v);
+ }catch(e){/* 檢查失敗安靜，下一輪再試 */}
+ clearTimeout(timer);
+ if(!doc.hidden&&!leaving)timer=setTimeout(check,POLL);
+}
+
+btn.onclick=()=>{if(pending)leave(pending);};
+const box=doc.querySelector(".risk-in");
+if(box)["input","click"].forEach(e=>box.addEventListener(e,()=>{dirty=true;}));
+doc.addEventListener("visibilitychange",()=>{if(doc.hidden){clearTimeout(timer);if(ctl)ctl.abort();}else check();});
+addEventListener("pageshow",e=>{if(e.persisted){leaving=false;check();}});
+restore();showFresh();check();
+})(this);
 </script>
