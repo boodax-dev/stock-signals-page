@@ -78,7 +78,7 @@ html:root:not([data-zz]){color-scheme:light dark;
 --up-bg:light-dark(#d3ebe9,#14343a);--dn-bg:light-dark(#f7d5dc,#3d1624);
 --chart:light-dark(#5e5450,#b9aaa3);--grid:light-dark(#e9c4ba,#43352f);--on-accent:light-dark(#ffe3dc,#1c1512)}
 body{font-family:"Libre Franklin","Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.55}
-main{max-width:1100px;padding:clamp(22px,3.6vw,44px) max(5vw,16px)}
+main{box-sizing:content-box;max-width:1100px;padding:clamp(22px,3.6vw,44px) max(5vw,16px)}  /* 內容寬 1100，跟主頁 .wrap 對齊 */
 h1{font-size:clamp(28px,4.6vw,44px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
 h2,.card h2{font-weight:800}
 .card,details.sym,.note{border-radius:6px}
