@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; object-src 'none'; form-action 'self'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>策略回放</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="replay.css?v=63294acf36">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../">← 回首頁</a>
+  <h1>策略回放</h1>
+  <button type="button" class="btn" id="toSetup" hidden>改設定</button>
+</header>
+
+<main>
+<section id="setup" aria-label="設定">
+  <form id="form" autocomplete="off">
+    <div class="block">
+      <h2><label for="sym">股票</label></h2>
+      <div class="row">
+        <input id="sym" class="in sym" placeholder="代號，例 2330、NVDA" autocapitalize="characters" spellcheck="false" maxlength="15">
+        <div class="chips" id="chips" aria-label="股票清單"></div>
+        <button type="button" class="btn sm" id="allStocks" hidden></button>
+      </div>
+      <p class="hint" id="symNote" role="status" hidden></p>
+    </div>
+    <div class="block">
+      <h2>區間</h2>
+      <div class="row">
+        <div class="seg" id="period" role="group" aria-label="區間">
+          <button type="button" data-k="1y" aria-pressed="false">近 1 年</button><button type="button" data-k="3y" aria-pressed="false">近 3 年</button><button type="button" data-k="5y" aria-pressed="true">近 5 年</button><button type="button" data-k="2020" aria-pressed="false">2020 起</button><button type="button" data-k="custom" aria-pressed="false">自訂</button>
+        </div>
+        <div class="dates" id="dates" hidden>
+          <input type="date" class="in" id="d1" aria-label="開始日期"><span>到</span><input type="date" class="in" id="d2" aria-label="結束日期">
+        </div>
+      </div>
+    </div>
+    <div class="block">
+      <h2>策略 <span class="count" id="count"></span></h2>
+      <p class="hint">最多同時 5 套，買進持有一定會一起比。</p>
+      <div class="picks" id="picks"></div>
+      <button type="button" class="btn" id="newCustom">＋ 自訂策略</button>
+      <p class="hint" id="customNote" hidden></p>
+      <div id="editor" class="editor" hidden></div>
+    </div>
+    <div class="go">
+      <button type="submit" class="btn primary" id="run">開始回放</button>
+      <button type="button" class="btn" id="batch">整份觀察清單一起測</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+  <details class="help">
+    <summary>怎麼算的</summary>
+    <ul>
+      <li>每天收盤後判斷，隔天開盤價成交。停損和移動停利看盤中價：碰到就用停損價當天賣，開盤就跌破則用開盤價賣。「模擬帳本版」例外，停損要等隔天開盤才賣。</li>
+      <li>每套策略都用同樣的本金、一次買滿，空手時不計利息。<span id="costNote"></span></li>
+      <li>股價是還原權息價，早年的價格會和當時看盤看到的不同。均線用區間開始前的資料先算好；資料不夠時，會寫出實際從哪天開始。</li>
+      <li>前半段和後半段按交易日數對切，兩段都從空手、同樣本金重新開始。這只是切時間，如果看過後半段的結果再回頭改參數，後半段就不再是沒看過的考題。</li>
+      <li>期末還沒賣的，用最後一天收盤價估算並扣掉賣出成本，也算一筆交易。</li>
+      <li>只有歷史重播，不會下單。過去的績效不代表以後也會這樣。</li>
+    </ul>
+    <p>鍵盤：空白鍵播放或暫停，← → 前後一天（加 Shift 是 10 天），1 到 4 換速度，Home 回開頭，C 切換 K 線和收盤線。</p>
+  </details>
+</section>
+
+<section id="player" hidden aria-label="回放">
+  <div class="stage">
+    <div class="chartbox">
+      <div class="quote">
+        <div class="qt"><strong id="qName"></strong><span id="qDate" class="num"></span></div>
+        <div class="num ohlc" id="ohlc"></div>
+        <div class="tools">
+          <div class="seg sm" id="mode" role="group" aria-label="圖形"><button type="button" data-m="k" aria-pressed="true">K 線</button><button type="button" data-m="line" aria-pressed="false">收盤線</button></div>
+          <div class="seg sm" id="zoom" role="group" aria-label="顯示天數"><button type="button" data-z="60" aria-pressed="false">60 天</button><button type="button" data-z="120" aria-pressed="true">120 天</button><button type="button" data-z="250" aria-pressed="false">250 天</button></div>
+        </div>
+      </div>
+      <div class="cv main"><canvas id="cMain" role="img" aria-label="K 線、均線、成交量與各策略買賣點"></canvas><div id="kTip" class="ktip" role="status" aria-live="off" hidden></div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="side">
+      <div class="cv eq"><canvas id="cEq" role="img" aria-label="各策略到目前為止的累積報酬"></canvas></div>
+      <div class="cards" id="cards"></div>
+      <div class="logbox"><h2>進出明細</h2><ol id="log" class="log"></ol></div>
+    </aside>
+  </div>
+  <div class="say"><div class="saytabs" id="sayTabs" role="group" aria-label="看哪一套的解說"></div><div id="sayText" class="saytext"></div></div>
+  <div class="ctl" id="ctl">
+    <button type="button" class="btn ic" id="bPrev" aria-label="前一天" title="前一天（←）">◀︎❙</button>
+    <button type="button" class="btn primary play" id="bPlay" title="空白鍵">播放</button>
+    <button type="button" class="btn ic" id="bNext" aria-label="後一天" title="後一天（→）">❙▶︎</button>
+    <input type="range" id="seek" min="0" value="0" aria-label="時間軸">
+    <div class="seg sm" id="speed" role="group" aria-label="速度"><button type="button" data-s="1" aria-pressed="false">1x</button><button type="button" data-s="5" aria-pressed="true">5x</button><button type="button" data-s="15" aria-pressed="false">15x</button><button type="button" data-s="30" aria-pressed="false">30x</button></div>
+    <button type="button" class="btn" id="bResult">直接看結果</button>
+  </div>
+  <p class="hint under" id="pNotes"></p>
+</section>
+
+<section id="result" hidden aria-label="結果"></section>
+</main>
+<footer class="about" id="about" hidden></footer>
+<script src="replay-cloud.js?v=63294acf36"></script>
+<script src="replay.js?v=63294acf36"></script>
+</body>
+</html>

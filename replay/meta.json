@@ -1,0 +1,1726 @@
+{
+ "presets": [
+  {
+   "key": "hold3",
+   "name": "現行三線",
+   "note": "和「回測」「交易明細」的三線持有同一套。除了破 20 日線，既有規則還有 10% 停損。",
+   "rule": {
+    "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+    "exit": "收盤跌破 20 日線，或停損 10%（盤中碰到就當天賣）"
+   }
+  },
+  {
+   "key": "paper",
+   "name": "模擬帳本版",
+   "note": "判斷和模擬帳本相同，停損要等隔天開盤才賣。這裡用全部資金買一檔，帳本每檔最多 20%，單日大虧還會停機。",
+   "rule": {
+    "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+    "exit": "收盤跌破 20 日線，或停損 10%（盤中碰到，隔天開盤賣）"
+   }
+  },
+  {
+   "key": "hold3_pure",
+   "name": "三線無停損",
+   "note": "只看破 20 日線，用來對照停損有沒有幫助。",
+   "rule": {
+    "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+    "exit": "收盤跌破 20 日線"
+   }
+  },
+  {
+   "key": "ma_cross",
+   "name": "均線交叉 5/20",
+   "note": "",
+   "rule": {
+    "entry": "5 日線往上穿越 20 日線（金叉）",
+    "exit": "5 日線往下跌破 20 日線（死叉），或停損 10%（盤中碰到就當天賣）"
+   }
+  },
+  {
+   "key": "macd",
+   "name": "MACD 零軸上多方",
+   "note": "",
+   "rule": {
+    "entry": "MACD 金叉（DIF 在零軸上）",
+    "exit": "MACD 死叉，或停損 10%（盤中碰到就當天賣）"
+   }
+  },
+  {
+   "key": "kd",
+   "name": "KD 低檔金叉",
+   "note": "",
+   "rule": {
+    "entry": "KD 低檔金叉（K 低於 30）",
+    "exit": "KD 高檔死叉（K 高於 70），或停損 10%（盤中碰到就當天賣）"
+   }
+  },
+  {
+   "key": "rsi",
+   "name": "RSI 超賣反彈",
+   "note": "",
+   "rule": {
+    "entry": "RSI 往上穿越 30",
+    "exit": "RSI 高於或等於 70，或停損 10%（盤中碰到就當天賣）"
+   }
+  }
+ ],
+ "entry": [
+  {
+   "type": "ma_stack",
+   "label": "均線多頭",
+   "params": [
+    {
+     "key": "mode",
+     "label": "算法",
+     "default": "close_above",
+     "min": 0,
+     "max": 0,
+     "step": 1,
+     "choices": [
+      [
+       "close_above",
+       "收盤同時站上三條均線"
+      ],
+      [
+       "arranged",
+       "均線排列：短＞中＞長"
+      ]
+     ]
+    },
+    {
+     "key": "a",
+     "label": "短",
+     "default": 5,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    },
+    {
+     "key": "b",
+     "label": "中",
+     "default": 20,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    },
+    {
+     "key": "c",
+     "label": "長",
+     "default": 60,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "above_ma",
+   "label": "站上 N 日線",
+   "params": [
+    {
+     "key": "n",
+     "label": "N（日）",
+     "default": 20,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "ma_golden",
+   "label": "均線金叉",
+   "params": [
+    {
+     "key": "fast",
+     "label": "短均線",
+     "default": 5,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    },
+    {
+     "key": "slow",
+     "label": "長均線",
+     "default": 20,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "macd_golden",
+   "label": "MACD 金叉",
+   "params": [
+    {
+     "key": "zero",
+     "label": "位置",
+     "default": "any",
+     "min": 0,
+     "max": 0,
+     "step": 1,
+     "choices": [
+      [
+       "any",
+       "不限零軸"
+      ],
+      [
+       "above",
+       "DIF 要在零軸上"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "kd_low_golden",
+   "label": "KD 低檔金叉",
+   "params": [
+    {
+     "key": "zone",
+     "label": "K 低於",
+     "default": 30,
+     "min": 5,
+     "max": 60,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "rsi",
+   "label": "RSI 門檻",
+   "params": [
+    {
+     "key": "mode",
+     "label": "方向",
+     "default": "cross_up",
+     "min": 0,
+     "max": 0,
+     "step": 1,
+     "choices": [
+      [
+       "cross_up",
+       "由下往上穿越"
+      ],
+      [
+       "above",
+       "高於或等於"
+      ],
+      [
+       "below",
+       "低於或等於"
+      ]
+     ]
+    },
+    {
+     "key": "value",
+     "label": "RSI",
+     "default": 30,
+     "min": 1,
+     "max": 99,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "volume",
+   "label": "量能放大",
+   "params": [
+    {
+     "key": "mult",
+     "label": "前 20 日均量的倍數",
+     "default": 1.5,
+     "min": 0.5,
+     "max": 20,
+     "step": 0.1,
+     "choices": []
+    }
+   ]
+  }
+ ],
+ "exit": [
+  {
+   "type": "below_ma",
+   "label": "跌破 N 日線",
+   "params": [
+    {
+     "key": "n",
+     "label": "N（日）",
+     "default": 20,
+     "min": 2,
+     "max": 250,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "stop_loss",
+   "label": "固定停損",
+   "params": [
+    {
+     "key": "pct",
+     "label": "停損 %",
+     "default": 10,
+     "min": 0.5,
+     "max": 90,
+     "step": 0.1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "trailing",
+   "label": "移動停利",
+   "params": [
+    {
+     "key": "pct",
+     "label": "從最高價回落 %",
+     "default": 15,
+     "min": 0.5,
+     "max": 90,
+     "step": 0.1,
+     "choices": []
+    }
+   ]
+  },
+  {
+   "type": "macd_dead",
+   "label": "MACD 死叉",
+   "params": []
+  },
+  {
+   "type": "kd_high_dead",
+   "label": "KD 高檔死叉",
+   "params": [
+    {
+     "key": "zone",
+     "label": "K 高於",
+     "default": 70,
+     "min": 40,
+     "max": 95,
+     "step": 1,
+     "choices": []
+    }
+   ]
+  }
+ ],
+ "max_strategies": 5,
+ "max_name": 20,
+ "min_date": "2018-01-02",
+ "few_trades": 30,
+ "capital": 1000000,
+ "watchlist": [
+  {
+   "symbol": "2330",
+   "name": "台積電"
+  },
+  {
+   "symbol": "2454",
+   "name": "聯發科"
+  },
+  {
+   "symbol": "2316",
+   "name": "楠梓電"
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA"
+  },
+  {
+   "symbol": "SNDK",
+   "name": "SanDisk"
+  },
+  {
+   "symbol": "AAPL",
+   "name": "Apple"
+  },
+  {
+   "symbol": "0050",
+   "name": "元大台灣50"
+  },
+  {
+   "symbol": "00631L",
+   "name": "元大台灣50正2"
+  },
+  {
+   "symbol": "NVDL",
+   "name": "NVIDIA 2倍做多"
+  },
+  {
+   "symbol": "SNXX",
+   "name": "SanDisk 2倍做多"
+  }
+ ],
+ "costs": {
+  "tw": {
+   "fee_rate": 0.001425,
+   "fee_discount": 1.0,
+   "min_fee": 20,
+   "sell_tax_rate": 0.003,
+   "etf_sell_tax_rate": 0.001
+  },
+  "us": {
+   "fee_rate": 0.0,
+   "fee_discount": 1.0,
+   "min_fee": 0,
+   "sell_tax_rate": 0.0,
+   "etf_sell_tax_rate": null
+  }
+ },
+ "stocks": [
+  {
+   "symbol": "2330",
+   "name": "台積電",
+   "group": "watch",
+   "ticker": "2330.TW",
+   "market": "tw",
+   "file": "2330.json",
+   "v": "3cd0fbea4b",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2454",
+   "name": "聯發科",
+   "group": "watch",
+   "ticker": "2454.TW",
+   "market": "tw",
+   "file": "2454.json",
+   "v": "d17f39ba38",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2316",
+   "name": "楠梓電",
+   "group": "watch",
+   "ticker": "2316.TW",
+   "market": "tw",
+   "file": "2316.json",
+   "v": "cc4fdeaae8",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "NVDA",
+   "name": "NVIDIA",
+   "group": "watch",
+   "ticker": "NVDA",
+   "market": "us",
+   "file": "NVDA.json",
+   "v": "ee2af74dd7",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SNDK",
+   "name": "SanDisk",
+   "group": "watch",
+   "ticker": "SNDK",
+   "market": "us",
+   "file": "SNDK.json",
+   "v": "581236b16b",
+   "first": "2025-02-13",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AAPL",
+   "name": "Apple",
+   "group": "watch",
+   "ticker": "AAPL",
+   "market": "us",
+   "file": "AAPL.json",
+   "v": "c08d24f948",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "0050",
+   "name": "元大台灣50",
+   "group": "watch",
+   "ticker": "0050.TW",
+   "market": "tw",
+   "file": "0050.json",
+   "v": "78be70f170",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.001,
+    "is_etf": true
+   }
+  },
+  {
+   "symbol": "00631L",
+   "name": "元大台灣50正2",
+   "group": "watch",
+   "ticker": "00631L.TW",
+   "market": "tw",
+   "file": "00631L.json",
+   "v": "bf9ce9c268",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.001,
+    "is_etf": true
+   }
+  },
+  {
+   "symbol": "NVDL",
+   "name": "NVIDIA 2倍做多",
+   "group": "watch",
+   "ticker": "NVDL",
+   "market": "us",
+   "file": "NVDL.json",
+   "v": "c9531daea3",
+   "first": "2022-12-13",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SNXX",
+   "name": "SanDisk 2倍做多",
+   "group": "watch",
+   "ticker": "SNXX",
+   "market": "us",
+   "file": "SNXX.json",
+   "v": "8d8598bb1b",
+   "first": "2026-01-27",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2317",
+   "name": "鴻海",
+   "group": "pool",
+   "ticker": "2317.TW",
+   "market": "tw",
+   "file": "2317.json",
+   "v": "f30558dcfb",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2308",
+   "name": "台達電",
+   "group": "pool",
+   "ticker": "2308.TW",
+   "market": "tw",
+   "file": "2308.json",
+   "v": "54b6d54d35",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3711",
+   "name": "日月光投控",
+   "group": "pool",
+   "ticker": "3711.TW",
+   "market": "tw",
+   "file": "3711.json",
+   "v": "28f6af26fc",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "1303",
+   "name": "南亞",
+   "group": "pool",
+   "ticker": "1303.TW",
+   "market": "tw",
+   "file": "1303.json",
+   "v": "61953a1d42",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2383",
+   "name": "台光電",
+   "group": "pool",
+   "ticker": "2383.TW",
+   "market": "tw",
+   "file": "2383.json",
+   "v": "8d00107ef4",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2881",
+   "name": "富邦金",
+   "group": "pool",
+   "ticker": "2881.TW",
+   "market": "tw",
+   "file": "2881.json",
+   "v": "1fabe519bb",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2891",
+   "name": "中信金",
+   "group": "pool",
+   "ticker": "2891.TW",
+   "market": "tw",
+   "file": "2891.json",
+   "v": "798b253586",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3037",
+   "name": "欣興",
+   "group": "pool",
+   "ticker": "3037.TW",
+   "market": "tw",
+   "file": "3037.json",
+   "v": "835d9f92e2",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2303",
+   "name": "聯電",
+   "group": "pool",
+   "ticker": "2303.TW",
+   "market": "tw",
+   "file": "2303.json",
+   "v": "2681f9c6be",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2882",
+   "name": "國泰金",
+   "group": "pool",
+   "ticker": "2882.TW",
+   "market": "tw",
+   "file": "2882.json",
+   "v": "891bfe35e6",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2887",
+   "name": "台新新光金",
+   "group": "pool",
+   "ticker": "2887.TW",
+   "market": "tw",
+   "file": "2887.json",
+   "v": "315cecff67",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3017",
+   "name": "奇鋐",
+   "group": "pool",
+   "ticker": "3017.TW",
+   "market": "tw",
+   "file": "3017.json",
+   "v": "46a9cd3136",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2382",
+   "name": "廣達",
+   "group": "pool",
+   "ticker": "2382.TW",
+   "market": "tw",
+   "file": "2382.json",
+   "v": "625d0a238a",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2885",
+   "name": "元大金",
+   "group": "pool",
+   "ticker": "2885.TW",
+   "market": "tw",
+   "file": "2885.json",
+   "v": "9119506c44",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2345",
+   "name": "智邦",
+   "group": "pool",
+   "ticker": "2345.TW",
+   "market": "tw",
+   "file": "2345.json",
+   "v": "942d4518b2",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2327",
+   "name": "國巨",
+   "group": "pool",
+   "ticker": "2327.TW",
+   "market": "tw",
+   "file": "2327.json",
+   "v": "389acf4891",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2884",
+   "name": "玉山金",
+   "group": "pool",
+   "ticker": "2884.TW",
+   "market": "tw",
+   "file": "2884.json",
+   "v": "95e2f6d19a",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2360",
+   "name": "致茂",
+   "group": "pool",
+   "ticker": "2360.TW",
+   "market": "tw",
+   "file": "2360.json",
+   "v": "7998366819",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2886",
+   "name": "兆豐金",
+   "group": "pool",
+   "ticker": "2886.TW",
+   "market": "tw",
+   "file": "2886.json",
+   "v": "2f65646072",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2357",
+   "name": "華碩",
+   "group": "pool",
+   "ticker": "2357.TW",
+   "market": "tw",
+   "file": "2357.json",
+   "v": "6372d7039a",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2412",
+   "name": "中華電",
+   "group": "pool",
+   "ticker": "2412.TW",
+   "market": "tw",
+   "file": "2412.json",
+   "v": "205a0aeaf5",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2890",
+   "name": "永豐金",
+   "group": "pool",
+   "ticker": "2890.TW",
+   "market": "tw",
+   "file": "2890.json",
+   "v": "3647a747cb",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3443",
+   "name": "創意",
+   "group": "pool",
+   "ticker": "3443.TW",
+   "market": "tw",
+   "file": "3443.json",
+   "v": "6212ea7837",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2883",
+   "name": "凱基金",
+   "group": "pool",
+   "ticker": "2883.TW",
+   "market": "tw",
+   "file": "2883.json",
+   "v": "7a32456578",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2408",
+   "name": "南亞科",
+   "group": "pool",
+   "ticker": "2408.TW",
+   "market": "tw",
+   "file": "2408.json",
+   "v": "9fc65a4d9e",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "6669",
+   "name": "緯穎",
+   "group": "pool",
+   "ticker": "6669.TW",
+   "market": "tw",
+   "file": "6669.json",
+   "v": "7d23848bf3",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3231",
+   "name": "緯創",
+   "group": "pool",
+   "ticker": "3231.TW",
+   "market": "tw",
+   "file": "3231.json",
+   "v": "3b7d5d2eb6",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3653",
+   "name": "健策",
+   "group": "pool",
+   "ticker": "3653.TW",
+   "market": "tw",
+   "file": "3653.json",
+   "v": "4263894ea1",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2059",
+   "name": "川湖",
+   "group": "pool",
+   "ticker": "2059.TW",
+   "market": "tw",
+   "file": "2059.json",
+   "v": "069db6d48f",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2344",
+   "name": "華邦電",
+   "group": "pool",
+   "ticker": "2344.TW",
+   "market": "tw",
+   "file": "2344.json",
+   "v": "5c8cb1875d",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3008",
+   "name": "大立光",
+   "group": "pool",
+   "ticker": "3008.TW",
+   "market": "tw",
+   "file": "3008.json",
+   "v": "17f0a2bb98",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2892",
+   "name": "第一金",
+   "group": "pool",
+   "ticker": "2892.TW",
+   "market": "tw",
+   "file": "2892.json",
+   "v": "b1186f2a9f",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2301",
+   "name": "光寶科",
+   "group": "pool",
+   "ticker": "2301.TW",
+   "market": "tw",
+   "file": "2301.json",
+   "v": "19964499c3",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2880",
+   "name": "華南金",
+   "group": "pool",
+   "ticker": "2880.TW",
+   "market": "tw",
+   "file": "2880.json",
+   "v": "5597b7955d",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "1216",
+   "name": "統一",
+   "group": "pool",
+   "ticker": "1216.TW",
+   "market": "tw",
+   "file": "1216.json",
+   "v": "84a336ffb3",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "4958",
+   "name": "臻鼎-KY",
+   "group": "pool",
+   "ticker": "4958.TW",
+   "market": "tw",
+   "file": "4958.json",
+   "v": "8debfaa0b4",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "6446",
+   "name": "藥華藥",
+   "group": "pool",
+   "ticker": "6446.TW",
+   "market": "tw",
+   "file": "6446.json",
+   "v": "3a99c82e74",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2368",
+   "name": "金像電",
+   "group": "pool",
+   "ticker": "2368.TW",
+   "market": "tw",
+   "file": "2368.json",
+   "v": "d827056186",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2395",
+   "name": "研華",
+   "group": "pool",
+   "ticker": "2395.TW",
+   "market": "tw",
+   "file": "2395.json",
+   "v": "d126b4349f",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "5880",
+   "name": "合庫金",
+   "group": "pool",
+   "ticker": "5880.TW",
+   "market": "tw",
+   "file": "5880.json",
+   "v": "278bb00822",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "8046",
+   "name": "南電",
+   "group": "pool",
+   "ticker": "8046.TW",
+   "market": "tw",
+   "file": "8046.json",
+   "v": "845391b1ad",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2449",
+   "name": "京元電子",
+   "group": "pool",
+   "ticker": "2449.TW",
+   "market": "tw",
+   "file": "2449.json",
+   "v": "ce44314e83",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "2603",
+   "name": "長榮",
+   "group": "pool",
+   "ticker": "2603.TW",
+   "market": "tw",
+   "file": "2603.json",
+   "v": "237b45796e",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3665",
+   "name": "貿聯-KY",
+   "group": "pool",
+   "ticker": "3665.TW",
+   "market": "tw",
+   "file": "3665.json",
+   "v": "642c3bff05",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "7769",
+   "name": "鴻勁",
+   "group": "pool",
+   "ticker": "7769.TW",
+   "market": "tw",
+   "file": "7769.json",
+   "v": "1aced1d04c",
+   "first": "2024-11-01",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "4904",
+   "name": "遠傳",
+   "group": "pool",
+   "ticker": "4904.TW",
+   "market": "tw",
+   "file": "4904.json",
+   "v": "3deb8a4b51",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "3045",
+   "name": "台灣大",
+   "group": "pool",
+   "ticker": "3045.TW",
+   "market": "tw",
+   "file": "3045.json",
+   "v": "4c53f86599",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "6505",
+   "name": "台塑化",
+   "group": "pool",
+   "ticker": "6505.TW",
+   "market": "tw",
+   "file": "6505.json",
+   "v": "bf8a2d9aa5",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   }
+  }
+ ],
+ "engine": {
+  "presets": [
+   {
+    "key": "hold3",
+    "name": "現行三線",
+    "logic": "all",
+    "note": "和「回測」「交易明細」的三線持有同一套。除了破 20 日線，既有規則還有 10% 停損。",
+    "rule": {
+     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+     "exit": "收盤跌破 20 日線，或停損 10%（盤中碰到就當天賣）"
+    },
+    "entry": [
+     {
+      "type": "above_ma",
+      "n": 5
+     },
+     {
+      "type": "above_ma",
+      "n": 20
+     },
+     {
+      "type": "above_ma",
+      "n": 60
+     }
+    ],
+    "exit": [
+     {
+      "type": "below_ma",
+      "n": 20
+     }
+    ],
+    "stop_loss": 0.1,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   },
+   {
+    "key": "paper",
+    "name": "模擬帳本版",
+    "logic": "all",
+    "note": "判斷和模擬帳本相同，停損要等隔天開盤才賣。這裡用全部資金買一檔，帳本每檔最多 20%，單日大虧還會停機。",
+    "rule": {
+     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+     "exit": "收盤跌破 20 日線，或停損 10%（盤中碰到，隔天開盤賣）"
+    },
+    "entry": [
+     {
+      "type": "above_ma",
+      "n": 5
+     },
+     {
+      "type": "above_ma",
+      "n": 20
+     },
+     {
+      "type": "above_ma",
+      "n": 60
+     }
+    ],
+    "exit": [
+     {
+      "type": "below_ma",
+      "n": 20
+     }
+    ],
+    "stop_loss": 0.1,
+    "trailing": 0.0,
+    "stop_fill": "next_open"
+   },
+   {
+    "key": "hold3_pure",
+    "name": "三線無停損",
+    "logic": "all",
+    "note": "只看破 20 日線，用來對照停損有沒有幫助。",
+    "rule": {
+     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+     "exit": "收盤跌破 20 日線"
+    },
+    "entry": [
+     {
+      "type": "above_ma",
+      "n": 5
+     },
+     {
+      "type": "above_ma",
+      "n": 20
+     },
+     {
+      "type": "above_ma",
+      "n": 60
+     }
+    ],
+    "exit": [
+     {
+      "type": "below_ma",
+      "n": 20
+     }
+    ],
+    "stop_loss": 0.0,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   },
+   {
+    "key": "ma_cross",
+    "name": "均線交叉 5/20",
+    "logic": "all",
+    "note": "",
+    "rule": {
+     "entry": "5 日線往上穿越 20 日線（金叉）",
+     "exit": "5 日線往下跌破 20 日線（死叉），或停損 10%（盤中碰到就當天賣）"
+    },
+    "entry": [
+     {
+      "type": "ma_golden",
+      "fast": 5,
+      "slow": 20
+     }
+    ],
+    "exit": [
+     {
+      "type": "ma_dead",
+      "fast": 5,
+      "slow": 20
+     }
+    ],
+    "stop_loss": 0.1,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   },
+   {
+    "key": "macd",
+    "name": "MACD 零軸上多方",
+    "logic": "all",
+    "note": "",
+    "rule": {
+     "entry": "MACD 金叉（DIF 在零軸上）",
+     "exit": "MACD 死叉，或停損 10%（盤中碰到就當天賣）"
+    },
+    "entry": [
+     {
+      "type": "macd_golden",
+      "zero": "above"
+     }
+    ],
+    "exit": [
+     {
+      "type": "macd_dead"
+     }
+    ],
+    "stop_loss": 0.1,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   },
+   {
+    "key": "kd",
+    "name": "KD 低檔金叉",
+    "logic": "all",
+    "note": "",
+    "rule": {
+     "entry": "KD 低檔金叉（K 低於 30）",
+     "exit": "KD 高檔死叉（K 高於 70），或停損 10%（盤中碰到就當天賣）"
+    },
+    "entry": [
+     {
+      "type": "kd_low_golden",
+      "zone": 30
+     }
+    ],
+    "exit": [
+     {
+      "type": "kd_high_dead",
+      "zone": 70
+     }
+    ],
+    "stop_loss": 0.1,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   },
+   {
+    "key": "rsi",
+    "name": "RSI 超賣反彈",
+    "logic": "all",
+    "note": "",
+    "rule": {
+     "entry": "RSI 往上穿越 30",
+     "exit": "RSI 高於或等於 70，或停損 10%（盤中碰到就當天賣）"
+    },
+    "entry": [
+     {
+      "type": "rsi",
+      "mode": "cross_up",
+      "value": 30
+     }
+    ],
+    "exit": [
+     {
+      "type": "rsi",
+      "mode": "above",
+      "value": 70
+     }
+    ],
+    "stop_loss": 0.1,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   }
+  ],
+  "macd": {
+   "fast": 12,
+   "slow": 26,
+   "signal": 9
+  },
+  "kd": {
+   "period": 9,
+   "smooth": 3
+  },
+  "rsi": {
+   "period": 14
+  },
+  "periods": {
+   "1y": 1,
+   "3y": 3,
+   "5y": 5
+  },
+  "min_bars": 20,
+  "context_bars": 120,
+  "chart_ma": [
+   5,
+   20,
+   60
+  ],
+  "min_cagr_days": 350,
+  "gap_warn": {
+   "tw": 0.15,
+   "us": 0.5
+  },
+  "price_rtol": 1e-06
+ },
+ "custom_note": "自訂策略只存在這個瀏覽器裡，不會送到任何地方。",
+ "about": [
+  "股價更新到：台股 2026-12-18、美股 2026-12-18。平日台灣時間下午三點多更新。",
+  "股價來源：Yahoo Finance 還原權息日 K；台股最新幾天有缺時，用證交所、櫃買中心的資料補上。",
+  "所有計算都在你的瀏覽器裡進行。這裡只是歷史回測，不會下單，也不構成投資建議。"
+ ]
+}
