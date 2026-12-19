@@ -400,7 +400,7 @@ function runSymbol(full, st, specs, period, meta) {
   const E = meta.engine;
   let N = full.t.length;
   if (period.end) while (N > 0 && full.t[N - 1] > period.end) N--; // 迄日之後的資料在這裡就丟掉，後面完全看不到
-  if (!N) fail("這段期間沒有資料");
+  if (!N) fail(`${st.ticker} 在這段期間沒有資料（資料從 ${full.t[0]} 開始）`);
   const d = {t: full.t.slice(0, N)};
   for (const k of "ohlcv") d[k] = full[k].subarray(0, N);
   const want = own(E.periods, period.kind) ? isoDay(dayNo(d.t[N - 1]) - round(365.25 * E.periods[period.kind], 0)) : period.start;

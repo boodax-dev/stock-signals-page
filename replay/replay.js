@@ -143,9 +143,32 @@ function stocksInCategory(m, catKey) {
   if (cat && Array.isArray(cat.symbols)) return cat.symbols.map((sym) => bySym.get(sym)).filter(Boolean);
   return list.filter((s) => (s.groups || [s.group]).includes(catKey));
 }
+// 買賣標記錯開：由舊到新放，和已放的重疊就往外移（買進往下、賣出往上）；到邊界還是放不下，就選離別人最遠的位置
+function placeMarks(items, r, lo, hi) {
+  const d = 2 * r + 1, done = [];
+  for (const m of items.slice().sort((a, b) => a.i - b.i || a.k - b.k)) {
+    const near = done.filter((p) => Math.abs(p.x - m.x) < d), dir = m.buy ? 1 : -1, clamp = (y) => Math.min(hi, Math.max(lo, y));
+    const gap = (y) => near.reduce((g, p) => Math.min(g, Math.hypot(p.x - m.x, p.y - y)), Infinity);
+    let best = clamp(m.y), g = gap(best);
+    for (let y = best + dir * 2; g < d && y >= lo && y <= hi; y += dir * 2) { const v = gap(y); if (v > g) { best = y; g = v; } }
+    done.push({...m, y: best});
+  }
+  return done;
+}
+// 自訂區間的檢查（表單設了 novalidate，不靠瀏覽器擋：隱藏欄位被擋時畫面不會有任何反應）。回傳 null 或 {id, text}
+function customPeriodError(start, end, min, today, stock) {
+  const bad = (id, text) => ({id, text});
+  if (!start || !end) return bad(start ? "#d2" : "#d1", "請填有效的開始和結束日期");
+  if (stock && stock.first && end < stock.first) return bad("#d2", `${stock.symbol} 的股價從 ${stock.first} 才有，結束日期要晚於這天`);
+  if (stock && stock.first && start < stock.first) return bad("#d1", `${stock.symbol} 的股價從 ${stock.first} 才有，開始日期請改成這天或之後`);
+  if (start < min) return bad("#d1", `開始日期最早只能到 ${min}`);
+  if (end > today) return bad("#d2", "結束日期不能是未來");
+  if (start >= end) return bad("#d1", "開始日期要早於結束日期");
+  return null;
+}
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
-    catalogStocks, isExactStock, findStocksIn, stocksInCategory};
+    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks};
   return;
 }
 
@@ -327,11 +350,15 @@ $("#period").onclick = (ev) => {
   period = b.dataset.k;
   press($("#period"), b);
   $("#dates").hidden = period !== "custom";
+  clearErr();
 };
+const clearErr = () => { if (!busy) msg(""); }; // 改了設定，上一次的錯誤說明就不再適用
+$("#dates").oninput = clearErr;
 $("#chips").onclick = (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
   $("#sym").value = b.dataset.s;
+  clearErr();
   renderChips();
 };
 const markChip = () => {
@@ -341,7 +368,7 @@ const markChip = () => {
     x.setAttribute("aria-pressed", String(!!q && (s === q || s.split(".")[0] === q)));
   });
 };
-$("#sym").oninput = () => { if (meta) renderChips(); };
+$("#sym").oninput = () => { clearErr(); if (meta) renderChips(); };
 
 // 清單與分類選股：本機版與雲端版共用；雲端版（meta.fixed_stocks）限制只能選清單內，本機版可輸入任意代號
 let allStocks = false, activeCat = "all";
@@ -418,7 +445,7 @@ function showDates() {
     for (const id of ["#d1", "#d2"]) {
       const el = $(id);
       el.min = mn;
-      if (el.value && el.value < mn) el.value = mn;
+      if (period !== "custom" && el.value && el.value < mn) el.value = mn; // 自訂中不偷改使用者填的日期，送出時說明
     }
     return;
   }
@@ -463,7 +490,11 @@ async function run(batch, symbol) {
     }
   }
   if (!chosen.length) { msg("至少選一套策略", true); return; }
-  if (period === "custom" && !($("#d1").value && $("#d2").value)) { msg("請填開始和結束日期", true); return; }
+  if (period === "custom") { // 從清單結果按「看回放」時不擋上市較晚的股票，照樣從有資料那天開始
+    const st = !batch && !symbol && isFixed() ? findStocks($("#sym").value)[0] : null;
+    const e = customPeriodError($("#d1").value, $("#d2").value, meta.min_date, $("#d1").max, st);
+    if (e) { msg(e.text, true); $(e.id).focus(); return; }
+  }
   save();
   busy = true;
   stop();
@@ -523,7 +554,7 @@ function startPlayer(d) {
   $("#sayTabs").innerHTML = d.strategies.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-label="${esc(s.name)}" title="${esc(s.name)}">${badge(k)}</button>`).join("");
   const mas = Object.keys(d.series).filter((k) => /^ma\d+$/.test(k)).sort((a, b) => a.slice(2) - b.slice(2));
   maKeys = mas;
-  $("#legend").innerHTML = `<span>幣別：${esc(d.currency)}</span><span><span class="bd hollow">1</span> 今天收盤出現訊號</span><span><span class="bd grey">1</span> 成交（K 線下方是買，上方是賣）</span><span>虛線「停」是停損價</span><span>綠漲紅跌，和首頁相同</span>`;
+  $("#legend").innerHTML = `<span>幣別：${esc(d.currency)}</span><span><span class="bd grey">1</span> 買進（K 線下方）</span><span><span class="bd hollow">1</span> 賣出（K 線上方）</span><span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span><span>虛線「停」是停損價</span><span>綠漲紅跌，和首頁相同</span>`;
   window.scrollTo(0, 0);
   seek(0);
 }
@@ -643,21 +674,23 @@ function ticks(lo, hi, n) {
   for (let v = Math.ceil(lo / s) * s; v <= hi; v += s) out.push(Math.abs(v) < s * 1e-6 ? 0 : v);
   return out;
 }
-function mark(g, x, y, r, k, filled, up) { // 圓形徽章＋箭頭：往上＝買、往下＝賣；空心＝訊號、實心＝成交
-  const s = up ? -1 : 1;
-  g.beginPath();
-  g.arc(x, y, r, 0, 7);
-  g.fillStyle = filled ? COLORS[k] : PANEL;
-  g.fill();
-  g.lineWidth = filled ? 1 : 1.8;
-  g.strokeStyle = filled ? PANEL : COLORS[k];
-  g.stroke();
-  if (filled) {
+function mark(g, x, y, r, k, signal, buy) { // 實心＝買進、空心＝賣出；圓形＋箭頭＝成交，較小的菱形＝訊號日
+  const s = buy ? -1 : 1, q = r * 0.98, col = COLORS[k];
+  const shape = (d) => {
+    g.beginPath();
+    if (signal) { g.moveTo(x, y - q - d); g.lineTo(x + q + d, y); g.lineTo(x, y + q + d); g.lineTo(x - q - d, y); g.closePath(); } else g.arc(x, y, r + d, 0, 7);
+  };
+  g.lineJoin = "miter";
+  shape(1.2); g.fillStyle = PANEL; g.fill(); // 深色外圈：和 K 線、相鄰標記分開
+  if (!signal) {
     g.beginPath(); g.moveTo(x - 3.5, y + s * (r - 0.5)); g.lineTo(x + 3.5, y + s * (r - 0.5)); g.lineTo(x, y + s * (r + 3.5)); g.closePath();
-    g.fillStyle = COLORS[k]; g.fill();
+    g.fillStyle = col; g.fill();
   }
-  g.fillStyle = filled ? "#fff" : INK;
-  g.font = `700 ${Math.round(r * 1.4)}px ${FONT}`;
+  shape(buy ? 0 : -0.9);
+  g.fillStyle = buy ? col : PANEL; g.fill();
+  if (!buy) { g.lineWidth = 1.8; g.strokeStyle = col; g.stroke(); }
+  g.fillStyle = "#fff";
+  g.font = `700 ${Math.round(r * (signal ? 1.1 : 1.4))}px ${FONT}`;
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(String(k + 1), x, y + 0.5);
 }
@@ -756,22 +789,19 @@ function drawMain() {
     g.stroke(); g.setLineDash([]);
     tags.push({k, y: Math.min(y1 - 8, Y(s.stop[cur])), v: s.stop[cur], out: Y(s.stop[cur]) > y1});
   });
-  // 買賣點：只畫到今天
-  const stack = new Map(), put = (i, k, filled, buy) => {
-    const id = i + (buy ? "b" : "s"), n = stack.get(id) || 0, x = X(C + i);
-    stack.set(id, n + 1);
-    mark(g, x, buy ? Math.min(y1 - r, Y(B.l[C + i]) + r + 7 + n * (2 * r + 1)) : Math.max(top + r - 4, Y(B.h[C + i]) - r - 7 - n * (2 * r + 1)), r, k, filled, buy);
-  };
-  const from = s0 - C, detail = sw >= 1.6 * r; // 太擠時，空心的訊號只畫今天的，不和隔天的成交疊在一起
+  // 買賣點：只畫到今天。多算畫面左邊 60 根，捲動時標記才不會因為左邊的離開畫面而跳位
+  const marks = [], from = s0 - C, first = Math.max(0, from - 60), detail = sw >= 1.6 * r; // 太擠時，訊號只畫今天的，不和隔天的成交擠在一起
+  const put = (i, k, signal, buy) => marks.push({i, k, signal, buy, x: X(C + i), y: buy ? Y(B.l[C + i]) + r + 7 : Y(B.h[C + i]) - r - 7});
   D.strategies.forEach((s, k) => {
     if (!shown[k]) return;
-    for (let i = Math.max(0, from); i <= cur; i++) if (s.pend[i] !== "." && (detail || i === cur)) put(i, k, false, s.pend[i] === "b");
+    for (let i = first; i <= cur; i++) if (s.pend[i] !== "." && (detail || i === cur)) put(i, k, true, s.pend[i] === "b");
     for (const t of s.trades) {
       if (t.in > cur) break;
-      if (t.in >= from) put(t.in, k, true, true);
-      if (!t.open && t.out <= cur && t.out >= from) put(t.out, k, true, false);
+      if (t.in >= first) put(t.in, k, false, true);
+      if (!t.open && t.out <= cur && t.out >= first) put(t.out, k, false, false);
     }
   });
+  for (const m of placeMarks(marks, r, top + r - 4, y1 - r)) if (m.i >= from) mark(g, m.x, m.y, r, m.k, m.signal, m.buy);
   // 停損價標籤
   tags.sort((a, b) => a.y - b.y);
   for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 16) tags[i].y = tags[i - 1].y + 16;
@@ -804,9 +834,10 @@ function drawMain() {
       : `策略 ${span.k + 1}：${span.inDate} 買 → ${span.closed ? span.outDate + " 賣" : "持有中"}`;
     g.font = `600 12px ${FONT}`; g.textBaseline = "middle"; g.textAlign = "left";
     const tw = g.measureText(tx).width + 12, lx0 = span.endIdx < s0 ? 6 : Math.min(Math.max(6, X(Math.max(s0, span.startIdx))), Math.max(6, w - axis - tw - 4));
-    g.fillStyle = PANEL; g.fillRect(lx0, top + 6, tw, 18);
-    g.fillStyle = col; g.fillRect(lx0, top + 6, 3, 18);
-    g.fillStyle = INK; g.fillText(tx, lx0 + 7, top + 15.5);
+    const ly = y1 + 8; // 放在成交量區上緣，不蓋住買賣標記
+    g.fillStyle = PANEL; g.fillRect(lx0, ly, tw, 18);
+    g.fillStyle = col; g.fillRect(lx0, ly, 3, 18);
+    g.fillStyle = INK; g.fillText(tx, lx0 + 7, ly + 9.5);
   }
   if (act != null && act >= s0 && act <= e) {
     g.save();
@@ -824,11 +855,11 @@ function drawMain() {
 function ohlcHtml(o, h, l, c, ch) {
   return `開 <b>${price(o)}</b> 高 <b>${price(h)}</b> 低 <b>${price(l)}</b> 收 <b>${price(c)}</b> <span class="${cls(ch)}">${pct(ch, 2)}</span>`;
 }
-// 桌機：用最寬的數字決定開高低收要不要自成一行，只跟資料和視窗寬度有關，播放時列高不會變
+// 平板與桌機：用最寬的數字決定開高低收要不要自成一行，只跟資料和視窗寬度有關，播放時列高不會變
 function layoutQuote() {
   const box = $(".quote"), o = $("#ohlc");
   box.classList.remove("two");
-  if (window.innerWidth <= 900) return;
+  if (window.innerWidth <= 700) return;
   const {p, ch} = widest;
   $("#qDate").textContent = day(D.bars.t[0]);
   o.innerHTML = `<span>${ohlcHtml(p, p, p, p, ch)}</span>`;
@@ -974,11 +1005,12 @@ function paintCards() {
   });
   put(cardEls[D.strategies.length], cur > 0 ? "持倉" : "明天買", cur > 0, D.buy_hold.equity[cur]);
 }
+const TAG = {buy: '<span class="tag buy">買進</span>', sell: '<span class="tag sell">賣出</span>'};
 function logItem(ev) {
   const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:${COLORS[ev.k]}"`;
-  if (ev.buy) return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} 買進 ${price(t.in_px)}</span><br><span class="w">${fmt(t.shares, 0)} 股，${d[C + t.sig_in].slice(5)} 收盤出現訊號</span></span><span></span></li>`;
+  if (ev.buy) return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} ${TAG.buy} ${price(t.in_px)}</span><br><span class="w">${fmt(t.shares, 0)} 股，${d[C + t.sig_in].slice(5)} 收盤出現訊號</span></span><span></span></li>`;
   const why = t.intraday ? `${t.reason}，當天盤中賣` : `${t.reason}，${d[C + t.sig_out].slice(5)} 收盤決定`;
-  return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} 賣出 ${price(t.out_px)}</span><br><span class="w">${esc(why)}</span></span><span class="r num ${cls(t.ret)}">${pct(t.ret)}</span></li>`;
+  return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} ${TAG.sell} ${price(t.out_px)}</span><br><span class="w">${esc(why)}</span></span><span class="r num ${cls(t.ret)}">${pct(t.ret)}</span></li>`;
 }
 function paintLog() {
   let n = 0, hiN = events.length;
@@ -1007,10 +1039,10 @@ function logHiddenOutOfView() {
 }
 function formatAction(a) {
   if (a.kind === "flat") return `<span class="ktip-st">空手</span>`;
-  if (a.kind === "buy") return `<span class="ktip-st buy">買進</span> <span class="ktip-dt">買進價 <b>${price(a.inPx)}</b>（${esc(a.reason)}）</span>`;
+  if (a.kind === "buy") return `${TAG.buy} <span class="ktip-dt">買進價 <b>${price(a.inPx)}</b>（${esc(a.reason)}）</span>`;
   if (a.kind === "hold") return `<span class="ktip-st hold">持有中</span> <span class="ktip-dt">${a.inDate} 買進 <b>${price(a.inPx)}</b>，未實現 <b class="${cls(a.ret)}">${pct(a.ret)}</b>，持有 ${a.days} 天</span>`;
-  if (a.kind === "sell") return `<span class="ktip-st sell">賣出</span> <span class="ktip-dt">賣出價 <b>${price(a.outPx)}</b>（${esc(a.reason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>`;
-  return `<span class="ktip-st both">買進＋賣出</span> <span class="ktip-dt">買 <b>${price(a.inPx)}</b>（${esc(a.buyReason)}）→ 同日賣 <b>${price(a.outPx)}</b>（${esc(a.sellReason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>`;
+  if (a.kind === "sell") return `${TAG.sell} <span class="ktip-dt">賣出價 <b>${price(a.outPx)}</b>（${esc(a.reason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>`;
+  return `${TAG.buy}${TAG.sell} <span class="ktip-dt">買 <b>${price(a.inPx)}</b>（${esc(a.buyReason)}）→ 同日賣 <b>${price(a.outPx)}</b>（${esc(a.sellReason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>`;
 }
 function positionTip() {
   const tip = $("#kTip"), act = activeBar();

@@ -112,10 +112,11 @@ p{margin:0}
 .ktip-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
 .ktip-nm{font-weight:700;color:var(--ink)}
 .ktip-st{display:inline-block;padding:0 5px;border-radius:4px;font-size:11px;font-weight:700;line-height:1.5;background:var(--raise);color:var(--mute)}
-.ktip-st.buy{background:rgba(63,182,191,.22);color:var(--up)}
-.ktip-st.sell{background:rgba(239,93,106,.22);color:var(--dn)}
 .ktip-st.hold{background:rgba(232,236,242,.15);color:var(--ink)}
-.ktip-st.both{background:rgba(201,133,0,.28);color:#ffd166}
+/* 買進／賣出標籤：底色不透明，發亮時對比也不變（白字對綠 5.0:1、對紅 5.6:1） */
+.tag{display:inline-block;padding:0 5px;border:1px solid;border-radius:4px;font-size:12px;font-weight:700;line-height:16px;color:#fff;text-shadow:none;white-space:nowrap}
+.tag.buy{background:#15803d;border-color:#4ade80}
+.tag.sell{background:#c62828;border-color:#ff8a8a}
 .ktip-dt{color:var(--mute);font-size:12px}
 .ktip-dt b{color:var(--ink);font-weight:600}
 .ktip-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
@@ -123,6 +124,8 @@ p{margin:0}
 .bd{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;color:#fff;font-size:12px;font-weight:700;line-height:1}
 .bd.hollow{background:transparent!important;border:2px solid var(--mute);color:var(--ink);font-size:10px}
 .bd.grey{background:#5d6878}
+.sig{display:inline-block;width:10px;height:10px;margin:0 3px;border:2px solid var(--mute);transform:rotate(45deg)}
+.sig.buy{background:var(--mute)}
 .cards{border-bottom:1px solid var(--rule)}
 .card{display:grid;grid-template-columns:18px minmax(0,1fr) auto 5.6em;gap:0 8px;align-items:center;width:100%;padding:4px 10px;font:inherit;font-size:14px;text-align:left;border:0;border-top:1px solid var(--rule);background:transparent;color:var(--ink)}
 .card:first-child{border-top:0}
@@ -181,8 +184,8 @@ table.res{width:100%;border-collapse:collapse;background:var(--panel);font-size:
 .res .btn{margin-top:4px}
 .defs{margin-top:12px;color:var(--mute);font-size:13px;display:grid;gap:4px}
 
-/* 桌機報價列：開高低收完整顯示，放不下時（replay.js layoutQuote 加 .two）自成一行 */
-@media(min-width:901px){
+/* 平板與桌機報價列：開高低收完整顯示，放不下時（replay.js layoutQuote 加 .two）自成一行 */
+@media(min-width:701px){
   .qt{flex:none;max-width:100%}
   .ohlc{flex:1 0 auto;overflow:visible}
   .quote.two .ohlc{order:3;flex:1 0 100%}
