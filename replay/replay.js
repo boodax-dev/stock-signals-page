@@ -109,8 +109,43 @@ function widestQuote(b) {
   for (let i = 1; i < b.c.length; i++) if (b.c[i] != null && b.c[i - 1]) ch = Math.max(ch, Math.abs(b.c[i] / b.c[i - 1] - 1));
   return {p: price(big).length > price(small).length ? big : small, ch};
 }
+function catalogStocks(m) {
+  if (m && Array.isArray(m.stocks) && m.stocks.length) return m.stocks;
+  return (m && Array.isArray(m.watchlist) ? m.watchlist : []).map((w) => ({symbol: w.symbol, name: w.name || "", group: "watch", groups: ["watch"]}));
+}
+function catLabel(m, key) {
+  const c = m && Array.isArray(m.categories) ? m.categories.find((x) => x.key === key) : null;
+  return c ? c.label : key;
+}
+function isExactStock(s, text) {
+  const q = String(text || "").trim().toUpperCase();
+  if (!s || !q) return false;
+  return s.symbol === q || s.ticker === q || s.symbol.split(".")[0] === q || (s.name || "").toUpperCase() === q;
+}
+function findStocksIn(m, text) {
+  const q = String(text || "").trim().toUpperCase(), list = catalogStocks(m);
+  if (!q) return [];
+  const exact = list.find((s) => s.symbol === q || s.ticker === q || (s.name || "").toUpperCase() === q);
+  if (exact) return [exact];
+  const bare = list.find((s) => s.symbol.split(".")[0] === q);
+  if (bare) return [bare];
+  return list.filter((s) =>
+    s.symbol.includes(q)
+    || (s.ticker || "").includes(q)
+    || (s.name || "").toUpperCase().includes(q)
+    || (s.groups || [s.group]).some((g) => String(g).toUpperCase().includes(q) || catLabel(m, g).toUpperCase().includes(q)));
+}
+function stocksInCategory(m, catKey) {
+  const list = catalogStocks(m);
+  if (catKey === "all") return list;
+  const bySym = new Map(list.map((s) => [s.symbol, s]));
+  const cat = m && Array.isArray(m.categories) ? m.categories.find((c) => c.key === catKey) : null;
+  if (cat && Array.isArray(cat.symbols)) return cat.symbols.map((sym) => bySym.get(sym)).filter(Boolean);
+  return list.filter((s) => (s.groups || [s.group]).includes(catKey));
+}
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote};
+  module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
+    catalogStocks, isExactStock, findStocksIn, stocksInCategory};
   return;
 }
 
@@ -150,7 +185,7 @@ function load() {
     const s = JSON.parse(localStorage.getItem(LS) || "{}");
     if (Array.isArray(s.customs)) customs = s.customs.filter((c) => c && typeof c.name === "string" && Array.isArray(c.entry) && Array.isArray(c.exit)).slice(0, 30);
     if (Array.isArray(s.chosen)) chosen = s.chosen.filter((x) => typeof x === "string").slice(0, 5);
-    if (typeof s.symbol === "string") $("#sym").value = s.symbol.slice(0, 15);
+    if (typeof s.symbol === "string") $("#sym").value = s.symbol.slice(0, 20);
   } catch (e) { /* 無痕模式或資料壞掉：用預設值 */ }
 }
 function save() {
@@ -297,42 +332,109 @@ $("#chips").onclick = (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
   $("#sym").value = b.dataset.s;
-  markChip();
-  showDates();
+  renderChips();
 };
-const markChip = () => $("#chips").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.s === $("#sym").value.trim().toUpperCase())));
-$("#sym").oninput = () => { if (meta && meta.stocks) renderChips(); else markChip(); };
+const markChip = () => {
+  const q = $("#sym").value.trim().toUpperCase();
+  $("#chips").querySelectorAll("button").forEach((x) => {
+    const s = x.dataset.s;
+    x.setAttribute("aria-pressed", String(!!q && (s === q || s.split(".")[0] === q)));
+  });
+};
+$("#sym").oninput = () => { if (meta) renderChips(); };
 
-// 只有固定幾檔可選時（雲端版 meta.stocks）：輸入框變成搜尋，下面的按鈕跟著篩選
-let allStocks = false;
-const fixedOnly = () => `雲端版只有這 ${meta.stocks.length} 檔股票`;
+// 清單與分類選股：本機版與雲端版共用；雲端版（meta.fixed_stocks）限制只能選清單內，本機版可輸入任意代號
+let allStocks = false, activeCat = "all";
+const isFixed = () => Boolean(meta && meta.fixed_stocks);
+const fixedOnly = () => `雲端版已收錄 ${catalogStocks(meta).length} 檔股票`;
+const mkInfo = (mk) => (meta && meta.markets && meta.markets[mk]) || (mk === "tw" ? {name: "台股", currency: "TWD"} : {name: "美股", currency: "USD"});
 const chip = (w, code) => `<button type="button" data-s="${esc(w.symbol)}" aria-pressed="false">${esc(w.name || w.symbol)}${code && w.name ? ` <small>${esc(w.symbol)}</small>` : ""}</button>`;
-function findStocks(text) {
-  const q = text.trim().toUpperCase(), one = meta.stocks.find((s) => [s.symbol, s.ticker, s.name.toUpperCase()].includes(q));
-  return one ? [one] : q ? meta.stocks.filter((s) => s.symbol.startsWith(q) || s.name.toUpperCase().includes(q)) : [];
+const findStocks = (text) => findStocksIn(meta, text);
+function renderCats() {
+  const box = $("#catTabs"), list = catalogStocks(meta), cats = (meta && meta.categories) || [];
+  if (!allStocks || !cats.length) { box.hidden = true; return; }
+  const tabs = [{key: "all", label: "全部", n: list.length}].concat(cats.map((c) => ({key: c.key, label: c.label, n: (c.symbols || stocksInCategory(meta, c.key)).length})));
+  if (!tabs.some((t) => t.key === activeCat)) activeCat = "all";
+  box.innerHTML = tabs.map((t) => `<button type="button" data-cat="${esc(t.key)}" aria-pressed="${t.key === activeCat}">${esc(t.label)}<small>${t.n}</small></button>`).join("");
+  box.hidden = false;
+}
+function renderAllGrouped() {
+  const list = catalogStocks(meta), cats = (meta && meta.categories) || [];
+  if (!cats.length) return list.map((s) => chip(s, true)).join("");
+  const shown = new Set();
+  const parts = [];
+  for (const c of cats) {
+    const allIn = stocksInCategory(meta, c.key), fresh = allIn.filter((s) => !shown.has(s.symbol));
+    if (!fresh.length) continue;
+    fresh.forEach((s) => shown.add(s.symbol));
+    const dup = allIn.length - fresh.length;
+    const title = dup > 0 ? `${c.label} ${fresh.length} 檔（另有 ${dup} 檔在上方）` : `${c.label} ${fresh.length} 檔`;
+    parts.push(`<h3>${esc(title)}</h3>${fresh.map((s) => chip(s, true)).join("")}`);
+  }
+  const rest = list.filter((s) => !shown.has(s.symbol));
+  if (rest.length) parts.push(`<h3>其他 ${rest.length} 檔</h3>${rest.map((s) => chip(s, true)).join("")}`);
+  return parts.join("");
 }
 function renderChips() {
-  if (!meta.stocks) { $("#chips").innerHTML = meta.watchlist.map((w) => chip(w)).join(""); markChip(); return; }
-  const q = $("#sym").value.trim(), hit = findStocks(q), exact = hit.length === 1 && [hit[0].symbol, hit[0].ticker, hit[0].name.toUpperCase()].includes(q.toUpperCase());
-  const group = (g) => meta.stocks.filter((s) => s.group === g), watch = group("watch"), pool = group("pool");
-  if (q && !exact) $("#chips").innerHTML = hit.map((s) => chip(s, true)).join("");
-  else if (allStocks) $("#chips").innerHTML = `<h3>觀察清單 ${watch.length} 檔</h3>${watch.map((s) => chip(s, true)).join("")}<h3>候選池 ${pool.length} 檔</h3>${pool.map((s) => chip(s, true)).join("")}`;
-  else $("#chips").innerHTML = watch.concat(exact && hit[0].group !== "watch" ? hit : []).map((s) => chip(s)).join("");
-  $("#allStocks").textContent = allStocks ? "只看觀察清單" : `看全部 ${meta.stocks.length} 檔`;
-  $("#allStocks").hidden = !!q && !exact;
+  const list = catalogStocks(meta), q = $("#sym").value.trim(), hit = findStocks(q), exact = hit.length === 1 && isExactStock(hit[0], q);
+  const watch = stocksInCategory(meta, "watch"), hasMore = list.length > watch.length;
+  if (q && !exact) {
+    $("#catTabs").hidden = true;
+    $("#chips").innerHTML = hit.map((s) => chip(s, true)).join("");
+  } else if (allStocks && hasMore) {
+    renderCats();
+    $("#chips").innerHTML = activeCat === "all" ? renderAllGrouped() : stocksInCategory(meta, activeCat).map((s) => chip(s, true)).join("");
+  } else {
+    $("#catTabs").hidden = true;
+    const base = watch.length ? watch : list;
+    const extra = exact && !base.some((w) => w.symbol === hit[0].symbol) ? hit : [];
+    $("#chips").innerHTML = base.concat(extra).map((s) => chip(s, extra.includes(s))).join("");
+  }
+  $("#allStocks").textContent = allStocks ? "收合分類清單" : `展開全部 ${list.length} 檔`;
+  $("#allStocks").hidden = !hasMore || (!!q && !exact);
   markChip();
   showDates();
 }
 function showDates() {
-  if (!meta.stocks) return;
-  const q = $("#sym").value.trim(), hit = findStocks(q), s = hit.length === 1 ? hit[0] : null, p = $("#symNote");
+  const list = catalogStocks(meta), q = $("#sym").value.trim(), hit = findStocks(q), s = hit.length === 1 ? hit[0] : null, p = $("#symNote");
   p.hidden = false;
-  p.textContent = !q ? `${fixedOnly()}，可以輸入代號或名稱搜尋。其他股票請用本機版。`
-    : s ? (s.file ? `${[s.name, s.symbol].filter(Boolean).join(" ")}：可以選 ${s.first} 到 ${s.last}。${s.note ? "最近沒有新資料，請留意日期。" : ""}` : `${s.symbol} 雲端還沒有股價資料。`)
-    : hit.length ? `找到 ${hit.length} 檔，點一檔。` : `${fixedOnly()}，沒有「${q}」。其他股票請用本機版。`;
-  for (const id of ["#d1", "#d2"]) $(id).min = s && s.first || meta.min_date;
+  if (isFixed()) {
+    if (!q) {
+      p.textContent = `${fixedOnly()}，可展開分類挑選，或輸入代號、名稱、分類搜尋。其他股票請用本機版。`;
+    } else if (s) {
+      if (s.file) {
+        const mi = mkInfo(s.market);
+        const shortNote = s.bars > 0 && s.bars < 80 ? ` 歷史僅 ${s.bars} 個交易日，60 日均線策略可能暖身不足，可改用較短均線的自訂策略。` : "";
+        p.textContent = `${[s.name, s.symbol].filter(Boolean).join(" ")}（${mi.name} ${mi.currency}）：可選 ${s.first} 到 ${s.last}。${shortNote}${s.note ? " 最近沒有新資料，請留意日期。" : ""}`;
+      } else {
+        p.textContent = `${s.symbol} 雲端還沒有股價資料。`;
+      }
+    } else if (hit.length) {
+      p.textContent = `找到 ${hit.length} 檔，點一檔。`;
+    } else {
+      p.textContent = `${fixedOnly()}，沒有「${q}」。其他股票請用本機版。`;
+    }
+    for (const id of ["#d1", "#d2"]) $(id).min = s && s.first || meta.min_date;
+    return;
+  }
+  if (!q) {
+    p.textContent = `可展開分類挑選（共 ${list.length} 檔），或直接輸入任意台／美／日／韓股代號（日股加 .T、韓股加 .KS）。`;
+  } else if (s && isExactStock(s, q)) {
+    const mi = mkInfo(s.market);
+    p.textContent = `${[s.name, s.symbol].filter(Boolean).join(" ")}（${mi.name} ${mi.currency}）— 本機即時抓資料回測。`;
+  } else if (hit.length) {
+    p.textContent = `找到 ${hit.length} 檔符合，可點選一檔，或直接輸入完整代號按開始回放。`;
+  } else {
+    p.textContent = `「${q}」不在預設清單內，可直接按「開始回放」即時抓資料試算（日股加 .T、韓股加 .KS）。`;
+  }
 }
 $("#allStocks").onclick = () => { allStocks = !allStocks; renderChips(); };
+$("#catTabs").onclick = (ev) => {
+  const b = ev.target.closest("button[data-cat]");
+  if (!b) return;
+  activeCat = b.dataset.cat;
+  renderChips();
+};
 
 function request(batch) {
   const r = {batch, period: period === "custom" ? {kind: period, start: $("#d1").value, end: $("#d2").value} : {kind: period},
@@ -342,13 +444,18 @@ function request(batch) {
 }
 async function run(batch, symbol) {
   if (busy) return;
-  if (symbol) { $("#sym").value = symbol; markChip(); }
+  if (symbol) { $("#sym").value = symbol; renderChips(); }
   if (!batch && !$("#sym").value.trim()) { msg("請輸入股票代號，或點一檔觀察清單", true); $("#sym").focus(); return; }
-  if (!batch && meta.stocks) {
+  if (!batch) {
     const hit = findStocks($("#sym").value);
-    if (hit.length !== 1) { msg(hit.length ? "有好幾檔符合，請點一檔" : `${fixedOnly()}，其他請用本機版`, true); $("#sym").focus(); return; }
-    $("#sym").value = hit[0].symbol;
-    renderChips();
+    if (isFixed()) {
+      if (hit.length !== 1) { msg(hit.length ? "有好幾檔符合，請點一檔" : `${fixedOnly()}，其他請用本機版`, true); $("#sym").focus(); return; }
+      $("#sym").value = hit[0].symbol;
+      renderChips();
+    } else if (hit.length === 1 && isExactStock(hit[0], $("#sym").value)) {
+      $("#sym").value = hit[0].symbol;
+      renderChips();
+    }
   }
   if (!chosen.length) { msg("至少選一套策略", true); return; }
   if (period === "custom" && !($("#d1").value && $("#d2").value)) { msg("請填開始和結束日期", true); return; }
@@ -411,7 +518,7 @@ function startPlayer(d) {
   $("#sayTabs").innerHTML = d.strategies.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-label="${esc(s.name)}" title="${esc(s.name)}">${badge(k)}</button>`).join("");
   const mas = Object.keys(d.series).filter((k) => /^ma\d+$/.test(k)).sort((a, b) => a.slice(2) - b.slice(2));
   maKeys = mas;
-  $("#legend").innerHTML = '<span><span class="bd hollow">1</span> 今天收盤出現訊號</span><span><span class="bd grey">1</span> 成交（K 線下方是買，上方是賣）</span><span>虛線「停」是停損價</span><span>綠漲紅跌，和首頁相同</span>';
+  $("#legend").innerHTML = `<span>幣別：${esc(d.currency)}</span><span><span class="bd hollow">1</span> 今天收盤出現訊號</span><span><span class="bd grey">1</span> 成交（K 線下方是買，上方是賣）</span><span>虛線「停」是停損價</span><span>綠漲紅跌，和首頁相同</span>`;
   window.scrollTo(0, 0);
   seek(0);
 }
@@ -554,8 +661,6 @@ function drawMain() {
   if (!D || $("#player").hidden) return;
   const {g, w, h} = setup($("#cMain"));
   const B = D.bars, e = C + cur, vis = zoom, s0 = Math.max(0, e - vis + 1), narrow = w < 600;
-  const axis = narrow ? 48 : 60, sw = (w - axis - (narrow ? 72 : 84)) / vis, vh = Math.round(h * 0.16), bottom = 18, top = 20;
-  const y1 = h - bottom - vh - 8, X = (i) => (i - s0 + 0.5) * sw;
   let lo = Infinity, hi = -Infinity, vm = 0;
   for (let i = s0; i <= e; i++) { lo = Math.min(lo, B.l[i]); hi = Math.max(hi, B.h[i]); vm = Math.max(vm, B.v[i]); }
   const span0 = hi - lo || hi * 0.02 || 1;
@@ -565,6 +670,10 @@ function drawMain() {
   for (const k of maKeys) { const a = D.series[k]; for (let i = s0; i <= e; i++) reach(a[i]); }
   D.strategies.forEach((s, k) => { if (shown[k]) reach(s.stop[cur]); });
   lo = lo2; hi = hi2;
+  g.font = `700 12px ${FONT}`;
+  const axis = Math.max(narrow ? 48 : 60, Math.ceil(g.measureText(price(hi)).width) + 12);
+  const sw = (w - axis - (narrow ? 72 : 84)) / vis, vh = Math.round(h * 0.16), bottom = 18, top = 20;
+  const y1 = h - bottom - vh - 8, X = (i) => (i - s0 + 0.5) * sw;
   const r = narrow ? 6.5 : 8, room = 2 * r * Math.min(3, D.strategies.length) + 8; // 上下留給買賣點徽章
   const Y = (v) => top + room + (hi - v) / (hi - lo || 1) * (y1 - top - 2 * room);
   geo = {sw, s0, e, w: w - axis, h, top, bottom};
@@ -807,8 +916,11 @@ $("#log").addEventListener("click", (ev) => {
 const eqLo = [], eqHi = [];
 function drawEquity() {
   if (!D || $("#player").hidden) return;
-  const {g, w, h} = setup($("#cEq")), right = 66, top = 34, bot = h - 20;
+  const {g, w, h} = setup($("#cEq"));
   const rows = D.strategies.map((s, k) => ({a: s.equity, c: COLORS[k], k, on: shown[k]})).concat([{a: D.buy_hold.equity, c: BH, k: -1, on: true}]).filter((x) => x.on);
+  g.font = `11px ${FONT}`;
+  const maxPctW = rows.length ? Math.max(...rows.map((r) => g.measureText(pct(r.a[cur], Math.abs(r.a[cur]) >= 1 ? 0 : 1)).width)) : 0;
+  const right = Math.max(66, Math.ceil(maxPctW) + 28), top = 34, bot = h - 20;
   let lo = 0, hi = 0;
   for (const r of rows) for (let i = 0; i <= cur; i++) { const v = r.a[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
   if (hi - lo < 0.02) { hi += 0.01; lo -= 0.01; }
@@ -942,7 +1054,7 @@ function syncInspect(shouldScroll) {
     : `<div class="ktip-rows">${info.rows.map((r) => `<div class="ktip-row${shown[r.k] ? "" : " dim"}">${badge(r.k)}<div class="ktip-main"><div class="ktip-top"><span class="ktip-nm">${esc(r.name)}</span>${formatAction(r.actions[0])}</div>${r.actions.slice(1).map((a) => `<div class="ktip-top">${formatAction(a)}</div>`).join("")}</div></div>`).join("")}</div>`;
   const needJump = info.matchedTrades.length > 0 && (window.innerWidth <= 1000 || logHiddenOutOfView());
   tip.className = "ktip" + (isPinned ? " pin" : "");
-  tip.innerHTML = `<div class="ktip-hd"><strong>${day(info.date)}</strong>${isPinned ? '<button type="button" class="ktip-x" data-close="1" aria-label="關閉提示">×</button>' : ""}</div>
+  tip.innerHTML = `<div class="ktip-hd"><strong>${day(info.date)}<span class="ktip-cur">${esc(D.currency)}</span></strong>${isPinned ? '<button type="button" class="ktip-x" data-close="1" aria-label="關閉提示">×</button>' : ""}</div>
     <div class="ktip-ohlc num">開 <b>${price(info.o)}</b> 高 <b>${price(info.h)}</b> 低 <b>${price(info.l)}</b> 收 <b>${price(info.c)}</b> <span class="${cls(info.ch)}">${pct(info.ch, 2)}</span></div>
     ${rowsHtml}${needJump ? '<div class="ktip-foot"><button type="button" class="btn sm" data-jump="1">看這筆明細</button></div>' : ""}`;
   tip.hidden = false;
@@ -1023,8 +1135,10 @@ const DEFS = (cap, cur_) => `<div class="defs"><p>盈虧比＝賺錢交易的平
   <p>最大回撤用每天收盤的資金計算。年化在不到一年時不換算。本金 ${fmt(cap, 0)} ${cur_}，一次買滿。</p></div>`;
 function renderResult() {
   const M = D.metrics[part], names = D.strategies.map((s) => s.name), few = M.strategies.map((m, k) => m.few_trades ? `${names[k]} ${m.trades} 筆` : null).filter(Boolean);
-  const c = D.costs, p2 = (x) => `${Math.round(x * 1e6) / 1e4}%`;
-  const cost = D.market === "tw" ? `手續費 ${p2(c.fee_rate)}（每次最低 ${c.min_fee} 元），賣出證交稅 ${p2(c.sell_tax_rate)}${c.is_etf ? "（ETF）" : ""}` : `手續費 ${p2(c.fee_rate)}，賣出稅費 ${p2(c.sell_tax_rate)}`;
+  const c = D.costs, p2 = (x) => `${Math.round(x * 1e6) / 1e4}%`, mi = mkInfo(D.market);
+  const cost = D.market === "tw"
+    ? `台股（${D.currency}）：手續費 ${p2(c.fee_rate)}（每次最低 ${c.min_fee} 元），賣出證交稅 ${p2(c.sell_tax_rate)}${c.is_etf ? "（ETF）" : ""}`
+    : `${mi.name}（${D.currency}）：手續費 ${p2(c.fee_rate)}，賣出稅費 ${p2(c.sell_tax_rate)}（外股以 0 費率估算，未計實際券商費、換匯與當地稅費）`;
   const H = (m, b) => `<span class="${cls(m.total_return)}">${pct(m.total_return)}</span><small>${beat(m, b)}</small>`;
   $("#result").innerHTML = `<h2>${esc([D.name, D.ticker].filter(Boolean).join(" "))} 結果</h2>
     <p class="verdict">${esc(verdict(M.strategies, M.buy_hold, names))}</p>
@@ -1087,14 +1201,18 @@ new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawM
   const today = new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   $("#d1").min = $("#d2").min = meta.min_date; $("#d1").max = $("#d2").max = $("#d2").value = iso(today);
   $("#d1").value = iso(new Date(today.getFullYear() - 2, today.getMonth(), today.getDate()));
-  if (meta.stocks) $("#sym").placeholder = "搜尋代號或名稱，例 2330、台積電";
+  if (meta.fixed_stocks) $("#sym").placeholder = "搜尋代號、名稱或分類，例 2330、台積電、285A.T";
   if (meta.custom_note) { $("#customNote").textContent = meta.custom_note; $("#customNote").hidden = false; }
   if (meta.about) { $("#about").innerHTML = meta.about.map((x) => `<p>${esc(x)}</p>`).join(""); $("#about").hidden = false; }
   renderChips();
   $("#batch").textContent = `觀察清單 ${meta.watchlist.length} 檔一起測`;
   $("#batch").disabled = !meta.watchlist.length;
   const t = meta.costs.tw, u = meta.costs.us, p = (x) => `${Math.round(x * 1e6) / 1e4}%`;
-  $("#costNote").textContent = `台股買賣各收手續費 ${p(t.fee_rate * t.fee_discount)}、最低 ${t.min_fee} 元，賣出另收證交稅 ${p(t.sell_tax_rate)}，ETF ${p(t.etf_sell_tax_rate)}。美股手續費 ${p(u.fee_rate * u.fee_discount)}。買進持有也照扣。`;
+  const caps = meta.capital_by_market || {};
+  const capText = `本金預設台／美股 ${fmt(meta.capital, 0)}（TWD／USD）`
+    + (caps.jp ? `、日股 ${fmt(caps.jp, 0)} JPY` : "")
+    + (caps.kr ? `、韓股 ${fmt(caps.kr, 0)} KRW` : "") + "。";
+  $("#costNote").textContent = `台股買賣各收手續費 ${p(t.fee_rate * t.fee_discount)}、最低 ${t.min_fee} 元，賣出另收證交稅 ${p(t.sell_tax_rate)}，ETF ${p(t.etf_sell_tax_rate)}。外股（美股 USD／日股 JPY／韓股 KRW）統一以手續費 ${p(u.fee_rate * u.fee_discount)}、稅費 ${p(u.sell_tax_rate)} 估算（未計實際券商費、換匯與當地稅費）。${capText}買進持有也照扣。`;
   renderPicks();
   if (window.innerWidth < 700) setZoom(60);
 })();

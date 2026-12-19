@@ -34,10 +34,17 @@ p{margin:0}
 #setup{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
 .block{margin-bottom:24px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.sym{width:15em;max-width:100%}
+.sym{width:17em;max-width:100%}
+.sym-row{margin-bottom:8px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.cats button{font:inherit;font-size:13px;min-height:34px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--raise);color:var(--mute);cursor:pointer;white-space:nowrap}
+.cats button:hover{color:var(--ink);border-color:var(--mute)}
+.cats button[aria-pressed=true]{background:var(--act);color:#10141a;border-color:var(--act);font-weight:700}
+.cats button small{font-size:11px;opacity:.75;margin-left:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{font:inherit;font-size:13px;min-height:34px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--mute);cursor:pointer}
+.chips button{font:inherit;font-size:13px;min-height:34px;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:transparent;color:var(--mute);cursor:pointer;max-width:100%;text-align:left;overflow-wrap:anywhere}
 .chips button:hover,.chips button[aria-pressed=true]{color:var(--ink);border-color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--raise)}
 .chips small{font-size:12px;color:var(--mute)}
 .chips h3{flex:1 0 100%;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
 .chips:has(h3){flex:1 0 100%}
@@ -92,6 +99,7 @@ p{margin:0}
 .ktip.pin{pointer-events:auto;border-color:var(--ink)}
 .ktip-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--rule)}
 .ktip-hd strong{font-size:13px;font-weight:700}
+.ktip-cur{margin-left:6px;font-size:11px;font-weight:600;color:var(--mute)}
 .ktip-x{background:transparent;border:0;color:var(--mute);font:inherit;font-size:16px;line-height:1;padding:0 4px;cursor:pointer;min-width:26px;min-height:26px;border-radius:4px}
 .ktip-x:hover{color:var(--ink);background:var(--raise)}
 .ktip-ohlc{display:flex;flex-wrap:wrap;gap:2px 8px;color:var(--mute);margin-bottom:6px;font-size:12px}
@@ -192,7 +200,8 @@ table.res{width:100%;border-collapse:collapse;background:var(--panel);font-size:
   #period{display:grid;grid-template-columns:repeat(5,auto);width:100%}
   #period button{padding:6px 2px;font-size:14px}
   .dates{width:100%}.dates .in{flex:1;padding:6px}
-  .sym{width:100%}
+  .sym{flex:1 1 180px;width:100%}
+  .cats button,.chips button{min-height:36px}
   .go .btn{flex:1 1 auto}
   #player{display:flex;flex-direction:column;padding:0}
   .stage{display:contents}

@@ -208,10 +208,13 @@ function date(v, label) {
   return v;
 }
 const only = (meta) => `雲端版只有這 ${meta.stocks.length} 檔股票，其他請用本機版`;
-function findStock(meta, text) { // 代號（可帶 .TW／.TWO）或完整名稱
+function findStock(meta, text) { // 代號（可帶 .TW／.TWO／.T／.KS 或省略後綴）或完整名稱
   const s = text.trim().toUpperCase();
-  return meta.stocks.find((x) => x.symbol === s || x.ticker === s || x.name.toUpperCase() === s);
+  return meta.stocks.find((x) => x.symbol === s || x.ticker === s || x.name.toUpperCase() === s)
+    || meta.stocks.find((x) => x.symbol.split(".")[0] === s);
 }
+const capitalFor = (meta, mk) => (meta.capital_by_market && meta.capital_by_market[mk] != null) ? meta.capital_by_market[mk] : meta.capital;
+const marketMeta = (meta, mk) => (meta.markets && meta.markets[mk]) || (mk === "tw" ? {currency: "TWD", tz: "Asia/Taipei"} : {currency: "USD", tz: "America/New_York"});
 function parsePeriod(p, meta, today) {
   if (!isObj(p) || typeof p.kind !== "string") fail("請選擇區間");
   if (own(meta.engine.periods, p.kind)) return {kind: p.kind};
@@ -410,7 +413,7 @@ function runSymbol(full, st, specs, period, meta) {
   if (n < E.min_bars) {
     fail(`${st.ticker} 在這段期間可用的資料不到 ${E.min_bars} 個交易日（資料從 ${d.t[0]} 開始，還要先扣掉均線暖身）。請拉長區間，或換成天數較短的均線`);
   }
-  const notes = [], resultNotes = [], cap = meta.capital, K = st.costs, mid = Math.floor(n / 2);
+  const notes = [], resultNotes = [], cap = capitalFor(meta, st.market), K = st.costs, mid = Math.floor(n / 2);
   if (dayNo(d.t[0]) > dayNo(want) + 10) notes.push(`這檔的資料從 ${d.t[0]} 才有`);
   if (a !== r0) notes.push(`均線暖身資料不足，實際從 ${d.t[a]} 開始，所有策略和買進持有都從這天起算`);
   const parts = {full: [a, N], h1: [a, a + mid], h2: [a + mid, N]}, results = {}, bh = {}, metrics = {};
@@ -420,10 +423,10 @@ function runSymbol(full, st, specs, period, meta) {
     bh[k] = buyHold(d, x, y, K, cap);
     metrics[k] = {strategies: results[k].map((r) => metricsOf(r, d, cap, meta)), buy_hold: metricsOf(bh[k], d, cap, meta)};
   }
-  const gaps = [];
+  const gaps = [], gw = E.gap_warn[st.market] != null ? E.gap_warn[st.market] : E.gap_warn.us;
   for (let i = a + 1; i < N; i++) {
     const g = d.o[i] / d.c[i - 1] - 1;
-    if (Math.abs(g) > E.gap_warn[st.market]) gaps.push(`${d.t[i]}（${g > 0 ? "+" : ""}${fixed(g * 100, 0)}%）`);
+    if (Math.abs(g) > gw) gaps.push(`${d.t[i]}（${g > 0 ? "+" : ""}${fixed(g * 100, 0)}%）`);
   }
   if (gaps.length) {
     resultNotes.push("有幾天開盤跳空很大，可能是股價還原有問題，也可能是真的跳空，績效請保守看待：" + gaps.slice(0, 5).join("、") + (gaps.length > 5 ? "…" : ""));
@@ -433,7 +436,8 @@ function runSymbol(full, st, specs, period, meta) {
 const list = (a, s, e, nd) => { const o = new Array(e - s); for (let i = s; i < e; i++) o[i - s] = Number.isFinite(a[i]) ? round(a[i], nd) : null; return o; };
 const flags = (f, a, n) => { let s = ""; for (let i = a; i < a + n; i++) s += f[i] ? "1" : "0"; return s; };
 function buildPayload(full, st, specs, period, meta) { // 格式見 docs/replay.md
-  const r = runSymbol(full, st, specs, period, meta), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = meta.capital, K = st.costs;
+  const r = runSymbol(full, st, specs, period, meta), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market), K = st.costs;
+  const mkMeta = marketMeta(meta, st.market);
   const ctx = Math.min(E.context_bars, a), s0 = a - ctx;
   E.chart_ma.forEach((m) => lab.ma(m));
   const eq = (x) => Array.from(x.equity, (v) => round(v / cap - 1, 6)), cond = (c) => ({label: c.label, uses: c.uses, flags: flags(c.flags, a, n)});
@@ -444,11 +448,11 @@ function buildPayload(full, st, specs, period, meta) { // 格式見 docs/replay.
   });
   const series = {};
   for (const k of Object.keys(lab.series)) series[k] = list(lab.series[k], s0, N, 4);
-  return {format: 1, kind: "single", symbol: st.symbol, ticker: st.ticker, name: st.name, market: st.market, currency: st.market === "tw" ? "TWD" : "USD",
+  return {format: 1, kind: "single", symbol: st.symbol, ticker: st.ticker, name: st.name, market: st.market, currency: mkMeta.currency,
     start: d.t[a], end: d.t[N - 1], split_date: d.t[a + r.mid], capital: cap,
     costs: {fee_rate: K.fee_rate * K.fee_discount, min_fee: K.min_fee, sell_tax_rate: K.sell_tax_rate, is_etf: K.is_etf},
     notes: r.notes, result_notes: r.resultNotes,
-    bars: {tf: "1d", tz: st.market === "tw" ? "Asia/Taipei" : "America/New_York", context: ctx, t: d.t.slice(s0), o: list(d.o, s0, N, 4), h: list(d.h, s0, N, 4),
+    bars: {tf: "1d", tz: mkMeta.tz, context: ctx, t: d.t.slice(s0), o: list(d.o, s0, N, 4), h: list(d.h, s0, N, 4),
       l: list(d.l, s0, N, 4), c: list(d.c, s0, N, 4), v: list(d.v, s0, N, 0), quotes: null},
     series, strategies, buy_hold: {equity: eq(r.bh.full), trades: tradeRows(r.bh.full, d, K, "intraday")}, metrics: r.metrics};
 }

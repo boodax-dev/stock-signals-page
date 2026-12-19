@@ -319,6 +319,34 @@
  "min_date": "2018-01-02",
  "few_trades": 30,
  "capital": 1000000,
+ "capital_by_market": {
+  "tw": 1000000.0,
+  "us": 1000000.0,
+  "jp": 10000000.0,
+  "kr": 100000000.0
+ },
+ "markets": {
+  "tw": {
+   "name": "台股",
+   "currency": "TWD",
+   "tz": "Asia/Taipei"
+  },
+  "us": {
+   "name": "美股",
+   "currency": "USD",
+   "tz": "America/New_York"
+  },
+  "jp": {
+   "name": "日股",
+   "currency": "JPY",
+   "tz": "Asia/Tokyo"
+  },
+  "kr": {
+   "name": "韓股",
+   "currency": "KRW",
+   "tz": "Asia/Seoul"
+  }
+ },
  "watchlist": [
   {
    "symbol": "2330",
@@ -375,19 +403,39 @@
    "min_fee": 0,
    "sell_tax_rate": 0.0,
    "etf_sell_tax_rate": null
+  },
+  "jp": {
+   "fee_rate": 0.0,
+   "fee_discount": 1.0,
+   "min_fee": 0.0,
+   "sell_tax_rate": 0.0,
+   "etf_sell_tax_rate": null
+  },
+  "kr": {
+   "fee_rate": 0.0,
+   "fee_discount": 1.0,
+   "min_fee": 0.0,
+   "sell_tax_rate": 0.0,
+   "etf_sell_tax_rate": null
   }
  },
+ "fixed_stocks": true,
  "stocks": [
   {
    "symbol": "2330",
    "name": "台積電",
    "group": "watch",
-   "ticker": "2330.TW",
+   "groups": [
+    "watch",
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2330.TW",
    "file": "2330.json",
    "v": "3cd0fbea4b",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -401,12 +449,17 @@
    "symbol": "2454",
    "name": "聯發科",
    "group": "watch",
-   "ticker": "2454.TW",
+   "groups": [
+    "watch",
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2454.TW",
    "file": "2454.json",
    "v": "d17f39ba38",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -420,12 +473,16 @@
    "symbol": "2316",
    "name": "楠梓電",
    "group": "watch",
-   "ticker": "2316.TW",
+   "groups": [
+    "watch"
+   ],
    "market": "tw",
+   "ticker": "2316.TW",
    "file": "2316.json",
    "v": "cc4fdeaae8",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -439,12 +496,17 @@
    "symbol": "NVDA",
    "name": "NVIDIA",
    "group": "watch",
-   "ticker": "NVDA",
+   "groups": [
+    "watch",
+    "M7"
+   ],
    "market": "us",
+   "ticker": "NVDA",
    "file": "NVDA.json",
    "v": "ee2af74dd7",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2254,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -458,12 +520,17 @@
    "symbol": "SNDK",
    "name": "SanDisk",
    "group": "watch",
-   "ticker": "SNDK",
+   "groups": [
+    "watch",
+    "記憶體"
+   ],
    "market": "us",
+   "ticker": "SNDK",
    "file": "SNDK.json",
    "v": "581236b16b",
    "first": "2025-02-13",
    "last": "2026-12-18",
+   "bars": 465,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -477,12 +544,17 @@
    "symbol": "AAPL",
    "name": "Apple",
    "group": "watch",
-   "ticker": "AAPL",
+   "groups": [
+    "watch",
+    "M7"
+   ],
    "market": "us",
+   "ticker": "AAPL",
    "file": "AAPL.json",
    "v": "c08d24f948",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2254,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -496,12 +568,16 @@
    "symbol": "0050",
    "name": "元大台灣50",
    "group": "watch",
-   "ticker": "0050.TW",
+   "groups": [
+    "watch"
+   ],
    "market": "tw",
+   "ticker": "0050.TW",
    "file": "0050.json",
    "v": "78be70f170",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2178,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -515,12 +591,16 @@
    "symbol": "00631L",
    "name": "元大台灣50正2",
    "group": "watch",
-   "ticker": "00631L.TW",
+   "groups": [
+    "watch"
+   ],
    "market": "tw",
+   "ticker": "00631L.TW",
    "file": "00631L.json",
    "v": "bf9ce9c268",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2178,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -534,12 +614,17 @@
    "symbol": "NVDL",
    "name": "NVIDIA 2倍做多",
    "group": "watch",
-   "ticker": "NVDL",
+   "groups": [
+    "watch",
+    "M7"
+   ],
    "market": "us",
+   "ticker": "NVDL",
    "file": "NVDL.json",
    "v": "c9531daea3",
    "first": "2022-12-13",
    "last": "2026-12-18",
+   "bars": 1008,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -553,12 +638,17 @@
    "symbol": "SNXX",
    "name": "SanDisk 2倍做多",
    "group": "watch",
-   "ticker": "SNXX",
+   "groups": [
+    "watch",
+    "記憶體"
+   ],
    "market": "us",
+   "ticker": "SNXX",
    "file": "SNXX.json",
    "v": "8d8598bb1b",
    "first": "2026-01-27",
    "last": "2026-12-18",
+   "bars": 227,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -572,12 +662,16 @@
    "symbol": "2317",
    "name": "鴻海",
    "group": "pool",
-   "ticker": "2317.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2317.TW",
    "file": "2317.json",
    "v": "f30558dcfb",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -591,12 +685,16 @@
    "symbol": "2308",
    "name": "台達電",
    "group": "pool",
-   "ticker": "2308.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2308.TW",
    "file": "2308.json",
    "v": "54b6d54d35",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -610,12 +708,16 @@
    "symbol": "3711",
    "name": "日月光投控",
    "group": "pool",
-   "ticker": "3711.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3711.TW",
    "file": "3711.json",
    "v": "28f6af26fc",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -629,12 +731,16 @@
    "symbol": "1303",
    "name": "南亞",
    "group": "pool",
-   "ticker": "1303.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "1303.TW",
    "file": "1303.json",
    "v": "61953a1d42",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -648,12 +754,16 @@
    "symbol": "2383",
    "name": "台光電",
    "group": "pool",
-   "ticker": "2383.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2383.TW",
    "file": "2383.json",
    "v": "8d00107ef4",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -667,12 +777,16 @@
    "symbol": "2881",
    "name": "富邦金",
    "group": "pool",
-   "ticker": "2881.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2881.TW",
    "file": "2881.json",
    "v": "1fabe519bb",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -686,12 +800,16 @@
    "symbol": "2891",
    "name": "中信金",
    "group": "pool",
-   "ticker": "2891.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2891.TW",
    "file": "2891.json",
    "v": "798b253586",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -705,12 +823,16 @@
    "symbol": "3037",
    "name": "欣興",
    "group": "pool",
-   "ticker": "3037.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3037.TW",
    "file": "3037.json",
    "v": "835d9f92e2",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -724,12 +846,16 @@
    "symbol": "2303",
    "name": "聯電",
    "group": "pool",
-   "ticker": "2303.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2303.TW",
    "file": "2303.json",
    "v": "2681f9c6be",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -743,12 +869,16 @@
    "symbol": "2882",
    "name": "國泰金",
    "group": "pool",
-   "ticker": "2882.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2882.TW",
    "file": "2882.json",
    "v": "891bfe35e6",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -762,12 +892,16 @@
    "symbol": "2887",
    "name": "台新新光金",
    "group": "pool",
-   "ticker": "2887.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2887.TW",
    "file": "2887.json",
    "v": "315cecff67",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -781,12 +915,16 @@
    "symbol": "3017",
    "name": "奇鋐",
    "group": "pool",
-   "ticker": "3017.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3017.TW",
    "file": "3017.json",
    "v": "46a9cd3136",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -800,12 +938,16 @@
    "symbol": "2382",
    "name": "廣達",
    "group": "pool",
-   "ticker": "2382.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2382.TW",
    "file": "2382.json",
    "v": "625d0a238a",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -819,12 +961,16 @@
    "symbol": "2885",
    "name": "元大金",
    "group": "pool",
-   "ticker": "2885.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2885.TW",
    "file": "2885.json",
    "v": "9119506c44",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -838,12 +984,16 @@
    "symbol": "2345",
    "name": "智邦",
    "group": "pool",
-   "ticker": "2345.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2345.TW",
    "file": "2345.json",
    "v": "942d4518b2",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -857,12 +1007,16 @@
    "symbol": "2327",
    "name": "國巨",
    "group": "pool",
-   "ticker": "2327.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2327.TW",
    "file": "2327.json",
    "v": "389acf4891",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -876,12 +1030,16 @@
    "symbol": "2884",
    "name": "玉山金",
    "group": "pool",
-   "ticker": "2884.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2884.TW",
    "file": "2884.json",
    "v": "95e2f6d19a",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -895,12 +1053,16 @@
    "symbol": "2360",
    "name": "致茂",
    "group": "pool",
-   "ticker": "2360.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2360.TW",
    "file": "2360.json",
    "v": "7998366819",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -914,12 +1076,16 @@
    "symbol": "2886",
    "name": "兆豐金",
    "group": "pool",
-   "ticker": "2886.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2886.TW",
    "file": "2886.json",
    "v": "2f65646072",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -933,12 +1099,16 @@
    "symbol": "2357",
    "name": "華碩",
    "group": "pool",
-   "ticker": "2357.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2357.TW",
    "file": "2357.json",
    "v": "6372d7039a",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -952,12 +1122,16 @@
    "symbol": "2412",
    "name": "中華電",
    "group": "pool",
-   "ticker": "2412.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2412.TW",
    "file": "2412.json",
    "v": "205a0aeaf5",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -971,12 +1145,16 @@
    "symbol": "2890",
    "name": "永豐金",
    "group": "pool",
-   "ticker": "2890.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2890.TW",
    "file": "2890.json",
    "v": "3647a747cb",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -990,12 +1168,16 @@
    "symbol": "3443",
    "name": "創意",
    "group": "pool",
-   "ticker": "3443.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3443.TW",
    "file": "3443.json",
    "v": "6212ea7837",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1009,12 +1191,16 @@
    "symbol": "2883",
    "name": "凱基金",
    "group": "pool",
-   "ticker": "2883.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2883.TW",
    "file": "2883.json",
    "v": "7a32456578",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1028,12 +1214,16 @@
    "symbol": "2408",
    "name": "南亞科",
    "group": "pool",
-   "ticker": "2408.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2408.TW",
    "file": "2408.json",
    "v": "9fc65a4d9e",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1047,12 +1237,16 @@
    "symbol": "6669",
    "name": "緯穎",
    "group": "pool",
-   "ticker": "6669.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "6669.TW",
    "file": "6669.json",
    "v": "7d23848bf3",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1066,12 +1260,16 @@
    "symbol": "3231",
    "name": "緯創",
    "group": "pool",
-   "ticker": "3231.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3231.TW",
    "file": "3231.json",
    "v": "3b7d5d2eb6",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1085,12 +1283,16 @@
    "symbol": "3653",
    "name": "健策",
    "group": "pool",
-   "ticker": "3653.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3653.TW",
    "file": "3653.json",
    "v": "4263894ea1",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1104,12 +1306,16 @@
    "symbol": "2059",
    "name": "川湖",
    "group": "pool",
-   "ticker": "2059.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2059.TW",
    "file": "2059.json",
    "v": "069db6d48f",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1123,12 +1329,16 @@
    "symbol": "2344",
    "name": "華邦電",
    "group": "pool",
-   "ticker": "2344.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2344.TW",
    "file": "2344.json",
    "v": "5c8cb1875d",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1142,12 +1352,16 @@
    "symbol": "3008",
    "name": "大立光",
    "group": "pool",
-   "ticker": "3008.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3008.TW",
    "file": "3008.json",
    "v": "17f0a2bb98",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1161,12 +1375,16 @@
    "symbol": "2892",
    "name": "第一金",
    "group": "pool",
-   "ticker": "2892.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2892.TW",
    "file": "2892.json",
    "v": "b1186f2a9f",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1180,12 +1398,16 @@
    "symbol": "2301",
    "name": "光寶科",
    "group": "pool",
-   "ticker": "2301.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2301.TW",
    "file": "2301.json",
    "v": "19964499c3",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1199,12 +1421,16 @@
    "symbol": "2880",
    "name": "華南金",
    "group": "pool",
-   "ticker": "2880.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2880.TW",
    "file": "2880.json",
    "v": "5597b7955d",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1218,12 +1444,16 @@
    "symbol": "1216",
    "name": "統一",
    "group": "pool",
-   "ticker": "1216.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "1216.TW",
    "file": "1216.json",
    "v": "84a336ffb3",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1237,12 +1467,16 @@
    "symbol": "4958",
    "name": "臻鼎-KY",
    "group": "pool",
-   "ticker": "4958.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "4958.TW",
    "file": "4958.json",
    "v": "8debfaa0b4",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1256,12 +1490,16 @@
    "symbol": "6446",
    "name": "藥華藥",
    "group": "pool",
-   "ticker": "6446.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "6446.TW",
    "file": "6446.json",
    "v": "3a99c82e74",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1275,12 +1513,16 @@
    "symbol": "2368",
    "name": "金像電",
    "group": "pool",
-   "ticker": "2368.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2368.TW",
    "file": "2368.json",
    "v": "d827056186",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1294,12 +1536,16 @@
    "symbol": "2395",
    "name": "研華",
    "group": "pool",
-   "ticker": "2395.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2395.TW",
    "file": "2395.json",
    "v": "d126b4349f",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1313,12 +1559,16 @@
    "symbol": "5880",
    "name": "合庫金",
    "group": "pool",
-   "ticker": "5880.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "5880.TW",
    "file": "5880.json",
    "v": "278bb00822",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1332,12 +1582,16 @@
    "symbol": "8046",
    "name": "南電",
    "group": "pool",
-   "ticker": "8046.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "8046.TW",
    "file": "8046.json",
    "v": "845391b1ad",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1351,12 +1605,16 @@
    "symbol": "2449",
    "name": "京元電子",
    "group": "pool",
-   "ticker": "2449.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2449.TW",
    "file": "2449.json",
    "v": "ce44314e83",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1370,12 +1628,16 @@
    "symbol": "2603",
    "name": "長榮",
    "group": "pool",
-   "ticker": "2603.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "2603.TW",
    "file": "2603.json",
    "v": "237b45796e",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1389,12 +1651,16 @@
    "symbol": "3665",
    "name": "貿聯-KY",
    "group": "pool",
-   "ticker": "3665.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3665.TW",
    "file": "3665.json",
    "v": "642c3bff05",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1408,12 +1674,16 @@
    "symbol": "7769",
    "name": "鴻勁",
    "group": "pool",
-   "ticker": "7769.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "7769.TW",
    "file": "7769.json",
    "v": "1aced1d04c",
    "first": "2024-11-01",
    "last": "2026-12-18",
+   "bars": 519,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1427,12 +1697,16 @@
    "symbol": "4904",
    "name": "遠傳",
    "group": "pool",
-   "ticker": "4904.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "4904.TW",
    "file": "4904.json",
    "v": "3deb8a4b51",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1446,12 +1720,16 @@
    "symbol": "3045",
    "name": "台灣大",
    "group": "pool",
-   "ticker": "3045.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "3045.TW",
    "file": "3045.json",
    "v": "4c53f86599",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1465,12 +1743,16 @@
    "symbol": "6505",
    "name": "台塑化",
    "group": "pool",
-   "ticker": "6505.TW",
+   "groups": [
+    "tw50"
+   ],
    "market": "tw",
+   "ticker": "6505.TW",
    "file": "6505.json",
    "v": "bf8a2d9aa5",
    "first": "2018-01-02",
    "last": "2026-12-18",
+   "bars": 2177,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1479,6 +1761,1465 @@
     "sell_tax_rate": 0.003,
     "is_etf": false
    }
+  },
+  {
+   "symbol": "GOOG",
+   "name": "Alphabet",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "GOOG",
+   "file": "GOOG.json",
+   "v": "0c59f51dc9",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "TSM",
+   "name": "台積電 ADR",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "TSM",
+   "file": "TSM.json",
+   "v": "ae124be3eb",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "TSMX",
+   "name": "台積電 2倍做多",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "TSMX",
+   "file": "TSMX.json",
+   "v": "b733daa169",
+   "first": "2024-10-03",
+   "last": "2026-12-18",
+   "bars": 555,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "META",
+   "name": "Meta",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "META",
+   "file": "META.json",
+   "v": "5be3774829",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "MSFT",
+   "name": "Microsoft",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "MSFT",
+   "file": "MSFT.json",
+   "v": "75cddd99ac",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "TSLA",
+   "file": "TSLA.json",
+   "v": "6357cc9a52",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AMZN",
+   "name": "Amazon",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "AMZN",
+   "file": "AMZN.json",
+   "v": "863bde80e8",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AVGO",
+   "name": "Broadcom",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "AVGO",
+   "file": "AVGO.json",
+   "v": "5e8d09a786",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "ORCL",
+   "name": "Oracle",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "ORCL",
+   "file": "ORCL.json",
+   "v": "35524297cc",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "ANT",
+   "name": "Anthropic",
+   "group": "theme",
+   "groups": [
+    "M7"
+   ],
+   "market": "us",
+   "ticker": "ANT",
+   "file": "ANT.json",
+   "v": "38ae9b5ed9",
+   "first": "2026-11-19",
+   "last": "2026-12-18",
+   "bars": 21,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "NET",
+   "name": "Cloudflare",
+   "group": "theme",
+   "groups": [
+    "資安"
+   ],
+   "market": "us",
+   "ticker": "NET",
+   "file": "NET.json",
+   "v": "e891fe99c4",
+   "first": "2019-09-13",
+   "last": "2026-12-18",
+   "bars": 1827,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "CRWD",
+   "name": "CrowdStrike",
+   "group": "theme",
+   "groups": [
+    "資安"
+   ],
+   "market": "us",
+   "ticker": "CRWD",
+   "file": "CRWD.json",
+   "v": "ad7bef1fdd",
+   "first": "2019-06-12",
+   "last": "2026-12-18",
+   "bars": 1892,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "PANW",
+   "name": "Palo Alto",
+   "group": "theme",
+   "groups": [
+    "資安"
+   ],
+   "market": "us",
+   "ticker": "PANW",
+   "file": "PANW.json",
+   "v": "5f12e10a04",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "CRM",
+   "name": "Salesforce",
+   "group": "theme",
+   "groups": [
+    "資安"
+   ],
+   "market": "us",
+   "ticker": "CRM",
+   "file": "CRM.json",
+   "v": "905de57d55",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SWMR",
+   "name": "Swarmer",
+   "group": "theme",
+   "groups": [
+    "資安"
+   ],
+   "market": "us",
+   "ticker": "SWMR",
+   "file": "SWMR.json",
+   "v": "b0ba6c9448",
+   "first": "2026-03-17",
+   "last": "2026-12-18",
+   "bars": 193,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "QLYS",
+   "name": "Qualys",
+   "group": "theme",
+   "groups": [
+    "資安"
+   ],
+   "market": "us",
+   "ticker": "QLYS",
+   "file": "QLYS.json",
+   "v": "b68ea093ce",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SNDU",
+   "name": "SanDisk 2倍做多(T-REX)",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "SNDU",
+   "file": "SNDU.json",
+   "v": "c42983b29d",
+   "first": "2026-03-12",
+   "last": "2026-12-18",
+   "bars": 196,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SNDQ",
+   "name": "SanDisk 2倍做空",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "SNDQ",
+   "file": "SNDQ.json",
+   "v": "792ae35ab6",
+   "first": "2026-04-23",
+   "last": "2026-12-18",
+   "bars": 167,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SKUU",
+   "name": "SK海力士 2倍做多(GS)",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "SKUU",
+   "file": "SKUU.json",
+   "v": "8c4023de48",
+   "first": "2026-07-14",
+   "last": "2026-12-18",
+   "bars": 112,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SKHY",
+   "name": "SK海力士 ADR",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "SKHY",
+   "file": "SKHY.json",
+   "v": "0621b1a710",
+   "first": "2026-07-10",
+   "last": "2026-12-18",
+   "bars": 114,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SKHX",
+   "name": "SK海力士 2倍做多(LS)",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "SKHX",
+   "file": "SKHX.json",
+   "v": "5cd09aed35",
+   "first": "2026-07-14",
+   "last": "2026-12-18",
+   "bars": 112,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "MU",
+   "name": "Micron 美光",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "MU",
+   "file": "MU.json",
+   "v": "cf1d1a665e",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "MUU",
+   "name": "美光 2倍做多(Dir)",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "MUU",
+   "file": "MUU.json",
+   "v": "0ebb26ed33",
+   "first": "2024-10-10",
+   "last": "2026-12-18",
+   "bars": 550,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "MULL",
+   "name": "美光 2倍做多(GS)",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "MULL",
+   "file": "MULL.json",
+   "v": "357acfb2f6",
+   "first": "2024-11-12",
+   "last": "2026-12-18",
+   "bars": 527,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "WDC",
+   "name": "Western Digital",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "WDC",
+   "file": "WDC.json",
+   "v": "54953668b9",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "STX",
+   "name": "Seagate 希捷",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "us",
+   "ticker": "STX",
+   "file": "STX.json",
+   "v": "34bca1b11a",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "285A.T",
+   "name": "鎧俠 Kioxia",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "jp",
+   "ticker": "285A.T",
+   "file": "285A.T.json",
+   "v": "076c2e90e3",
+   "first": "2024-12-18",
+   "last": "2026-12-18",
+   "bars": 486,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "005930.KS",
+   "name": "三星電子",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "kr",
+   "ticker": "005930.KS",
+   "file": "005930.KS.json",
+   "v": "316cf243c8",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2197,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "000660.KS",
+   "name": "SK海力士",
+   "group": "theme",
+   "groups": [
+    "記憶體"
+   ],
+   "market": "kr",
+   "ticker": "000660.KS",
+   "file": "000660.KS.json",
+   "v": "479e8d5c0d",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2197,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SPCX",
+   "name": "SpaceX",
+   "group": "theme",
+   "groups": [
+    "太空"
+   ],
+   "market": "us",
+   "ticker": "SPCX",
+   "file": "SPCX.json",
+   "v": "265091253b",
+   "first": "2026-06-12",
+   "last": "2026-12-18",
+   "bars": 132,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "SPCH",
+   "name": "SpaceX 2倍做多",
+   "group": "theme",
+   "groups": [
+    "太空"
+   ],
+   "market": "us",
+   "ticker": "SPCH",
+   "file": "SPCH.json",
+   "v": "a91b57d046",
+   "first": "2026-06-15",
+   "last": "2026-12-18",
+   "bars": 131,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "NASA",
+   "name": "Tema 太空創新 ETF",
+   "group": "theme",
+   "groups": [
+    "太空"
+   ],
+   "market": "us",
+   "ticker": "NASA",
+   "file": "NASA.json",
+   "v": "765b6d15d9",
+   "first": "2026-03-31",
+   "last": "2026-12-18",
+   "bars": 183,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "RKLB",
+   "name": "Rocket Lab",
+   "group": "theme",
+   "groups": [
+    "太空"
+   ],
+   "market": "us",
+   "ticker": "RKLB",
+   "file": "RKLB.json",
+   "v": "6ad64c8c09",
+   "first": "2020-11-24",
+   "last": "2026-12-18",
+   "bars": 1524,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "DXYZ",
+   "name": "Destiny Tech100",
+   "group": "theme",
+   "groups": [
+    "太空"
+   ],
+   "market": "us",
+   "ticker": "DXYZ",
+   "file": "DXYZ.json",
+   "v": "4173847155",
+   "first": "2024-03-26",
+   "last": "2026-12-18",
+   "bars": 687,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "ASTS",
+   "name": "AST SpaceMobile",
+   "group": "theme",
+   "groups": [
+    "太空"
+   ],
+   "market": "us",
+   "ticker": "ASTS",
+   "file": "ASTS.json",
+   "v": "f4301e106f",
+   "first": "2019-11-01",
+   "last": "2026-12-18",
+   "bars": 1792,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AMD",
+   "name": "AMD",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "AMD",
+   "file": "AMD.json",
+   "v": "915110df70",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AMDL",
+   "name": "AMD 2倍做多",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "AMDL",
+   "file": "AMDL.json",
+   "v": "9cf7b5e933",
+   "first": "2024-03-18",
+   "last": "2026-12-18",
+   "bars": 693,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "CBRS",
+   "name": "Cerebras",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "CBRS",
+   "file": "CBRS.json",
+   "v": "77b24a0c26",
+   "first": "2026-05-14",
+   "last": "2026-12-18",
+   "bars": 152,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "CBRG",
+   "name": "Cerebras 2倍做多",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "CBRG",
+   "file": "CBRG.json",
+   "v": "0183ad15ab",
+   "first": "2026-05-15",
+   "last": "2026-12-18",
+   "bars": 151,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "MRVL",
+   "name": "Marvell",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "MRVL",
+   "file": "MRVL.json",
+   "v": "1108d94f2d",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "MVLL",
+   "name": "Marvell 2倍做多",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "MVLL",
+   "file": "MVLL.json",
+   "v": "e9c284422d",
+   "first": "2025-03-07",
+   "last": "2026-12-18",
+   "bars": 450,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "INTC",
+   "name": "Intel",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "INTC",
+   "file": "INTC.json",
+   "v": "c78588cb7f",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "INTW",
+   "name": "Intel 2倍做多",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "INTW",
+   "file": "INTW.json",
+   "v": "fc43d9e32c",
+   "first": "2025-02-13",
+   "last": "2026-12-18",
+   "bars": 465,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "ARM",
+   "name": "Arm",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "ARM",
+   "file": "ARM.json",
+   "v": "59551bb5b7",
+   "first": "2023-09-14",
+   "last": "2026-12-18",
+   "bars": 820,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "ARMG",
+   "name": "Arm 2倍做多",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "ARMG",
+   "file": "ARMG.json",
+   "v": "f9e137e6ec",
+   "first": "2025-01-14",
+   "last": "2026-12-18",
+   "bars": 486,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "QCOM",
+   "name": "Qualcomm 高通",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "QCOM",
+   "file": "QCOM.json",
+   "v": "167af7bc1b",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "QCMU",
+   "name": "高通 2倍做多",
+   "group": "theme",
+   "groups": [
+    "半導體"
+   ],
+   "market": "us",
+   "ticker": "QCMU",
+   "file": "QCMU.json",
+   "v": "da671a76a3",
+   "first": "2025-06-25",
+   "last": "2026-12-18",
+   "bars": 375,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "LITE",
+   "name": "Lumentum",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "LITE",
+   "file": "LITE.json",
+   "v": "7e52c33aba",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "LITX",
+   "name": "Lumentum 2倍做多",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "LITX",
+   "file": "LITX.json",
+   "v": "f019a6514b",
+   "first": "2026-01-27",
+   "last": "2026-12-18",
+   "bars": 227,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AAOI",
+   "name": "Applied Opto",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "AAOI",
+   "file": "AAOI.json",
+   "v": "ed7e4be419",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AAOX",
+   "name": "Applied Opto 2倍做多",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "AAOX",
+   "file": "AAOX.json",
+   "v": "54c29f0766",
+   "first": "2026-03-24",
+   "last": "2026-12-18",
+   "bars": 188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AXTI",
+   "name": "AXT",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "AXTI",
+   "file": "AXTI.json",
+   "v": "434b350e7a",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "AXTX",
+   "name": "AXT 2倍做多",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "AXTX",
+   "file": "AXTX.json",
+   "v": "6a7ef736ca",
+   "first": "2026-04-24",
+   "last": "2026-12-18",
+   "bars": 166,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "COHR",
+   "name": "Coherent",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "COHR",
+   "file": "COHR.json",
+   "v": "7fc0b5162d",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2254,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "CRDO",
+   "name": "Credo",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "CRDO",
+   "file": "CRDO.json",
+   "v": "cb69eb0000",
+   "first": "2022-01-27",
+   "last": "2026-12-18",
+   "bars": 1229,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  },
+  {
+   "symbol": "ALAB",
+   "name": "Astera Labs",
+   "group": "theme",
+   "groups": [
+    "光"
+   ],
+   "market": "us",
+   "ticker": "ALAB",
+   "file": "ALAB.json",
+   "v": "42fefc58e2",
+   "first": "2024-03-20",
+   "last": "2026-12-18",
+   "bars": 691,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   }
+  }
+ ],
+ "categories": [
+  {
+   "key": "watch",
+   "label": "觀察清單",
+   "symbols": [
+    "2330",
+    "2454",
+    "2316",
+    "NVDA",
+    "SNDK",
+    "AAPL",
+    "0050",
+    "00631L",
+    "NVDL",
+    "SNXX"
+   ]
+  },
+  {
+   "key": "tw50",
+   "label": "台股 50 檔",
+   "symbols": [
+    "2330",
+    "2454",
+    "2317",
+    "2308",
+    "3711",
+    "1303",
+    "2383",
+    "2881",
+    "2891",
+    "3037",
+    "2303",
+    "2882",
+    "2887",
+    "3017",
+    "2382",
+    "2885",
+    "2345",
+    "2327",
+    "2884",
+    "2360",
+    "2886",
+    "2357",
+    "2412",
+    "2890",
+    "3443",
+    "2883",
+    "2408",
+    "6669",
+    "3231",
+    "3653",
+    "2059",
+    "2344",
+    "3008",
+    "2892",
+    "2301",
+    "2880",
+    "1216",
+    "4958",
+    "6446",
+    "2368",
+    "2395",
+    "5880",
+    "8046",
+    "2449",
+    "2603",
+    "3665",
+    "7769",
+    "4904",
+    "3045",
+    "6505"
+   ]
+  },
+  {
+   "key": "M7",
+   "label": "M7",
+   "symbols": [
+    "AAPL",
+    "GOOG",
+    "NVDA",
+    "NVDL",
+    "TSM",
+    "TSMX",
+    "META",
+    "MSFT",
+    "TSLA",
+    "AMZN",
+    "AVGO",
+    "ORCL",
+    "ANT"
+   ]
+  },
+  {
+   "key": "資安",
+   "label": "資安",
+   "symbols": [
+    "NET",
+    "CRWD",
+    "PANW",
+    "CRM",
+    "SWMR",
+    "QLYS"
+   ]
+  },
+  {
+   "key": "記憶體",
+   "label": "記憶體",
+   "symbols": [
+    "SNDK",
+    "SNXX",
+    "SNDU",
+    "SNDQ",
+    "SKUU",
+    "SKHY",
+    "SKHX",
+    "MU",
+    "MUU",
+    "MULL",
+    "WDC",
+    "STX",
+    "285A.T",
+    "005930.KS",
+    "000660.KS"
+   ]
+  },
+  {
+   "key": "太空",
+   "label": "太空",
+   "symbols": [
+    "SPCX",
+    "SPCH",
+    "NASA",
+    "RKLB",
+    "DXYZ",
+    "ASTS"
+   ]
+  },
+  {
+   "key": "半導體",
+   "label": "半導體",
+   "symbols": [
+    "AMD",
+    "AMDL",
+    "CBRS",
+    "CBRG",
+    "MRVL",
+    "MVLL",
+    "INTC",
+    "INTW",
+    "ARM",
+    "ARMG",
+    "QCOM",
+    "QCMU"
+   ]
+  },
+  {
+   "key": "光",
+   "label": "光",
+   "symbols": [
+    "LITE",
+    "LITX",
+    "AAOI",
+    "AAOX",
+    "AXTI",
+    "AXTX",
+    "COHR",
+    "CRDO",
+    "ALAB"
+   ]
   }
  ],
  "engine": {
@@ -1713,13 +3454,15 @@
   "min_cagr_days": 350,
   "gap_warn": {
    "tw": 0.15,
-   "us": 0.5
+   "us": 0.5,
+   "jp": 0.35,
+   "kr": 0.35
   },
   "price_rtol": 1e-06
  },
  "custom_note": "自訂策略只存在這個瀏覽器裡，不會送到任何地方。",
  "about": [
-  "股價更新到：台股 2026-12-18、美股 2026-12-18。平日台灣時間下午三點多更新。",
+  "股價更新到：台股 2026-12-18、美股 2026-12-18、日股 2026-12-18、韓股 2026-12-18。平日台灣時間下午三點多更新。",
   "股價來源：Yahoo Finance 還原權息日 K；台股最新幾天有缺時，用證交所、櫃買中心的資料補上。",
   "所有計算都在你的瀏覽器裡進行。這裡只是歷史回測，不會下單，也不構成投資建議。"
  ]
