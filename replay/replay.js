@@ -414,7 +414,12 @@ function showDates() {
     } else {
       p.textContent = `${fixedOnly()}，沒有「${q}」。其他股票請用本機版。`;
     }
-    for (const id of ["#d1", "#d2"]) $(id).min = s && s.first || meta.min_date;
+    const mn = s && s.first || meta.min_date;
+    for (const id of ["#d1", "#d2"]) {
+      const el = $(id);
+      el.min = mn;
+      if (el.value && el.value < mn) el.value = mn;
+    }
     return;
   }
   if (!q) {
@@ -1201,7 +1206,7 @@ new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawM
   const today = new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   $("#d1").min = $("#d2").min = meta.min_date; $("#d1").max = $("#d2").max = $("#d2").value = iso(today);
   $("#d1").value = iso(new Date(today.getFullYear() - 2, today.getMonth(), today.getDate()));
-  if (meta.fixed_stocks) $("#sym").placeholder = "搜尋代號、名稱或分類，例 2330、台積電、285A.T";
+  if (meta.fixed_stocks) $("#sym").placeholder = "搜尋代號或名稱，例 2330、285A.T";
   if (meta.custom_note) { $("#customNote").textContent = meta.custom_note; $("#customNote").hidden = false; }
   if (meta.about) { $("#about").innerHTML = meta.about.map((x) => `<p>${esc(x)}</p>`).join(""); $("#about").hidden = false; }
   renderChips();

@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <title>策略回放</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="replay.css?v=63c2112c29">
+<link rel="stylesheet" href="replay.css?v=a4215e78eb">
 </head>
 <body>
 <header class="top">
@@ -18,11 +18,11 @@
 
 <main>
 <section id="setup" aria-label="設定">
-  <form id="form" autocomplete="off">
+  <form id="form" autocomplete="off" novalidate>
     <div class="block">
       <h2><label for="sym">股票</label></h2>
       <div class="row sym-row">
-        <input id="sym" class="in sym" placeholder="代號或名稱，例 2330、NVDA、285A.T" autocapitalize="characters" spellcheck="false" maxlength="20">
+        <input id="sym" class="in sym" placeholder="代號或名稱，例 2330、285A.T" autocapitalize="characters" spellcheck="false" maxlength="20">
         <button type="button" class="btn sm" id="allStocks" hidden></button>
       </div>
       <div class="cats" id="catTabs" role="group" aria-label="股票分類" hidden></div>
@@ -103,7 +103,7 @@
 <section id="result" hidden aria-label="結果"></section>
 </main>
 <footer class="about" id="about" hidden></footer>
-<script src="replay-cloud.js?v=63c2112c29"></script>
-<script src="replay.js?v=63c2112c29"></script>
+<script src="replay-cloud.js?v=a4215e78eb"></script>
+<script src="replay.js?v=a4215e78eb"></script>
 </body>
 </html>
