@@ -102,8 +102,15 @@ function tradeHighlightSpan(d, pTrade, curDay) {
   return {k: pTrade.k, ti: pTrade.ti, startIdx: ctx + t.in, endIdx: ctx + (closed ? t.out : curDay),
     closed, inDate: d.bars.t[ctx + t.in], outDate: closed ? d.bars.t[ctx + t.out] : null};
 }
+// 整段資料裡最寬的價格與漲跌幅（1,000 以上不帶小數，所以 999.99 可能比 1,234 寬；正負號取較寬的 +）
+function widestQuote(b) {
+  let big = 0, small = 0, ch = 0;
+  for (const a of [b.o, b.h, b.l, b.c]) for (const x of a) { if (x >= 1000) big = Math.max(big, x); else if (x != null) small = Math.max(small, x); }
+  for (let i = 1; i < b.c.length; i++) if (b.c[i] != null && b.c[i - 1]) ch = Math.max(ch, Math.abs(b.c[i] / b.c[i - 1] - 1));
+  return {p: price(big).length > price(small).length ? big : small, ch};
+}
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan};
+  module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote};
   return;
 }
 
@@ -374,6 +381,7 @@ function showSetup() {
 $("#toSetup").onclick = () => { msg(""); showSetup(); };
 
 // ================================================================ 播放器狀態
+let widest = null; // 最寬的報價，見 widestQuote
 let D = null, N = 0, C = 0, cur = 0, playing = false, speed = 5, acc = 0, last = 0, raf = 0;
 let mode = "k", zoom = 120, shown = [], focus = 0, revealed = false, hover = null, pinned = null, pinnedTrade = null, touchStart = null;
 let events = [], logN = -1, hadHl = false;
@@ -393,6 +401,7 @@ function startPlayer(d) {
   events.sort((a, b) => a.i - b.i || (b.buy - a.buy) || a.k - b.k || a.ti - b.ti);
   $("#setup").hidden = true; $("#player").hidden = false; $("#toSetup").hidden = false; $("#result").hidden = true; $("#result").innerHTML = "";
   $("#qName").textContent = [d.name, d.ticker].filter(Boolean).join(" ");
+  widest = widestQuote(d.bars); layoutQuote();
   $("#seek").max = N - 1;
   $("#pNotes").textContent = d.notes.join("。");
   $("#cards").innerHTML = d.strategies.map((s, k) => `<button type="button" class="card" data-k="${k}" aria-pressed="true" title="點一下在圖上顯示或隱藏">${badge(k)}<span class="nm">${esc(s.name)}</span><span class="st"></span><span class="rt num"></span></button>`).join("")
@@ -696,7 +705,22 @@ function drawMain() {
   // 上方報價
   const p = hi_ > 0 ? B.c[hi_ - 1] : null, ch = p ? B.c[hi_] / p - 1 : null;
   $("#qDate").textContent = day(B.t[hi_]);
-  $("#ohlc").innerHTML = `開 <b>${price(B.o[hi_])}</b> 高 <b>${price(B.h[hi_])}</b> 低 <b>${price(B.l[hi_])}</b> 收 <b>${price(B.c[hi_])}</b> <span class="${cls(ch)}">${pct(ch, 2)}</span>`;
+  $("#ohlc").innerHTML = ohlcHtml(B.o[hi_], B.h[hi_], B.l[hi_], B.c[hi_], ch);
+}
+function ohlcHtml(o, h, l, c, ch) {
+  return `開 <b>${price(o)}</b> 高 <b>${price(h)}</b> 低 <b>${price(l)}</b> 收 <b>${price(c)}</b> <span class="${cls(ch)}">${pct(ch, 2)}</span>`;
+}
+// 桌機：用最寬的數字決定開高低收要不要自成一行，只跟資料和視窗寬度有關，播放時列高不會變
+function layoutQuote() {
+  const box = $(".quote"), o = $("#ohlc");
+  box.classList.remove("two");
+  if (window.innerWidth <= 900) return;
+  const {p, ch} = widest;
+  $("#qDate").textContent = day(D.bars.t[0]);
+  o.innerHTML = `<span>${ohlcHtml(p, p, p, p, ch)}</span>`;
+  const cs = getComputedStyle(box), w = (el) => el.getBoundingClientRect().width;
+  const need = w($(".qt", box)) + w(o.firstChild) + w($(".tools", box)) + 2 * parseFloat(cs.columnGap) + 4;
+  box.classList.toggle("two", need > box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
 }
 function line(g, a, s, e, X, Y, color, lw, dash, top, bot) {
   g.save();
@@ -1054,7 +1078,7 @@ $("#result").addEventListener("click", (ev) => {
 });
 
 // ================================================================ 啟動
-new ResizeObserver(() => { if (D && !$("#player").hidden) { drawMain(); drawEquity(); positionTip(); } }).observe($("#player"));
+new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawMain(); drawEquity(); positionTip(); } }).observe($("#player"));
 (async () => {
   const r = await backend.meta();
   if (!r.ok) { msg("讀不到設定：" + r.error, true); $("#run").disabled = $("#batch").disabled = true; return; }

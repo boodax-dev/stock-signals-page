@@ -173,6 +173,13 @@ table.res{width:100%;border-collapse:collapse;background:var(--panel);font-size:
 .res .btn{margin-top:4px}
 .defs{margin-top:12px;color:var(--mute);font-size:13px;display:grid;gap:4px}
 
+/* 桌機報價列：開高低收完整顯示，放不下時（replay.js layoutQuote 加 .two）自成一行 */
+@media(min-width:901px){
+  .qt{flex:none;max-width:100%}
+  .ohlc{flex:1 0 auto;overflow:visible}
+  .quote.two .ohlc{order:3;flex:1 0 100%}
+  .quote.two .tools{margin-left:auto}
+}
 @media(max-width:1000px){
   .stage{display:flex;flex-direction:column;height:auto;min-height:0}
   .cv.main{flex:none;height:min(52vh,400px)}
