@@ -1,0 +1,29 @@
+/* 設定頁（本機和雲端共用）。配色同策略回放；不載入外部資源。 */
+:root{color-scheme:dark;--bg:#0b0e13;--panel:#12161d;--rule:#2a323e;--ink:#e8ecf2;--mute:#9aa5b4;--up:#3fb6bf;--dn:#ef5d6a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei UI","PingFang TC",sans-serif}
+h1{font-size:18px;margin:0}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:15px;margin:0}
+p{margin:0}
+.top{display:flex;align-items:center;gap:16px;min-height:48px;padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--rule)}
+.back{color:var(--mute);text-decoration:none;padding:10px 0}
+.back:hover{color:var(--ink)}
+:focus-visible{outline:2px solid #7db4ff;outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+section{margin-bottom:32px}
+.hint{color:var(--mute);font-size:13px}
+.warn{color:var(--dn)}
+.ok{color:var(--up)}
+.src{margin-top:12px;border-top:1px solid var(--rule)}
+.src>div{display:grid;grid-template-columns:1.1fr 1.5fr 1.2fr 1.3fr;gap:4px 20px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.src b{font-size:17px}
+dl{display:grid;grid-template-columns:8em 1fr;gap:6px 16px;margin:12px 0 0}
+dt{color:var(--mute)}
+dd{margin:0;overflow-wrap:anywhere}
+a{color:#7db4ff}
+details{margin-top:12px}
+summary{cursor:pointer;padding:8px 0}
+ul{margin:4px 0 0;padding-left:20px}
+@media(max-width:700px){.src>div{grid-template-columns:1fr 1fr}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:10px}}

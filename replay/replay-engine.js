@@ -611,6 +611,7 @@ async function run(raw, meta, load, today, progress = () => {}, loadExtra = () =
     progress(`計算 ${specs.length} 套策略`);
     out = buildPayload(full, st, specs, req.period, meta, req.advanced, use);
     if (st.note) out.notes.push(st.note);
+    if (st.source_note) out.notes.push(st.source_note);
   }
   out.period = req.period;
   return out;

@@ -807,6 +807,9 @@ function renderChips() {
         : stocksInMarketAndCategory(meta, activeMkt, activeCat).map((s) => chip(s, true, showTag)).join("");
     }
   }
+  const L = meta && meta.pool_info, listOn = L && !(q && !exact) && (activeMkt === "tw" || activeMkt === "all") && (activeCat === "all" || activeCat === "tw150"); // 成分股名單的日期與偏差說明
+  $("#listNote").hidden = !listOn;
+  if (listOn) $("#listNote").textContent = `${L.label} 名單：${L.effective} 生效，${L.fetched} 取得。${L.next ? `下一版 ${L.next.effective} 生效，還沒套用。` : ""}${L.notes.map((n) => n + "。").join("")}${L.bias}`;
   $("#allStocks").textContent = activeMkt === "watch" ? `展開全部 ${list.length} 檔` : "回觀察清單";
   $("#allStocks").hidden = !hasMore || (!!q && !exact);
   markChip();
