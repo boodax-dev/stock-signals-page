@@ -558,7 +558,8 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
   const r = runSymbol(full, st, specs, period, meta, use), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market), K = st.costs;
   const mkMeta = marketMeta(meta, st.market);
   const ctx = Math.min(E.context_bars, a), s0 = a - ctx;
-  E.chart_ma.forEach((m) => lab.ma(m));
+  const chartMa = Array.isArray(E.chart_ma) && E.chart_ma.includes(10) ? E.chart_ma : [5, 10, 20, 60].concat(Array.isArray(E.chart_ma) ? E.chart_ma : []);
+  chartMa.forEach((m) => lab.ma(m));
   const eq = (x) => Array.from(x.equity, (v) => round(v / cap - 1, 6)), cond = (c) => ({label: c.label, uses: c.uses, flags: flags(c.flags, a, n)});
   const count = (f, from) => f.subarray(from).reduce((x, v) => x + v, 0);
   const strategies = r.sigs.map((s, k) => {

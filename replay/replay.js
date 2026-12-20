@@ -8,7 +8,15 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181"];
 const BH = "#9aa5b4", UP = "#3fb6bf", DN = "#ef5d6a", INK = "#e8ecf2", MUTE = "#9aa5b4", RULE = "#232a35", PANEL = "#12161d";
-const MA_STYLE = {ma5: ["#b9c2cf", [2, 3]], ma20: ["#e8ecf2", []], ma60: ["#7f8fa6", [7, 4]]};
+const CHART_MAS = [
+  {key: "ma5", days: 5, label: "5 日線", color: "#f6c945", dash: [2.5, 2.5], lw: 1.4},
+  {key: "ma10", days: 10, label: "10 日線", color: "#c084fc", dash: [], lw: 1.5},
+  {key: "ma20", days: 20, label: "20 日線", color: "#eef2f7", dash: [], lw: 1.7},
+  {key: "ma60", days: 60, label: "60 日線", color: "#94a3b8", dash: [8, 4], lw: 1.4},
+];
+const CHART_MA_KEYS = CHART_MAS.map((m) => m.key);
+const MA_STYLE = Object.fromEntries(CHART_MAS.map((m) => [m.key, [m.color, m.dash, m.lw]]));
+const MA_OTHER = ["#6f7c90", [1, 3], 1.3]; // 策略用到的其他天數
 const FONT = 'system-ui,"Noto Sans TC","Microsoft JhengHei UI",sans-serif';
 const fmt = (x, nd = 2) => x == null ? "—" : x.toLocaleString("en-US", {minimumFractionDigits: nd, maximumFractionDigits: nd});
 const price = (x) => fmt(x, x != null && Math.abs(x) >= 1000 ? 0 : 2);
@@ -379,6 +387,40 @@ function placeMarks(items, r, lo, hi) {
 // 圖上標記的三種顯示方式：分策略（號碼）、整合買賣、加訊號日；舊版存的是「只看買賣點」有沒有勾（onlyTrades）
 const MARK_MODES = ["split", "merged", "signals"];
 const savedMarkMode = (s) => MARK_MODES.includes(s.markMode) ? s.markMode : s.onlyTrades === false ? "signals" : "split";
+// 均線開關（5／10／20／60 日線，預設全開；無效或禁用 localStorage 時安全降級回預設）
+const defaultMaVisible = () => ({ma5: true, ma10: true, ma20: true, ma60: true});
+function savedMaVisible(raw) {
+  const out = defaultMaVisible();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  const src = raw.maVisible && typeof raw.maVisible === "object" && !Array.isArray(raw.maVisible) ? raw.maVisible : raw;
+  for (const k of CHART_MA_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(src, k) && typeof src[k] === "boolean") out[k] = src[k];
+  }
+  return out;
+}
+function toggleMaVisible(state, key) {
+  const next = savedMaVisible(state);
+  if (CHART_MA_KEYS.includes(key)) next[key] = !next[key];
+  return next;
+}
+const seriesMaKeys = (series) => Object.keys(series || {}).filter((k) => /^ma\d+$/.test(k)).sort((a, b) => a.slice(2) - b.slice(2));
+// 策略自己用到的其他天數（例如 120 日線）：一律照畫，按鈕列只標名稱和數值、不給開關
+const extraMaKeys = (series) => seriesMaKeys(series).filter((k) => !CHART_MA_KEYS.includes(k));
+function activeMaKeys(series, state) {
+  const vis = savedMaVisible(state);
+  return seriesMaKeys(series).filter((k) => CHART_MA_KEYS.includes(k) ? vis[k] : true);
+}
+// 瀏覽器儲存空間：傳函式進來，因為隱私模式下連取用 localStorage 本身都可能丟錯
+const LS = "stock-replay.v1";
+function readStore(getStorage) {
+  try {
+    const s = JSON.parse(getStorage().getItem(LS) || "{}");
+    return s && typeof s === "object" && !Array.isArray(s) ? s : {};
+  } catch (e) { return {}; } // 無痕模式或資料壞掉：用預設值
+}
+function writeStore(getStorage, data) {
+  try { getStorage().setItem(LS, JSON.stringify(data)); return true; } catch (e) { return false; } // 存不進去就算了
+}
 // 整合買賣：同一天不管幾套策略，買進併成一個、賣出併成一個；不同天不合併，訊號日不算
 function mergeMarks(items) {
   const seen = new Map();
@@ -414,7 +456,8 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {customTrap, dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
     catalogStocks, isExactStock, findStocksIn, stocksInCategory, marketCodeOf, marketBucket, marketTag, stocksInMarket, stocksInMarketAndCategory, categoriesForMarket,
     groupPresets, moreSelectedCount, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat, median, entrySummary, entryVerdict,
-    customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
+    customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks,
+    CHART_MAS, CHART_MA_KEYS, defaultMaVisible, savedMaVisible, toggleMaVisible, activeMaKeys, extraMaKeys, readStore, writeStore};
   return;
 }
 
@@ -448,27 +491,26 @@ const backend = window.ReplayBackend || {
 
 // ================================================================ 設定
 let markMode = "split"; // 圖上畫哪些標記，見 MARK_MODES
+let maVisible = defaultMaVisible(); // 5／10／20／60 日線開關，存在瀏覽器
 let adv = {logic: "all", entry: [], exit: []}, advOpen = false, advErr = ""; // 進階選項：勾選的條件，存在瀏覽器
 let meta = null, customs = [], chosen = ["p:hold3", "p:hold3_ma60"], period = "5y", editing = null, busy = false;
 let moreOpen = false;
 const openPickDetails = new Set();
-const LS = "stock-replay.v1";
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(LS) || "{}");
+    const s = readStore(() => localStorage);
     if (Array.isArray(s.customs)) customs = s.customs.filter((c) => c && typeof c.name === "string" && Array.isArray(c.entry) && Array.isArray(c.exit)).slice(0, 30);
     if (Array.isArray(s.chosen)) chosen = s.chosen.filter((x) => typeof x === "string").slice(0, 5);
     markMode = savedMarkMode(s);
+    maVisible = savedMaVisible(s);
     if (s.adv && Array.isArray(s.adv.entry) && Array.isArray(s.adv.exit)) {
       const ok = (kind) => s.adv[kind].filter((c) => c && meta.advanced[kind].some((t) => t.type === c.type && t.params.every((p) => p.choices.length ? p.choices.some(([k]) => k === c[p.key]) : c[p.key] >= p.min && c[p.key] <= p.max)));
       adv = {logic: s.adv.logic === "any" ? "any" : "all", entry: ok("entry"), exit: ok("exit")};
     }
     if (typeof s.symbol === "string") $("#sym").value = s.symbol.slice(0, 20);
-  } catch (e) { /* 無痕模式或資料壞掉：用預設值 */ }
+  } catch (e) { /* 某個欄位的內容不合：用預設值 */ }
 }
-function save() {
-  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, markMode, symbol: $("#sym").value.trim(), adv})); } catch (e) { /* 存不進去就算了 */ }
-}
+function save() { writeStore(() => localStorage, {customs, chosen, markMode, symbol: $("#sym").value.trim(), adv, maVisible}); }
 const msg = (t, err) => { const m = $("#msg"); m.textContent = t || ""; m.className = "msg" + (err ? " err" : ""); };
 
 // 自訂條件的白話說明；用字和伺服器 replay.Lab.cond 相同
@@ -994,13 +1036,36 @@ function startPlayer(d) {
   $("#cards").querySelectorAll(".card").forEach((c) => cardEls.push({st: $(".st", c), rt: $(".rt", c), a: "", b: ""}));
   const many = d.strategies.length > 1;
   $("#sayTabs").innerHTML = (many ? '<button type="button" class="all" data-k="all" aria-pressed="true" title="圖上顯示全部策略">全部</button>' : "") + d.strategies.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${!many}" aria-label="只看 ${esc(s.name)}" title="只看 ${esc(s.name)}">${badge(k)}</button>`).join("");
-  const mas = Object.keys(d.series).filter((k) => /^ma\d+$/.test(k)).sort((a, b) => a.slice(2) - b.slice(2));
-  maKeys = mas;
+  renderMaBar();
   paintLegend();
   window.scrollTo(0, 0);
   seek(0);
 }
-let maKeys = [];
+let maValEls = {}, maValCache = {};
+function renderMaBar() {
+  const box = $("#maBar");
+  maValCache = {};
+  const swatch = (color, dash, lw) => `<svg class="ma-sw" viewBox="0 0 20 8" width="20" height="8" aria-hidden="true"><line x1="0" y1="4" x2="20" y2="4" stroke="${color}" stroke-width="${lw >= 1.7 ? 2.2 : 1.9}"${dash.length ? ` stroke-dasharray="${dash.join(" ")}"` : ""}/></svg>`;
+  const inner = (label, sw) => `${sw}<span class="ma-lb">${label}</span><span class="ma-val num">—</span>`;
+  box.innerHTML = CHART_MAS.map((m) => `<button type="button" class="ma-btn" data-ma="${m.key}" aria-pressed="${maVisible[m.key]}" style="--ma-c:${m.color}" title="顯示或隱藏 ${m.label}">${inner(m.label, swatch(m.color, m.dash, m.lw))}</button>`).join("")
+    + extraMaKeys(D.series).map((k) => `<span class="ma-extra" data-ma="${k}" title="策略用到的均線">${inner(`${k.slice(2)} 日線`, swatch(...MA_OTHER))}</span>`).join("");
+  maValEls = Object.fromEntries([...box.querySelectorAll("[data-ma]")].map((el) => [el.dataset.ma, $(".ma-val", el)]));
+}
+function paintMaValues(i) {
+  for (const k in maValEls) {
+    const txt = price(D.series[k]?.[i]);
+    if (maValCache[k] !== txt) maValEls[k].textContent = maValCache[k] = txt;
+  }
+}
+$("#maBar").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-ma]");
+  if (!b) return;
+  const k = b.dataset.ma;
+  maVisible = toggleMaVisible(maVisible, k);
+  b.setAttribute("aria-pressed", String(!!maVisible[k]));
+  save();
+  if (D) drawMain();
+});
 
 function seek(i) {
   cur = Math.max(0, Math.min(N - 1, Math.round(i)));
@@ -1047,7 +1112,8 @@ function refresh() {
   $("#seek").value = cur;
   $("#seek").setAttribute("aria-valuetext", D.bars.t[C + cur]);
   if (!revealed && cur < N - 1) $("#bResult").textContent = "直接看結果";
-  drawMain(); drawEquity(); paintCards(); paintLiveStats(); paintLog(); paintSay(); syncInspect(false);
+  paintLiveStats(); // 先寫統計列：它換行變高會擠到圖，畫圖要用擠過之後的高度
+  drawMain(); drawEquity(); paintCards(); paintLog(); paintSay(); syncInspect(false);
 }
 const toggle = () => playing ? stop() : play();
 const step = (n) => { stop(); seek(cur + n); stop(); };
@@ -1163,16 +1229,17 @@ function drawMain() {
   let lo = Infinity, hi = -Infinity, vm = 0;
   for (let i = s0; i <= e; i++) { lo = Math.min(lo, B.l[i]); hi = Math.max(hi, B.h[i]); vm = Math.max(vm, B.v[i]); }
   const span0 = hi - lo || hi * 0.02 || 1;
-  // 均線與停損線只用到今天為止的值；離價格太遠的不拉大座標
+  // 均線與停損線只用到今天為止的值；離價格太遠的不拉大座標（已關閉的均線不計入）
+  const drawnMas = activeMaKeys(D.series, maVisible);
   const reach = (v) => { if (v != null && v > lo - span0 * 0.25 && v < hi + span0 * 0.25) { lo2 = Math.min(lo2, v); hi2 = Math.max(hi2, v); } };
   let lo2 = lo, hi2 = hi;
-  for (const k of maKeys) { const a = D.series[k]; for (let i = s0; i <= e; i++) reach(a[i]); }
+  for (const k of drawnMas) { const a = D.series[k]; for (let i = s0; i <= e; i++) reach(a[i]); }
   D.strategies.forEach((s, k) => { if (visible(k)) reach(s.stop[cur]); });
   lo = lo2; hi = hi2;
   g.font = `700 12px ${FONT}`;
   const axis = Math.max(narrow ? 48 : 60, Math.ceil(g.measureText(price(hi)).width) + 12);
   const stops = D.strategies.some((s, k) => visible(k) && (s.stop_loss > 0 || s.trailing > 0)); // 會停損的策略固定留一列標籤，不看當天有沒有持倉
-  const sw = barWidth(w - axis, vis, r), vh = Math.round(h * 0.16), bottom = 18, top = stops ? 36 : 20;
+  const sw = barWidth(w - axis, vis, r), vh = Math.round(h * 0.16), bottom = 18, top = stops ? 24 : 8;
   const y1 = h - bottom - vh - 8, X = (i) => (i - v0 + 0.5) * sw;
   // 買賣標記要的上下空間：從最小開始，不夠才加；不為了放標記把縱軸拉到 0 以下
   const P = y1 - top, span1 = hi - lo || 1;
@@ -1222,7 +1289,7 @@ function drawMain() {
   if (s0 < C) { // 區間開始前的背景資料
     const xs = Math.max(0, X(s0) - sw / 2), x = X(C) - sw / 2;
     g.fillStyle = "rgba(154,165,180,.07)"; g.fillRect(xs, top, x - xs, h - bottom - top);
-    if (x - xs > 90) { g.fillStyle = MUTE; g.fillText("區間開始前", xs + 6, top + 30); }
+    if (x - xs > 90) { g.fillStyle = MUTE; g.fillText("區間開始前", xs + 6, top + 16); }
   }
   // 點明細時標出該筆的買進到賣出區間（只到目前游標 cur，不偷看未來）
   const span = tradeHighlightSpan(D, pinnedTrade, cur);
@@ -1260,7 +1327,7 @@ function drawMain() {
       g.stroke();
     }
   } else line(g, B.c, s0, e, X, Y, "#7db4ff", 2, []);
-  for (const k of maKeys) { const [c, dash] = MA_STYLE[k] || ["#6f7c90", [1, 3]]; line(g, D.series[k], s0, e, X, Y, c, 1.3, dash, top, y1); }
+  for (const k of drawnMas) { const [c, dash, lw] = MA_STYLE[k] || MA_OTHER; line(g, D.series[k], s0, e, X, Y, c, lw, dash, top, y1); }
   g.setLineDash([]);
   // 停損線（持有中的）
   const tags = [];
@@ -1289,12 +1356,12 @@ function drawMain() {
       if (total <= w - 12) break;
     }
     g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = MUTE;
-    g.fillText(tags.length ? "停損" : "停損：目前沒有持倉", 8, 27);
+    g.fillText(tags.length ? "停損" : "停損：目前沒有持倉", 8, 12);
     let tx0 = 8 + g.measureText("停損").width + 8;
     tags.forEach((t, j) => {
-      g.fillStyle = COLORS[t.k]; g.beginPath(); g.arc(tx0 + f / 2 + 0.5, 26.5, f / 2 + 0.5, 0, 7); g.fill();
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 ${f - 2}px ${FONT}`; g.fillText(String(t.k + 1), tx0 + f / 2 + 0.5, 27);
-      g.fillStyle = INK; g.textAlign = "left"; g.font = `600 ${f}px ${FONT}`; g.fillText(tx[j], tx0 + f + 1, 27);
+      g.fillStyle = COLORS[t.k]; g.beginPath(); g.arc(tx0 + f / 2 + 0.5, 11.5, f / 2 + 0.5, 0, 7); g.fill();
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 ${f - 2}px ${FONT}`; g.fillText(String(t.k + 1), tx0 + f / 2 + 0.5, 12);
+      g.fillStyle = INK; g.textAlign = "left"; g.font = `600 ${f}px ${FONT}`; g.fillText(tx[j], tx0 + f + 1, 12);
       tx0 += f + 2 + g.measureText(tx[j]).width + 8;
     });
   }
@@ -1302,17 +1369,9 @@ function drawMain() {
   const c = B.c[e], yc = Y(c);
   g.fillStyle = INK; g.fillRect(w - axis, yc - 9, axis, 18);
   g.fillStyle = "#10141a"; g.textAlign = "left"; g.font = `700 12px ${FONT}`; g.fillText(price(c), w - axis + 6, yc + 0.5);
-  // 均線數值
+  // 均線開關列數值同步
   const hi_ = act != null && act >= s0 && act <= e ? act : e;
-  let x = 8;
-  g.font = `12px ${FONT}`;
-  for (const k of maKeys) {
-    const [col, dash] = MA_STYLE[k] || ["#6f7c90", [1, 3]], tx = `${k.slice(2)} 日線 ${price(D.series[k][hi_])}`, tw = g.measureText(tx).width;
-    if (x + tw + 24 > w - axis) break;
-    g.strokeStyle = col; g.lineWidth = 2; g.setLineDash(dash); g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 16, 10); g.stroke(); g.setLineDash([]);
-    g.fillStyle = MUTE; g.fillText(tx, x + 20, 10.5);
-    x += tw + 34;
-  }
+  paintMaValues(hi_);
   if (span) {
     const col = COLORS[span.k], tx = span.endIdx < s0
       ? `← 策略 ${span.k + 1} 該筆交易在 ${span.inDate}${span.outDate ? "～" + span.outDate : " 起"}`
@@ -1414,7 +1473,7 @@ $("#cMain").addEventListener("pointerleave", (ev) => {
 });
 document.addEventListener("click", (ev) => {
   if (!D || $("#player").hidden) return;
-  if (ev.target.closest("#cMain, #kTip, #log, #marks, #sayTabs")) return;
+  if (ev.target.closest("#cMain, #kTip, #log, #marks, #sayTabs, #maBar")) return;
   if (pinned != null || pinnedTrade != null) { pinned = pinnedTrade = hover = null; drawMain(); syncInspect(false); }
 });
 $("#kTip").addEventListener("click", (ev) => {
