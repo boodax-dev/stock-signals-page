@@ -29,7 +29,6 @@ const cls = (x) => x > 0 ? "pos" : x < 0 ? "neg" : "";
 const badge = (k) => `<span class="bd" style="background:${COLORS[k]}">${k + 1}</span>`;
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
 const circled = (k) => CIRCLED[k] || `${k + 1}`;
-const COMMON_PRESET_KEYS = ["hold3", "hold3_ma60", "rebound"];
 const MARKET_SEARCH = {tw: "台股", us: "美股", jp: "日股", kr: "韓股"};
 const fmtWinRate = (r) => {
   if (r == null) return "—";
@@ -166,6 +165,23 @@ function condNumbers(d, c, b, ok, s) { // b＝K 棒序號
   const t = showNums((withClose ? [close] : []).concat(now, old), nd), cur = withClose ? t.slice(1) : t;
   const say = (from) => names.map((m, j) => `${m} ${cur[from + j]}`).join("、");
   return `${c.label}：${withClose ? `收盤 ${t[0]}、` : ""}${say(0)}${cross ? `（前一日 ${say(names.length)}）` : ""}`;
+}
+// 現在空手的話：用最新一根收完的日 K，假設沒有過去持倉。訊號由引擎算（s.now）；這裡列出還差什麼
+// 回放不是跑到最新資料日時回傳 stale，不判斷；引擎是舊版、沒有這個欄位時回傳 null
+function flatNow(d) {
+  if (!d || !d.latest || !d.strategies.every((s) => s.now !== undefined)) return null;
+  if (d.end !== d.latest) return {stale: true, end: d.end, latest: d.latest};
+  const b = d.bars.t.length - 1, i = b - d.bars.context, lost = (c) => c.uses.some((u) => !d.series[u] || d.series[u][b] == null);
+  const rows = d.strategies.map((s, k) => {
+    const of = (from) => from.filter((c) => c.uses.length || c.label.startsWith(TURN) || c.label.startsWith(VOL2)) // 「這一段回落還沒買過」看的是回放裡的持倉，不列
+      .map((c) => { const ok = c.flags[i] === "1"; return {ok: !ok && lost(c) ? null : ok, text: condNumbers(d, c, b, ok, s)}; });
+    const main = of(s.entry), f = s.filter, extra = f ? of(f.conds).map((x) => ({...x, text: `篩選：${x.text}`})) : [];
+    const need = (items, logic) => logic === "all" || !items.some((x) => x.ok) ? items.filter((x) => !x.ok) : [];
+    const miss = need(main, s.logic).concat(need(extra, f ? f.logic : "all")), either = [[main, s.logic], [extra, f && f.logic]].some(([m, g]) => g === "any" && m.length > 1 && need(m, g).length);
+    const last = s.trades[s.trades.length - 1];
+    return {k, name: s.name, signal: s.now, items: s.now ? main.concat(extra).filter((x) => x.ok) : miss, either, held: last && last.open ? d.bars.t[d.bars.context + last.in] : null};
+  });
+  return {date: d.end, start: d.start, rows};
 }
 function tradeEvidence(d, s, t, side) {
   const C = d.bars.context, B = d.bars, conds = side === "buy" ? s.entry : s.exit;
@@ -323,15 +339,11 @@ function categoriesForMarket(m, mktKey) {
   const cats = (m && Array.isArray(m.categories) ? m.categories : []);
   return cats.map((c) => ({key: c.key, label: c.label, items: stocksInMarketAndCategory(m, mktKey, c.key)})).filter((c) => c.items.length > 0);
 }
-// 策略清單分組：常用策略（直接顯示）＋更多策略（預設收合）
-function groupPresets(list) {
-  const items = Array.isArray(list) ? list : [];
-  const dip = items.filter((p) => p && p.group === "dip"), isCommon = (p) => p && (p.group === "common" || COMMON_PRESET_KEYS.includes(p.key));
-  const rank = (p) => { const i = COMMON_PRESET_KEYS.indexOf(p.key); return i >= 0 ? i : 99; };
-  const common = items.filter(isCommon).sort((a, b) => rank(a) - rank(b));
-  const more = items.filter((p) => !isCommon(p) && !dip.includes(p));
-  return {common, dip, more};
-}
+// 策略清單分組：短線／波段／中長期，依過去持有天數的中位數（分組和天數都是 meta 給的固定資料，不在網頁重算）
+const groupPresets = (m) => m.hold_groups.map((g) => ({...g, items: m.presets.filter((p) => p.group === g.key)}));
+const pickedIn = (items, chosenIds) => items.filter((p) => (chosenIds || []).includes("p:" + p.key)).length;
+const groupOpen = (g, chosenIds) => pickedIn(g.items, chosenIds) > 0 || g.items.some((p) => p.key === "hold3"); // 預設展開：有勾選的，和現行三線那一組
+const holdText = (p, scope) => `抱多久：中位數 ${p.hold.median}、平均 ${p.hold.mean} 個交易日，中間一半的單在 ${p.hold.p25} 到 ${p.hold.p75} 天。統計${scope}、已賣出的 ${p.hold.n.toLocaleString("en-US")} 筆${p.tune ? "；改了上面的數字，天數可能不同" : ""}。分組只代表通常抱多久，不代表比較會賺。`;
 // 高點回落、爆量大跌的可調數字：這檔套一般股票還是正2 的門檻（名單在 meta.lev2，不用名稱或代號猜）
 const isLev2 = (m, symbol) => (m.lev2 || []).includes(String(symbol || "").toUpperCase().replace(/\.TWO?$/, ""));
 const tuneDefaults = (p) => Object.fromEntries(p.tune.map((t) => [t.key, t.default]));
@@ -348,10 +360,6 @@ function tuneNow(m, symbol, v) { // 目前套用哪一種門檻
   if (!symbol) return `還沒選股票。一般股票用 ${v.pct}%，正2 用 ${v.lev}%`;
   return isLev2(m, symbol) ? `目前套用：正2 門檻 ${v.lev}%（${symbol} 在 2 倍做多名單裡）`
     : `目前套用：一般股票門檻 ${v.pct}%（${symbol} 不在 2 倍做多名單裡）`;
-}
-function moreSelectedCount(list, chosenIds) {
-  const set = new Set(chosenIds || []);
-  return groupPresets(list).more.filter((p) => set.has("p:" + p.key)).length;
 }
 // 圖表下方精簡統計：嚴格只看 0..cur，不讀未來交易與未平倉交易的期末損益（播到最後一天 cur===N-1 才納入期末未賣出部位）
 function statsAtDay(s, curDay, isEnd) {
@@ -504,8 +512,8 @@ function customPeriodError(start, end, min, today, stock) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {isLev2, tuneDefaults, tuneBad, tuneRule, tuneNow, customTrap, dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
     catalogStocks, isExactStock, findStocksIn, stocksInCategory, marketCodeOf, marketBucket, marketTag, stocksInMarket, stocksInMarketAndCategory, categoriesForMarket,
-    groupPresets, moreSelectedCount, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat, median, entrySummary, entryVerdict,
-    customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks,
+    groupPresets, pickedIn, groupOpen, holdText, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat, median, entrySummary, entryVerdict,
+    customPeriodError, placeMarks, tradeEvidence, flatNow, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks,
     CHART_MAS, CHART_MA_KEYS, defaultMaVisible, savedMaVisible, toggleMaVisible, activeMaKeys, extraMaKeys, readStore, writeStore};
   return;
 }
@@ -543,7 +551,7 @@ let markMode = "split"; // 圖上畫哪些標記，見 MARK_MODES
 let maVisible = defaultMaVisible(); // 5／10／20／60 日線開關，存在瀏覽器
 let adv = {logic: "all", entry: [], exit: []}, advOpen = false, advErr = ""; // 進階選項：勾選的條件，存在瀏覽器
 let meta = null, customs = [], chosen = ["p:hold3", "p:hold3_ma60"], period = "5y", editing = null, busy = false;
-let moreOpen = false;
+const openGroups = {}; // 策略分組是否展開：{short, swing, long}，第一次畫的時候決定
 const openPickDetails = new Set();
 let tunes = {}; // 跌深進場那一組調過的數字：{策略 key: {pct, lev, mult, drop, days}}，存在瀏覽器
 function load() {
@@ -600,7 +608,7 @@ function pickCard(a) {
   const sum = a.summary || `買：${a.rule.entry}；賣：${a.rule.exit}`;
   return `<div class="pick${checked ? " on" : ""}">
     <div class="pick-top">
-      <label class="pick-chk"><input type="checkbox" value="${esc(a.id)}"${checked ? " checked" : ""}><span class="pick-t"><b>${esc(a.name)}</b><span class="pick-sum">${esc(sum)}</span></span></label>
+      <label class="pick-chk"><input type="checkbox" value="${esc(a.id)}"${checked ? " checked" : ""}><span class="pick-t"><b>${esc(a.name)}</b><span class="pick-sum">${esc(sum)}</span>${a.days ? `<span class="pick-sum">${esc(a.days)}</span>` : ""}</span></label>
       <div class="pick-acts">
         <button type="button" class="btn sm pick-det-btn" data-det="${esc(a.id)}" aria-expanded="${detOpen}">${detOpen ? "收合" : "詳情"}</button>
         ${a.custom ? `<button type="button" class="btn sm" data-e="${esc(a.name)}">修改</button><button type="button" class="btn sm" data-d="${esc(a.name)}">刪除</button>` : ""}
@@ -608,7 +616,7 @@ function pickCard(a) {
     </div>
     ${a.tune ? `<div class="tune" data-tune="${esc(a.id.slice(2))}">${tuneFields(a)}</div>` : ""}
     <div class="pick-detail"${detOpen ? "" : " hidden"}>
-      <p><b>買：</b><span class="rule-buy">${esc(a.rule.entry)}</span></p><p><b>賣：</b><span class="rule-sell">${esc(a.rule.exit)}</span></p>${a.note ? `<p>${esc(a.note)}</p>` : ""}
+      <p><b>買：</b><span class="rule-buy">${esc(a.rule.entry)}</span></p><p><b>賣：</b><span class="rule-sell">${esc(a.rule.exit)}</span></p>${a.note ? `<p>${esc(a.note)}</p>` : ""}${a.hold ? `<p>${esc(a.hold)}</p>` : ""}
     </div>
   </div>`;
 }
@@ -643,26 +651,28 @@ $("#picks").addEventListener("input", (ev) => {
   tuneState();
 });
 $("#picks").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.closest(".tune")) ev.preventDefault(); });
-function updateMoreBadge() {
-  const btn = $("#moreToggle"), cnt = $("#moreCount");
-  if (!btn || !cnt || !meta) return;
-  const {more} = groupPresets(meta.presets), sel = moreSelectedCount(meta.presets, chosen);
-  cnt.textContent = sel ? `已選 ${sel} 套（共 ${more.length} 套）` : `${more.length} 套`;
-  btn.classList.toggle("on", sel > 0);
+function updateGroupCounts() { // 各組已選幾套
+  for (const g of groupPresets(meta)) {
+    const btn = $(`#picks [data-grp="${g.key}"]`);
+    if (!btn) continue;
+    const sel = pickedIn(g.items, chosen);
+    $(".n", btn).textContent = sel ? `已選 ${sel} 套（共 ${g.items.length} 套）` : `${g.items.length} 套`;
+    btn.classList.toggle("on", sel > 0);
+  }
 }
 function renderPicks() {
-  const {common, dip, more} = groupPresets(meta.presets);
   const toItem = (p) => ({id: "p:" + p.key, name: p.name, summary: p.summary, rule: p.tune ? tuneRule(p, tuneOf(p)) : p.rule, note: p.note,
-    ...(p.tune ? {tune: p.tune, values: tuneOf(p)} : {})});
+    days: `過去每筆約抱 ${p.hold.median} 個交易日`, hold: holdText(p, meta.hold_scope), ...(p.tune ? {tune: p.tune, values: tuneOf(p)} : {})});
   const cItems = customs.map((c) => ({id: "c:" + c.name, name: c.name, rule: customRule(c), custom: true}));
   const valid = new Set(meta.presets.map((p) => "p:" + p.key).concat(cItems.map((c) => c.id)));
   chosen = chosen.filter((id) => valid.has(id));
-  $("#picks").innerHTML = `<div class="pick-grp"><h3>常用策略</h3><div class="pick-list">${common.map((p) => pickCard(toItem(p))).join("")}</div></div>`
-    + (dip.length ? `<div class="pick-grp"><h3>跌深進場：高點回落、爆量大跌、搶反彈（實驗）</h3><div class="pick-list dip">${dip.map((p) => pickCard(toItem(p))).join("")}</div></div>` : "")
-    + (cItems.length ? `<div class="pick-grp"><h3>自訂策略</h3><div class="pick-list">${cItems.map(pickCard).join("")}</div></div>` : "")
-    + (more.length ? `<div class="pick-grp more-grp"><button type="button" class="btn advbtn more-btn" id="moreToggle" aria-expanded="${moreOpen}" aria-controls="morePicks">更多策略<span id="moreCount"></span></button><div id="morePicks" class="pick-list"${moreOpen ? "" : " hidden"}>${more.map((p) => pickCard(toItem(p))).join("")}</div></div>` : "");
+  $("#picks").innerHTML = groupPresets(meta).map((g) => {
+    if (!g.items.length) return `<div class="pick-grp"><h3>${esc(g.label)}</h3><p class="hint">目前沒有。照過去的中位數，沒有一套${esc(g.range)}。</p></div>`;
+    const open = openGroups[g.key] ??= groupOpen(g, chosen);
+    return `<div class="pick-grp"><button type="button" class="btn advbtn grp-btn" data-grp="${g.key}" aria-expanded="${open}" aria-controls="grp-${g.key}"><b>${esc(g.label)}</b><span>${esc(g.range)}</span><span class="n"></span></button><div id="grp-${g.key}" class="pick-list"${open ? "" : " hidden"}>${g.items.map((p) => pickCard(toItem(p))).join("")}</div></div>`;
+  }).join("") + (cItems.length ? `<div class="pick-grp"><h3>自訂策略</h3><div class="pick-list">${cItems.map(pickCard).join("")}</div></div>` : "");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
-  updateMoreBadge();
+  updateGroupCounts();
   advState();
 }
 $("#picks").addEventListener("change", (ev) => {
@@ -675,17 +685,17 @@ $("#picks").addEventListener("change", (ev) => {
   if (card) card.classList.toggle("on", ev.target.checked);
   msg("");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
-  updateMoreBadge();
+  updateGroupCounts();
   advState();
   save();
 });
 $("#picks").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
-  if (b.id === "moreToggle") {
-    moreOpen = !moreOpen;
-    $("#morePicks").hidden = !moreOpen;
-    b.setAttribute("aria-expanded", String(moreOpen));
+  if (b.dataset.grp) {
+    const open = openGroups[b.dataset.grp] = !openGroups[b.dataset.grp];
+    $("#grp-" + b.dataset.grp).hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
     return;
   }
   if (b.dataset.det) {
@@ -1896,6 +1906,20 @@ function detailPanel(row, b) {
     </div>
   </div>`;
 }
+function nowBox(d) {
+  const x = flatNow(d);
+  if (!x) return "";
+  if (x.stale) return `<section class="nowbox"><h3>現在空手的話</h3><p class="hint">這次只回放到 ${x.end}，不是最新資料日（${x.latest}），所以不判斷現在有沒有訊號。把結束日改成 ${x.latest} 再跑一次就會顯示。</p></section>`;
+  const off = d.advanced && d.advanced.dropped.length ? `<p class="hint">這檔用不到的進階選項沒有套用，上面的判斷也沒有算進去。</p>` : "";
+  const li = x.rows.map((r) => {
+    const [c, say, lead] = r.signal ? ["yes", "有買進訊號，照規則下一個交易日開盤買", "成立的條件"] : r.signal === null ? ["unk", "資料不足，無法判斷", "沒成立或缺資料"] : ["no", "沒有訊號", r.either ? "還差（同一組裡有一項成立就可以）" : "還差"];
+    return `<li class="${c}">${badge(r.k)}<div><p class="nw"><strong>${esc(r.name)}</strong><b>${say}</b></p>
+      ${r.items.length ? `<p class="why">${lead}：${r.items.map((i) => esc(i.text)).join("；")}</p>` : ""}${r.held ? `<p class="why">回放裡：${r.held} 已經買進，還抱著</p>` : ""}</div></li>`;
+  }).join("");
+  return `<section class="nowbox"><h3>現在空手的話</h3>
+    <p class="hint">用 ${x.date} 收盤的資料判斷，假設手上沒有股票、從現在才開始。上面的回放是從 ${x.start} 就開始，可能早就買了。</p>
+    <ul>${li}</ul>${off}<p class="hint">只是規則判斷，不是建議。</p></section>`;
+}
 function renderResult() {
   const M = D.metrics[part], names = D.strategies.map((s) => s.name), b = M.buy_hold;
   const best = bestStrategySummary(M, names, meta.few_trades), rows = rankResultRows(M, names);
@@ -1922,6 +1946,7 @@ function renderResult() {
     <div class="rhead">${partSeg()}<p class="hint">依總報酬由高到低排序，點任一列展開詳細指標。${M.buy_hold.start} 到 ${M.buy_hold.end}。</p></div>
     <table class="res compact"><thead><tr><th scope="col">策略</th><th scope="col" class="col-ret">總報酬</th><th scope="col" class="col-dd">最大回撤</th><th scope="col" class="col-wr">勝率・次數</th></tr></thead><tbody>${bodyHtml}</tbody></table>
     <p class="hint cost-line">${cost}，買進持有也照扣。</p>
+    ${nowBox(D)}
     <section id="entries" class="entries" aria-label="換不同進場點測試"></section>
     ${few.length ? `<p class="warnbox">樣本提醒：${esc(few.join("、"))} 少於 ${meta.few_trades} 筆交易，輸贏可能只是運氣，不能當成策略有效或無效的證據。</p>` : ""}
     ${advBox(D)}
@@ -2073,7 +2098,7 @@ function showBatch(d) {
   window.scrollTo(0, 0);
 }
 // 搶反彈是實驗策略：結果頁固定寫出說明的第一句
-const trialBox = (d) => d.strategies.filter((s) => s.key === "bounce").map((s) => `<p class="warnbox">${esc(`${s.name.replace("（實驗）", "")}是${s.note.split("。")[0].replace("實驗：", "實驗策略：")}。`)}</p>`).join("");
+const trialBox = (d) => d.strategies.filter((s) => s.key === "bounce").map((s) => `<p class="warnbox">${esc(`${s.name.replace("（實驗）", "")}是${s.note.split("。").slice(0, 2).join("。").replace("實驗：", "實驗策略：")}。`)}</p>`).join("");
 function renderBatch() {
   const d = batchD, names = d.strategies.map((s) => s.name), S = d.summary[part], n = d.rows.length;
   const cell = (m, b) => `<span class="${cls(m.total_return)}">${pct(m.total_return)}</span><small>${m.total_return > b.total_return ? "贏買進持有" : "輸買進持有"}，${m.trades} 筆，回撤 ${pct(m.max_drawdown, 0)}</small>`;

@@ -663,6 +663,13 @@ function runSymbol(full, st, specs, period, meta, use) {
 const list = (a, s, e, nd) => { const o = new Array(e - s); for (let i = s; i < e; i++) o[i - s] = Number.isFinite(a[i]) ? round(a[i], nd) : null; return o; };
 const flags = (f, a, n) => { let s = ""; for (let i = a; i < a + n; i++) s += f[i] ? "1" : "0"; return s; };
 const advPart = (asked, use) => asked ? {advanced: {...advLabels(use.adv), dropped: use.dropped}} : {};
+function flatSignal(s, lab) { // 假設現在空手，規則同 replay.flat_signal；s 是 gated 之前的訊號
+  const i = lab.n - 1, known = (c) => c.flags[i] || c.uses.every((k) => lab.series[k][i] === lab.series[k][i]);
+  if (!s.ready[i]) return null;
+  if (s.entry[i]) return true;
+  if (!s.filters.length || !s.base[i]) return false;
+  return (s.filterLogic === "all" ? s.filters.some((c) => known(c) && !c.flags[i]) : s.filters.every(known)) ? false : null;
+}
 function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 docs/replay.md
   const r = runSymbol(full, st, specs, period, meta, use), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market), K = st.costs;
   const mkMeta = marketMeta(meta, st.market);
@@ -678,7 +685,7 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
       if (locked.length) r.resultNotes.push(`「${sp.name}」有 ${locked.length} 筆在整天只有一個價的上漲日買進（${locked.slice(0, 5).join("、")}${locked.length > 5 ? "…" : ""}），可能是漲停鎖死，實際不一定買得到`);
     }
     return {key: sp.key, name: sp.name, logic: sp.logic, note: sp.note, rule: sp.rule, stop_fill: sp.stop_fill, stop_loss: sp.stop_loss, trailing: sp.trailing,
-      entry: s.entryConds.map(cond), exit: s.exitConds.map(cond), trades, equity: eq(res), ...dailyState(d, a, n, s, trades),
+      entry: s.entryConds.map(cond), exit: s.exitConds.map(cond), trades, equity: eq(res), ...dailyState(d, a, n, s, trades), now: flatSignal(raw, lab),
       ...(s.filters.length ? {filter: {logic: s.filterLogic, base: count(s.base, a), pass: count(s.entry, a), conds: s.filters.map(cond)}} : {}),
       ...(s.target ? {target: list(s.target, a, N, 4), floor: list(s.floor, a, N, 4)} : {}),
       ...(s.advExits ? {adv_exits: s.advExits} : {})};
@@ -686,7 +693,7 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
   const series = {};
   for (const k of Object.keys(lab.series)) series[k] = list(lab.series[k], s0, N, 4);
   return {format: 1, kind: "single", symbol: st.symbol, ticker: st.ticker, name: st.name, market: st.market, currency: mkMeta.currency,
-    start: d.t[a], end: d.t[N - 1], split_date: d.t[a + r.mid], capital: cap,
+    start: d.t[a], end: d.t[N - 1], latest: full.t[full.t.length - 1], split_date: d.t[a + r.mid], capital: cap,
     costs: {fee_rate: K.fee_rate * K.fee_discount, min_fee: K.min_fee, sell_tax_rate: K.sell_tax_rate, is_etf: K.is_etf},
     notes: r.notes, result_notes: r.resultNotes,
     bars: {tf: "1d", tz: mkMeta.tz, context: ctx, t: d.t.slice(s0), o: list(d.o, s0, N, 4), h: list(d.h, s0, N, 4),
