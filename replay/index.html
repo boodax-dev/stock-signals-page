@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <title>策略回放</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="replay.css?v=375106917b">
+<link rel="stylesheet" href="replay.css?v=8d952998d1">
 </head>
 <body>
 <header class="top">
@@ -64,7 +64,7 @@
       <li>期末還沒賣的，用最後一天收盤價估算並扣掉賣出成本，也算一筆交易。</li>
       <li>只有歷史重播，不會下單。過去的績效不代表以後也會這樣。</li>
     </ul>
-    <p>圖上的數字是第幾套策略：實心圓是買進、空心圓是賣出；取消勾選「只看買賣點」會多畫訊號日（收盤出現訊號，隔天才成交）的小菱形，實心是買進訊號、空心是賣出訊號。點有買賣的 K 線，會列出各項條件在訊號日的數值和是否達標。</p>
+    <p>圖上的數字是第幾套策略：實心圓是買進、空心圓是賣出；圖下方選「整合買賣」會把同一天各策略的號碼併成一個「買」或「賣」；選「加訊號日」會多畫訊號日（收盤出現訊號，隔天才成交）的小菱形，實心是買進訊號、空心是賣出訊號。點有買賣的 K 線，會列出各項條件在訊號日的數值和是否達標。</p>
     <p>鍵盤：空白鍵播放或暫停，← → 前後一天（加 Shift 是 10 天），1 到 4 換速度，Home 回開頭，C 切換 K 線和收盤線。</p>
   </details>
 </section>
@@ -81,7 +81,7 @@
         </div>
       </div>
       <div class="cv main"><canvas id="cMain" role="img" aria-label="K 線、均線、成交量與各策略買賣點"></canvas><div id="kTip" class="ktip" role="status" aria-live="off" hidden></div></div>
-      <div class="legend" id="legend"><label class="only"><input type="checkbox" id="onlyTrades" checked> 只看買賣點</label><div id="legendText"></div></div>
+      <div class="legend" id="legend"><div class="seg sm" id="marks" role="group" aria-label="圖上標記"><button type="button" data-v="split" aria-pressed="true">分策略</button><button type="button" data-v="merged" aria-pressed="false">整合買賣</button><button type="button" data-v="signals" aria-pressed="false">加訊號日</button></div><div id="legendText"></div></div>
     </div>
     <aside class="side">
       <div class="cv eq"><canvas id="cEq" role="img" aria-label="各策略到目前為止的累積報酬"></canvas></div>
@@ -104,7 +104,7 @@
 <section id="result" hidden aria-label="結果"></section>
 </main>
 <footer class="about" id="about" hidden></footer>
-<script src="replay-cloud.js?v=375106917b"></script>
-<script src="replay.js?v=375106917b"></script>
+<script src="replay-cloud.js?v=8d952998d1"></script>
+<script src="replay.js?v=8d952998d1"></script>
 </body>
 </html>

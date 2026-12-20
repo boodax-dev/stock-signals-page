@@ -130,10 +130,11 @@ p{margin:0}
 .ktip-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
 .legend{display:flex;align-items:center;gap:2px 14px;padding:4px 10px 8px;font-size:12px;color:var(--mute)}
 #legendText{flex:1;display:flex;flex-wrap:wrap;gap:2px 14px}
-.only{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:26px;color:var(--ink);font-size:13px;white-space:nowrap;cursor:pointer}
-.only input{width:16px;height:16px;margin:0;accent-color:var(--ink);cursor:pointer}
+.legend .seg{flex:none}
 .bd{display:inline-grid;place-items:center;width:18px;height:18px;flex:none;border-radius:50%;color:#fff;font-size:12px;font-weight:700;line-height:1}
 .bd.hollow{background:transparent!important;border:2px solid var(--mute);color:var(--ink);font-size:10px}
+.bd.mbuy{background:#15803d;box-shadow:0 0 0 1px #fff;font-size:11px}
+.bd.msell{background:transparent;border:2px solid #ff6b78;box-shadow:0 0 0 1px #fff;font-size:10px}
 .bd.grey{background:#5d6878}
 .sig{display:inline-block;width:10px;height:10px;margin:0 3px;border:2px solid var(--mute);transform:rotate(45deg)}
 .sig.buy{background:var(--mute)}
@@ -160,12 +161,13 @@ button.card[aria-pressed=false]{opacity:.45}
 .log .w{color:var(--mute)}
 .log .r{font-weight:700;text-align:right}
 .log li>.bd{margin-top:1px}
-.say{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:8px 10px;height:92px;overflow-y:auto;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.say{display:flex;gap:12px;align-items:flex-start;position:relative;margin-top:10px;padding:8px 10px;height:92px;overflow:hidden;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
 .saytabs{display:flex;gap:4px;flex:none}
 .saytabs button{width:34px;height:34px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0}
 .saytabs button.all{width:auto;padding:0 10px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
 .saytabs button[aria-pressed=true]{border-color:var(--act);background:var(--act);color:#10141a}
-.saytext{flex:1;font-size:15px;line-height:1.5}
+.saytext{flex:1;max-height:100%;overflow-y:auto;font-size:15px;line-height:1.5}
+.say.more::after{content:"↓ 往下捲看更多";position:absolute;right:10px;bottom:0;padding:2px 8px 4px;border:1px solid var(--rule);border-bottom:0;border-radius:6px 6px 0 0;background:var(--raise);color:var(--ink);font-size:12px;line-height:1.4;pointer-events:none}
 .saytext .c{display:inline-block;margin-right:12px;font-size:13px;color:var(--mute)}
 .saytext .now{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:2px 16px;font-size:13px;color:var(--mute)}
 .saytext .now b{color:var(--ink)}
@@ -226,13 +228,17 @@ table.res{width:100%;border-collapse:collapse;background:var(--panel);font-size:
   .ktip{left:8px!important;right:8px!important;top:var(--tip-top,calc(100% + 4px))!important;width:auto;min-width:0;max-width:calc(100vw - 16px);pointer-events:auto}
   .ktip-x{min-width:40px;min-height:36px;margin:-6px -6px -4px 0}
   .legend{flex-direction:column;align-items:stretch}
-  .only{min-height:40px;font-size:14px}
-  .only input{width:20px;height:20px}
-  .say{order:2;margin:0;border-width:0 0 1px;border-radius:0;height:176px;flex-direction:column;gap:6px;flex:none}
+  .legend{gap:6px}
+  .legend .seg button{flex:1;min-height:40px;padding:2px}
+  .pos-note{display:none}
+  .say{order:2;margin:0;border-width:0 0 1px;border-radius:0;padding:6px 10px;height:176px;flex-direction:column;gap:6px;flex:none}
   .saytabs{width:100%}
   .saytabs button{flex:1 1 40px;height:40px;border-color:var(--rule)}
   .saytabs button.all{flex:1.4 1 52px;padding:0}
-  .saytext{width:100%}
+  .saytext{width:100%;min-height:0;font-size:14px;line-height:19px}
+  .saytext .now{gap:1px;line-height:18px}
+  .saytext .c{display:block;margin:0;line-height:18px}
+  .saytext .others{display:none}
   .ctl{order:3;position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
   .ctl input[type=range]{grid-column:1/-1;grid-row:1;width:100%;margin:0}
   .ctl .play{min-width:0}

@@ -201,6 +201,19 @@ function placeMarks(items, r, lo, hi) {
   }
   return done;
 }
+// 圖上標記的三種顯示方式：分策略（號碼）、整合買賣、加訊號日；舊版存的是「只看買賣點」有沒有勾（onlyTrades）
+const MARK_MODES = ["split", "merged", "signals"];
+const savedMarkMode = (s) => MARK_MODES.includes(s.markMode) ? s.markMode : s.onlyTrades === false ? "signals" : "split";
+// 整合買賣：同一天不管幾套策略，買進併成一個、賣出併成一個；不同天不合併，訊號日不算
+function mergeMarks(items) {
+  const seen = new Map();
+  for (const m of items) {
+    if (m.signal) continue;
+    const key = m.i + (m.buy ? "b" : "s"), old = seen.get(key);
+    if (old) old.ks.push(m.k); else seen.set(key, {...m, k: 0, ks: [m.k], merged: true});
+  }
+  return [...seen.values()];
+}
 // 圖上放幾根：所選天數；整段資料不到那麼多根時用整段的根數，但至少 60，免得上市不久的股票 K 棒過寬
 const barsShown = (zoom, total) => Math.min(zoom, Math.max(60, total));
 // 棒寬：最右一根到價格軸只留約一根半；很密時改成剛好放得下半個買賣標記，不切掉
@@ -224,7 +237,7 @@ function customPeriodError(start, end, min, today, stock) {
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
-    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, barsShown, barWidth, zeroRoom};
+    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
   return;
 }
 
@@ -257,7 +270,7 @@ const backend = window.ReplayBackend || {
 };
 
 // ================================================================ 設定
-let onlyTrades = true; // 圖上只畫成交，不畫訊號日
+let markMode = "split"; // 圖上畫哪些標記，見 MARK_MODES
 let meta = null, customs = [], chosen = ["p:hold3", "p:paper"], period = "5y", editing = null, busy = false;
 const LS = "stock-replay.v1";
 function load() {
@@ -265,12 +278,12 @@ function load() {
     const s = JSON.parse(localStorage.getItem(LS) || "{}");
     if (Array.isArray(s.customs)) customs = s.customs.filter((c) => c && typeof c.name === "string" && Array.isArray(c.entry) && Array.isArray(c.exit)).slice(0, 30);
     if (Array.isArray(s.chosen)) chosen = s.chosen.filter((x) => typeof x === "string").slice(0, 5);
-    if (typeof s.onlyTrades === "boolean") onlyTrades = s.onlyTrades;
+    markMode = savedMarkMode(s);
     if (typeof s.symbol === "string") $("#sym").value = s.symbol.slice(0, 20);
   } catch (e) { /* 無痕模式或資料壞掉：用預設值 */ }
 }
 function save() {
-  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, onlyTrades, symbol: $("#sym").value.trim()})); } catch (e) { /* 存不進去就算了 */ }
+  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, markMode, symbol: $("#sym").value.trim()})); } catch (e) { /* 存不進去就算了 */ }
 }
 const msg = (t, err) => { const m = $("#msg"); m.textContent = t || ""; m.className = "msg" + (err ? " err" : ""); };
 
@@ -710,9 +723,8 @@ const visible = (k) => solo == null ? shown[k] : solo === k;
 document.addEventListener("keydown", (ev) => {
   if ($("#player").hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const t = ev.target;
-  if (t.matches("input:not([type=range],[type=checkbox]),select,textarea")) return;
+  if (t.matches("input:not([type=range]),select,textarea")) return;
   const k = ev.key;
-  if (k === " " && t.matches("[type=checkbox]")) return;
   if (k === "Escape") { if (pinned != null || pinnedTrade != null || hover != null) { pinned = pinnedTrade = hover = null; drawMain(); syncInspect(false); } else return; }
   else if (k === " ") { if (t.tagName === "BUTTON" && !t.closest("#ctl")) return; toggle(); }
   else if (k === "ArrowLeft") step(ev.shiftKey ? -10 : -1);
@@ -761,11 +773,22 @@ function mark(g, x, y, r, k, signal, buy) { // 實心＝買進、空心＝賣出
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(String(k + 1), x, y + 0.5);
 }
+const BUY = "#15803d", SELL = "#ff6b78";
+function mergedMark(g, x, y, r, buy, lit) { // 綠底「買」、紅框「賣」；白色外框和漲跌 K 棒區分
+  const s = buy ? -1 : 1, col = buy ? BUY : SELL;
+  const disc = (d, c) => { g.beginPath(); g.arc(x, y, d, 0, 7); g.fillStyle = c; g.fill(); };
+  const tip = (d, c) => { g.beginPath(); g.moveTo(x - 3.5 - d, y + s * (r - 1)); g.lineTo(x + 3.5 + d, y + s * (r - 1)); g.lineTo(x, y + s * (r + 3 + d)); g.closePath(); g.fillStyle = c; g.fill(); };
+  if (lit) { g.save(); g.shadowColor = "#ffe27a"; g.shadowBlur = 14; disc(r + 4, "#ffe27a"); g.restore(); }
+  disc(r + 1.2, PANEL); tip(1, "#fff"); disc(r + 0.4, "#fff"); tip(0, col); disc(r - 0.6, col);
+  if (!buy) disc(r - 2.2, PANEL);
+  g.fillStyle = "#fff"; g.font = `700 ${Math.round(r * 1.3)}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(buy ? "買" : "賣", x, y + 0.5);
+}
 let geo = null;
 function drawMain() {
   if (!D || $("#player").hidden) return;
   const {g, w, h} = setup($("#cMain"));
-  const B = D.bars, e = C + cur, narrow = w < 600, r = narrow ? 6.5 : 8;
+  const B = D.bars, e = C + cur, narrow = w < 600, merged = markMode === "merged", r = (narrow ? 6.5 : 8) + (merged ? 1.5 : 0); // 中文字要大一點才看得清楚
   const vis = barsShown(zoom, B.t.length), v0 = e - vis + 1, s0 = Math.max(0, v0); // v0＝最左邊那一格，資料還不夠時是負的（左邊留白）
   let lo = Infinity, hi = -Infinity, vm = 0;
   for (let i = s0; i <= e; i++) { lo = Math.min(lo, B.l[i]); hi = Math.max(hi, B.h[i]); vm = Math.max(vm, B.v[i]); }
@@ -785,17 +808,19 @@ function drawMain() {
   const P = y1 - top, span1 = hi - lo || 1;
   let roomT = 8, roomB = Math.min(8, zeroRoom(lo, span1, P, 8));
   const Y = (v) => top + roomT + (hi - v) / span1 * (P - roomT - roomB), low = h - bottom - r - 4; // 買進標記可以蓋到成交量
-  const marks = [], from = s0 - C, first = Math.max(0, from - 60); // 多算左邊 60 根，捲動時標記才不會因為左邊的離開畫面而跳位
+  let marks = [];
+  const from = s0 - C, first = Math.max(0, from - 60); // 多算左邊 60 根，捲動時標記才不會因為左邊的離開畫面而跳位
   const put = (i, k, signal, buy) => marks.push({i, k, signal, buy, x: X(C + i)});
   D.strategies.forEach((s, k) => {
     if (!visible(k)) return;
-    if (!onlyTrades) for (let i = first; i <= cur; i++) if (s.pend[i] !== ".") put(i, k, true, s.pend[i] === "b");
+    if (markMode === "signals") for (let i = first; i <= cur; i++) if (s.pend[i] !== ".") put(i, k, true, s.pend[i] === "b");
     for (const t of s.trades) { // 只到今天
       if (t.in > cur) break;
       if (t.in >= first) put(t.in, k, false, true);
       if (!t.open && t.out <= cur && t.out >= first) put(t.out, k, false, false);
     }
   });
+  if (merged) marks = mergeMarks(marks);
   const place = (a, b) => placeMarks(marks.map((m) => ({...m, y: m.buy ? Y(B.l[C + m.i]) + r + 7 : Y(B.h[C + m.i]) - r - 7})), r, a, b).filter((m) => m.i >= from);
   for (let n = 0; n < 4 && marks.length; n++) {
     let up = 0, down = 0;
@@ -879,7 +904,11 @@ function drawMain() {
     g.stroke(); g.setLineDash([]);
     tags.push({k, v: s.stop[cur], out: Y(s.stop[cur]) > y1});
   });
-  for (const m of place(top + r, low)) mark(g, m.x, m.y, r, m.k, m.signal, m.buy);
+  const placed = place(top + r, low);
+  if (merged) { // 點明細時該筆的「買」「賣」發亮，畫在最上層
+    const lit = (m) => !!span && (m.buy ? C + m.i === span.startIdx : span.closed && C + m.i === span.endIdx);
+    for (const on of [false, true]) for (const m of placed) if (lit(m) === on) mergedMark(g, m.x, m.y, r, m.buy, on);
+  } else for (const m of placed) mark(g, m.x, m.y, r, m.k, m.signal, m.buy);
   // 停損價：圖上緣固定一列，不蓋住 K 棒和價格軸；放不下就縮小字
   if (stops) {
     const tx = tags.map((t) => ` ${price(t.v)}${t.out ? "↓" : ""}`);
@@ -1015,7 +1044,7 @@ $("#cMain").addEventListener("pointerleave", (ev) => {
 });
 document.addEventListener("click", (ev) => {
   if (!D || $("#player").hidden) return;
-  if (ev.target.closest("#cMain, #kTip, #log, .only, #sayTabs")) return;
+  if (ev.target.closest("#cMain, #kTip, #log, #marks, #sayTabs")) return;
   if (pinned != null || pinnedTrade != null) { pinned = pinnedTrade = hover = null; drawMain(); syncInspect(false); }
 });
 $("#kTip").addEventListener("click", (ev) => {
@@ -1094,11 +1123,21 @@ function paintCards() {
   });
   put(cardEls[D.strategies.length], cur > 0 ? "持倉" : "明天買", cur > 0, D.buy_hold.equity[cur]);
 }
-// 圖例跟著「只看買賣點」變動
+// 圖例跟著圖上標記的選擇變動
 function paintLegend() {
-  $("#legendText").innerHTML = `<span>幣別：${esc(D.currency)}</span><span><span class="bd grey">1</span> 買進（K 線下方）</span><span><span class="bd hollow">1</span> 賣出（K 線上方）</span>${onlyTrades ? "" : '<span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span>'}<span>虛線是停損價</span><span>綠漲紅跌，和首頁相同</span>`;
+  const one = markMode === "merged";
+  $("#legendText").innerHTML = `<span>幣別：${esc(D.currency)}</span>`
+    + (one ? '<span><span class="bd mbuy">買</span> 買進</span><span><span class="bd msell">賣</span> 賣出</span>'
+      : '<span><span class="bd grey">1</span> 買進<span class="pos-note">（K 線下方）</span></span><span><span class="bd hollow">1</span> 賣出<span class="pos-note">（K 線上方）</span></span>')
+    + (markMode === "signals" ? '<span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span>' : "")
+    + "<span>虛線是停損價</span><span>綠漲紅跌</span>";
 }
-$("#onlyTrades").onchange = (ev) => { onlyTrades = ev.target.checked; save(); paintLegend(); drawMain(); positionTip(); };
+function setMarks(v) {
+  markMode = v;
+  press($("#marks"), $(`#marks [data-v="${v}"]`));
+  save(); paintLegend(); drawMain(); positionTip();
+}
+$("#marks").onclick = (ev) => { const b = ev.target.closest("button"); if (b) setMarks(b.dataset.v); };
 const TAG = {buy: '<span class="tag buy">買進</span>', sell: '<span class="tag sell">賣出</span>'};
 function logItem(ev) {
   const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:${COLORS[ev.k]}"`;
@@ -1212,6 +1251,8 @@ function syncInspect(shouldScroll) {
 const VALUE = {k: (v) => "K " + fmt(v, 1), d: (v) => "D " + fmt(v, 1), rsi: (v) => "RSI " + fmt(v, 1), dif: (v) => "DIF " + fmt(v, 2), dea: (v) => "DEA " + fmt(v, 2), volr: (v) => "量 " + fmt(v, 1) + " 倍"};
 const uses = (c) => c.uses.map((u) => { const v = D.series[u][C + cur]; return VALUE[u] ? VALUE[u](v) : `${u.slice(2)} 日線 ${price(v)}`; }).join("、");
 let sayKey = "";
+const sayMore = () => { const t = $("#sayText"); $(".say").classList.toggle("more", t.scrollHeight - t.scrollTop - t.clientHeight > 4); }; // 說明放不下時提示可以捲
+$("#sayText").onscroll = sayMore;
 function paintSay() {
   if (solo == null && D.strategies.length > 1) { // 全部：每套一行現況，不逐項列條件
     const now = D.strategies.map((s, k) => {
@@ -1223,7 +1264,7 @@ function paintSay() {
       return `<span>${badge(k)} <b>${esc(s.name)}</b> ${a.join("，")}</span>`;
     }).join("");
     const html = `<div class="now">${now}</div>`;
-    if (html !== sayKey) $("#sayText").innerHTML = sayKey = html;
+    if (html !== sayKey) { $("#sayText").innerHTML = sayKey = html; sayMore(); }
     return;
   }
   const s = D.strategies[focus], t = tradeAt(s), i = cur, out = [], end = i === N - 1;
@@ -1265,7 +1306,7 @@ function paintSay() {
     return a.length ? `${k + 1} ${esc(o.name)} ${a.join("、")}` : "";
   }).filter(Boolean);
   const html = `<div>${badge(focus)} <b>${esc(s.name)}</b>　${out.join("")}</div>${conds ? `<div>${conds}</div>` : ""}${oth.length ? `<div class="others">其他：${oth.join("；")}</div>` : ""}`;
-  if (html !== sayKey) { $("#sayText").innerHTML = sayKey = html; }
+  if (html !== sayKey) { $("#sayText").innerHTML = sayKey = html; sayMore(); }
 }
 function nextStop(s, t) { // 明天生效的停損價：移動停利要算進今天的最高價
   let p = s.stop_loss > 0 ? t.in_px * (1 - s.stop_loss) : -Infinity;
@@ -1353,7 +1394,7 @@ $("#result").addEventListener("click", (ev) => {
 });
 
 // ================================================================ 啟動
-new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawMain(); drawEquity(); positionTip(); } }).observe($("#player"));
+new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawMain(); drawEquity(); positionTip(); sayMore(); } }).observe($("#player"));
 (async () => {
   const r = await backend.meta();
   if (!r.ok) { msg("讀不到設定：" + r.error, true); $("#run").disabled = $("#batch").disabled = true; return; }
@@ -1365,7 +1406,7 @@ new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawM
   if (meta.fixed_stocks) $("#sym").placeholder = "搜尋代號或名稱，例 2330、285A.T";
   if (meta.custom_note) { $("#customNote").textContent = meta.custom_note; $("#customNote").hidden = false; }
   if (meta.about) { $("#about").innerHTML = meta.about.map((x) => `<p>${esc(x)}</p>`).join(""); $("#about").hidden = false; }
-  $("#onlyTrades").checked = onlyTrades;
+  press($("#marks"), $(`#marks [data-v="${markMode}"]`));
   renderChips();
   $("#batch").textContent = `觀察清單 ${meta.watchlist.length} 檔一起測`;
   $("#batch").disabled = !meta.watchlist.length;
