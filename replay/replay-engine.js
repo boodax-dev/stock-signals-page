@@ -277,6 +277,11 @@ function parsePeriod(p, meta, today) {
   if (s >= e) fail("開始日期要早於結束日期");
   return {kind: p.kind, start: s, end: e};
 }
+function parseEntryPoints(raw, batch, meta) { // 換不同進場點測試：{start, end}＝剛才那次回放的實際起訖日；使用者時區可能還在前一天，不擋未來
+  if (raw === undefined || raw === null) return null;
+  if (!isObj(raw) || batch) fail("換不同進場點測試只能用在單一股票");
+  return parsePeriod({kind: "custom", start: raw.start, end: raw.end}, meta, "9999-12-31");
+}
 function parseRequest(raw, meta, today) {
   if (!isObj(raw) || (own(raw, "batch") && typeof raw.batch !== "boolean")) fail("輸入格式不正確");
   const batch = own(raw, "batch") ? raw.batch : false;
@@ -306,7 +311,8 @@ function parseRequest(raw, meta, today) {
     return o;
   });
   const advanced = parseAdvanced(raw.advanced, meta.advanced);
-  return {batch, symbol, period, strategies, ...(advanced ? {advanced} : {})};
+  const points = parseEntryPoints(raw.entry_points, batch, meta);
+  return {batch, symbol, period, strategies, ...(advanced ? {advanced} : {}), ...(points ? {entry_points: points} : {})};
 }
 function customSpec(it, k, E) {
   const stop = (t) => { const c = it.exit.find((x) => x.type === t); return c ? c.pct / 100 : 0; };
@@ -485,7 +491,7 @@ function advancedNotes(adv, dropped, lab, a) {
 const advLabels = (adv) => ({logic: adv ? adv.logic : "all", entry: adv ? adv.entry.map(advText) : [], exit: adv ? adv.exit.map(advText) : []});
 
 // ---------------------------------------------------------------- 單檔、整份清單
-function runSymbol(full, st, specs, period, meta, use) {
+function prepareSymbol(full, st, specs, period, meta, use) { // 算訊號、決定實際起始日，還沒有成交
   const E = meta.engine;
   let N = full.t.length;
   if (period.end) while (N > 0 && full.t[N - 1] > period.end) N--; // 迄日之後的資料在這裡就丟掉，後面完全看不到
@@ -511,7 +517,7 @@ function runSymbol(full, st, specs, period, meta, use) {
   if (n < E.min_bars) {
     fail(`${st.ticker} 在這段期間可用的資料不到 ${E.min_bars} 個交易日（資料從 ${d.t[0]} 開始，還要先扣掉均線暖身）。請拉長區間，或換成天數較短的均線`);
   }
-  const notes = [], resultNotes = [], cap = capitalFor(meta, st.market), K = st.costs, mid = Math.floor(n / 2);
+  const notes = [], resultNotes = [];
   const short = dayNo(d.t[0]) > dayNo(want) + 10, listed = short && st.source === "twse"; // 官方日 K 只有在證交所上市之後的；原因寫進結果區
   if (short && !listed) notes.push(`這檔的資料從 ${d.t[0]} 才有`);
   if (listed) {
@@ -521,6 +527,13 @@ function runSymbol(full, st, specs, period, meta, use) {
   if (base0 !== r0 && !listed) notes.push(`均線暖身資料不足，實際從 ${d.t[base0]} 開始，所有策略和買進持有都從這天起算`);
   if (a !== base0) notes.push(`${names()}的資料到 ${d.t[a]} 才算得出來，所以實際從這天開始，所有策略和買進持有都一樣`);
   notes.push(...advancedNotes(adv, use.dropped, lab, a));
+  const cols = sides(adv).map((c) => lab.series[advKey(c)]);
+  return {d, lab, sigs, a, n, notes, resultNotes, cap: capitalFor(meta, st.market), K: st.costs,
+    ready: (i) => sigs.every((s) => s.ready[i]) && cols.every((x) => x[i] === x[i])};
+}
+function runSymbol(full, st, specs, period, meta, use) {
+  const p = prepareSymbol(full, st, specs, period, meta, use), {d, sigs, a, n, cap, K} = p, N = a + n, E = meta.engine;
+  const resultNotes = p.resultNotes.slice(), mid = Math.floor(n / 2);
   const parts = {full: [a, N], h1: [a, a + mid], h2: [a + mid, N]}, results = {}, bh = {}, metrics = {};
   for (const k of Object.keys(parts)) {
     const [x, y] = parts[k];
@@ -536,7 +549,7 @@ function runSymbol(full, st, specs, period, meta, use) {
   if (gaps.length) {
     resultNotes.push("有幾天開盤跳空很大，可能是股價還原有問題，也可能是真的跳空，績效請保守看待：" + gaps.slice(0, 5).join("、") + (gaps.length > 5 ? "…" : ""));
   }
-  return {d, lab, sigs, a, n, mid, results, bh, metrics, notes, resultNotes};
+  return {...p, mid, results, bh, metrics, resultNotes};
 }
 const list = (a, s, e, nd) => { const o = new Array(e - s); for (let i = s; i < e; i++) o[i - s] = Number.isFinite(a[i]) ? round(a[i], nd) : null; return o; };
 const flags = (f, a, n) => { let s = ""; for (let i = a; i < a + n; i++) s += f[i] ? "1" : "0"; return s; };
@@ -564,6 +577,31 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
     bars: {tf: "1d", tz: mkMeta.tz, context: ctx, t: d.t.slice(s0), o: list(d.o, s0, N, 4), h: list(d.h, s0, N, 4),
       l: list(d.l, s0, N, 4), c: list(d.c, s0, N, 4), v: list(d.v, s0, N, 0), quotes: null},
     series, strategies, buy_hold: {equity: eq(r.bh.full), trades: tradeRows(r.bh.full, d, K, "intraday")}, metrics: r.metrics, ...advPart(asked, use)};
+}
+// 換不同進場點測試，規則同 replay.entry_days、build_entry_points
+function entryDays(t, a, N, ready, minDays) {
+  const days = [], month = (i) => t[i].slice(0, 7);
+  let skipped = 0, missing = 0;
+  for (let i = a; i < N; i++) {
+    if (i > a && month(i) === month(i - 1)) continue;
+    let j = i;
+    while (j < N && !ready(j)) j++;
+    if (N - 1 - (j < N ? j : i) < minDays) skipped++;
+    else if (month(j) !== month(i)) missing++;
+    else days.push(j);
+  }
+  return {days, skipped, missing};
+}
+function buildEntryPoints(full, st, specs, period, meta, use, progress) {
+  const {d, sigs, a, n, cap, K, ready} = prepareSymbol(full, st, specs, period, meta, use), N = a + n, E = meta.engine;
+  const {days, skipped, missing} = entryDays(d.t, a, N, ready, E.entry_min_days);
+  const row = (r) => { const m = metricsOf(r, d, cap, meta); return {total_return: m.total_return, max_drawdown: m.max_drawdown, trades: m.trades}; };
+  const points = days.map((i, k) => {
+    progress(`第 ${k + 1}/${days.length} 個進場點`);
+    return {date: d.t[i], strategies: sigs.map((s) => row(simulate(d, i, N, s, K, cap))), buy_hold: row(buyHold(d, i, N, K, cap))};
+  });
+  return {format: 1, kind: "entries", symbol: st.symbol, ticker: st.ticker, name: st.name, start: d.t[a], end: d.t[N - 1],
+    min_days: E.entry_min_days, min_points: E.entry_min_points, skipped, missing, points};
 }
 const friendly = (e, sym) => e instanceof ReplayError ? e.message : `${sym} 計算時發生錯誤（${e && e.name || "Error"}）`.trim();
 async function buildBatch(stocks, load, specs, period, meta, progress, asked, loadExtra) {
@@ -614,9 +652,12 @@ async function run(raw, meta, load, today, progress = () => {}, loadExtra = () =
     progress(`下載 ${st.symbol} 日 K`);
     const full = await load(st), use = await usableAdvanced(req.advanced, st, meta, loadExtra);
     progress(`計算 ${specs.length} 套策略`);
-    out = buildPayload(full, st, specs, req.period, meta, req.advanced, use);
-    if (st.note) out.notes.push(st.note);
-    if (st.source_note) out.notes.push(st.source_note);
+    if (req.entry_points) out = buildEntryPoints(full, st, specs, req.entry_points, meta, use, progress);
+    else {
+      out = buildPayload(full, st, specs, req.period, meta, req.advanced, use);
+      if (st.note) out.notes.push(st.note);
+      if (st.source_note) out.notes.push(st.source_note);
+    }
   }
   out.period = req.period;
   return out;

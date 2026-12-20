@@ -270,6 +270,21 @@ table.res.compact .res-detail td{padding:0;text-align:left}
 .cost-line{margin-top:8px}
 .defs{margin-top:12px;color:var(--mute);font-size:13px;display:grid;gap:4px}
 
+/* 換不同進場點測試 */
+.entries{margin:22px 0;padding:14px;border:1px solid var(--rule);border-radius:8px}
+#result .entries h3{margin:0 0 6px}
+.entries .row{margin:10px 0}
+.et-chart{margin-top:14px;background:var(--panel);border:1px solid var(--rule);border-radius:8px 8px 0 0}
+.et-chart canvas{display:block;width:100%;height:300px;touch-action:pan-y;cursor:crosshair}
+.et-read{padding:10px 12px;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px;background:var(--panel)}
+.et-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:26em}
+.et-read ul{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px;font-size:14px}
+.et-read li{display:grid;grid-template-columns:18px minmax(0,1fr) auto 2.2em;gap:0 8px;align-items:center}
+.et-read li small{font-size:12px;color:var(--mute)}
+.et-read li span small{display:block}
+.entries .warnbox ul{margin:4px 0 0;padding-left:1.2em}
+.entries .warnbox li+li{margin-top:4px}
+
 /* 平板與桌機報價列：開高低收完整顯示，放不下時（replay.js layoutQuote 加 .two）自成一行 */
 @media(min-width:701px){
   .qt{flex:none;max-width:100%}
@@ -342,6 +357,11 @@ table.res.compact .res-detail td{padding:0;text-align:left}
   table.res.compact .col-wr{font-size:11.5px}
   table.res.compact .res-detail td{padding:0}
   .res-det-box{padding:10px}
+  .entries{padding:10px 8px}
+  .et-chart canvas{height:240px}
+  table.res.compact.et td{font-size:12.5px;white-space:nowrap}
+  table.res.compact.et .ret-hero{font-size:14.5px}
+  table.res.compact.et .res-detail td{white-space:normal}
   .res-det-grid{grid-template-columns:1fr 1fr;gap:8px 10px}
   table.res:not(.compact),.res:not(.compact) tbody,.res:not(.compact) tr,.res:not(.compact) th,.res:not(.compact) td{display:block}
   table.res:not(.compact){background:none}

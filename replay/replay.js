@@ -334,6 +334,36 @@ function bestStrategySummary(M, names, fewLimit = 30) {
   const text = `這次最賺：${circled(best.k)} ${name} 總報酬 ${pct(best.m.total_return)}（最大回撤 ${pct(best.m.max_drawdown)}），${vsBh}（買進持有 ${pct(b.total_return)}，回撤 ${pct(b.max_drawdown)}）${few ? `；僅 ${best.m.trades} 筆交易，樣本數偏少` : ""}。`;
   return {k: best.k, num: best.k + 1, name, m: best.m, bh: b, vsBh, few, text};
 }
+// 換不同進場點測試的統計（本機、雲端共用）。points：[{date, strategies: [{total_return, max_drawdown, trades}], buy_hold}]
+function median(a) {
+  const s = a.slice().sort((x, y) => x - y), h = s.length >> 1;
+  return s.length ? s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2 : null;
+}
+function entrySummary(points, names) {
+  const n = points.length, row = (k) => {
+    const ms = points.map((p) => k < 0 ? p.buy_hold : p.strategies[k]), rets = ms.map((m) => m.total_return);
+    const at = (v) => { const i = rets.indexOf(v); return {i, v, date: points[i].date}; };
+    return {k, isBh: k < 0, name: k < 0 ? "買進持有" : names[k], n, median: median(rets), worst: at(Math.min(...rets)), best: at(Math.max(...rets)),
+      drawdown: median(ms.map((m) => m.max_drawdown)), none: ms.filter((m) => !m.trades).length,
+      beat: k < 0 ? null : points.filter((p, i) => rets[i] > p.buy_hold.total_return).length, // 平手不算贏
+      tie: k < 0 ? null : points.filter((p, i) => rets[i] === p.buy_hold.total_return).length};
+  };
+  if (!n) return {n, rows: [], top: [], beat: 0};
+  const all = names.map((_, k) => row(k)), beat = Math.max(...all.map((r) => r.beat));
+  const rows = all.concat([row(-1)]).sort((a, b) => (b.median - a.median) || (a.isBh - b.isBh) || (a.k - b.k));
+  return {n, rows, top: all.filter((r) => r.beat === beat).map((r) => r.k), beat};
+}
+const tenths = (x) => x >= 1 ? "全部都贏" : `約 ${x * 10 < 0.1 ? "不到 0.1" : fmt(x * 10, 1).replace(/\.0$/, "")} 成`;
+// 一句話總結；tag(k) 決定策略名稱怎麼寫（畫面上是帶編號的 HTML）
+function entryVerdict(sum, points, minPoints, tag) {
+  const {n, beat, top} = sum;
+  if (n < minPoints) return `這段區間太短：可用的進場點只有 ${n} 個，至少要 ${minPoints} 個才看得出差別，這次不給結論。請拉長區間再試。`;
+  const head = `測了 ${n} 個進場點（${points[0].date.slice(0, 7)} 到 ${points[n - 1].date.slice(0, 7)}，每月一個）。`, who = top.map(tag).join("、"), tied = top.length > 1 ? "並列，各" : "";
+  if (!beat) return `${head}沒有一套策略贏過買進持有，一次都沒有。`;
+  const won = `${tied}贏 ${beat} 個（${tenths(beat / n)}）`;
+  if (beat * 2 < n) return `${head}${sum.rows.length > 2 ? "每套策略贏買進持有的次數都不到一半，最多的是" : "這套策略贏買進持有的次數不到一半："} ${who}，${won}。`;
+  return `${head}最常贏買進持有的是 ${who}，${won}${beat * 2 === n ? "，剛好一半" : ""}。`;
+}
 // 買賣標記錯開：由舊到新放，和已放的重疊就往外移（買進往下、賣出往上）；到邊界還是放不下，就選離別人最遠的位置
 function placeMarks(items, r, lo, hi) {
   const d = 2 * r + 1, done = [];
@@ -383,7 +413,7 @@ function customPeriodError(start, end, min, today, stock) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {customTrap, dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
     catalogStocks, isExactStock, findStocksIn, stocksInCategory, marketCodeOf, marketBucket, marketTag, stocksInMarket, stocksInMarketAndCategory, categoriesForMarket,
-    groupPresets, moreSelectedCount, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat,
+    groupPresets, moreSelectedCount, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat, median, entrySummary, entryVerdict,
     customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
   return;
 }
@@ -906,14 +936,14 @@ async function run(batch, symbol) {
   const fail = (t) => { showSetup(); msg(t, true); };
   try {
     msg("開始計算…");
-    const r = await backend.run(request(batch), (stage) => msg(`計算中：${stage}`));
+    const asked = request(batch), r = await backend.run(asked, (stage) => msg(`計算中：${stage}`));
     if (!r.ok) return fail(r.error);
     msg(`計算完成，花了 ${r.sec} 秒`);
     if (r.data.advanced) {
       const kept = new Set(r.data.advanced.entry);
       r.data.conflicts = advConflicts(picked(), {logic: adv.logic, entry: adv.entry.filter((c) => kept.has(ADV_TEXT[c.type](c)))});
     }
-    if (batch) showBatch(r.data); else startPlayer(r.data);
+    if (batch) showBatch(r.data); else { r.data.asked = JSON.parse(JSON.stringify(asked)); startPlayer(r.data); }
   } finally {
     busy = false;
     btns.forEach((b) => { b.disabled = false; });
@@ -923,6 +953,7 @@ $("#form").onsubmit = (ev) => { ev.preventDefault(); run(false); };
 $("#batch").onclick = () => run(true);
 function showSetup() {
   stop();
+  clearEntries();
   hover = pinned = pinnedTrade = null;
   $("#kTip").hidden = true;
   $("#setup").hidden = false; $("#player").hidden = true; $("#result").hidden = true; $("#toSetup").hidden = true;
@@ -940,6 +971,7 @@ const expandedRes = new Set();
 const activeBar = () => hover != null ? hover : pinned;
 
 function startPlayer(d) {
+  clearEntries();
   D = d; C = d.bars.context; N = d.bars.t.length - C;
   shown = d.strategies.map(() => true);
   solo = null; focus = 0; revealed = false; hover = null; pinned = null; pinnedTrade = null; touchStart = null; logN = -1; hadHl = false; part = "full"; liveStatsKey = "";
@@ -1734,14 +1766,151 @@ function renderResult() {
     <div class="rhead">${partSeg()}<p class="hint">依總報酬由高到低排序，點任一列展開詳細指標。${M.buy_hold.start} 到 ${M.buy_hold.end}。</p></div>
     <table class="res compact"><thead><tr><th scope="col">策略</th><th scope="col" class="col-ret">總報酬</th><th scope="col" class="col-dd">最大回撤</th><th scope="col" class="col-wr">勝率・次數</th></tr></thead><tbody>${bodyHtml}</tbody></table>
     <p class="hint cost-line">${cost}，買進持有也照扣。</p>
+    <section id="entries" class="entries" aria-label="換不同進場點測試"></section>
     ${few.length ? `<p class="warnbox">樣本提醒：${esc(few.join("、"))} 少於 ${meta.few_trades} 筆交易，輸贏可能只是運氣，不能當成策略有效或無效的證據。</p>` : ""}
     ${advBox(D)}
     ${D.result_notes.map((n) => `<p class="warnbox">${esc(n)}</p>`).join("")}
     ${DEFS(D.capital, D.currency)}`;
   redraw = renderResult;
+  paintEntries();
 }
+
+// ================================================================ 換不同進場點測試（按了才算；重新設定就清掉）
+let entry = null, entrySeq = 0; // entry：{state: "run"｜"done"｜"error", stage, error, data, sec, sum, at}
+function clearEntries() {
+  if (entry && entry.state === "run" && backend.cancel) backend.cancel();
+  entry = null;
+  entrySeq++; // 還在算的那一次，回來時不再採用
+}
+async function runEntries() {
+  if (!D || busy || (entry && entry.state === "run")) return;
+  const seq = ++entrySeq;
+  entry = {state: "run", stage: "準備中"};
+  paintEntries();
+  const r = await backend.run({...D.asked, entry_points: {start: D.start, end: D.end}}, (stage) => {
+    if (seq !== entrySeq) return;
+    entry.stage = stage;
+    const el = $("#etStage");
+    if (el) el.textContent = `計算中：${stage}`;
+  });
+  if (seq !== entrySeq) return;
+  entry = r.ok ? {state: "done", data: r.data, sec: r.sec, at: 0, sum: entrySummary(r.data.points, D.strategies.map((s) => s.name))} : {state: "error", error: r.error};
+  paintEntries();
+}
+const tagHtml = (k) => `${badge(k)} <strong>${esc(D.strategies[k].name)}</strong>`;
+const pctS = (x) => pct(x, Math.abs(x) >= 1 ? 0 : 1); // 100% 以上不帶小數，手機才放得下
+function paintEntries() {
+  const box = $("#entries");
+  if (!box || !D) return;
+  const running = entry && entry.state === "run";
+  let body = `<p class="hint">買進持有的成績要看從哪天開始。這裡把區間內每個月的第一個交易日都當成起點，各重跑一次到同一個結束日，看策略是真的比較好，還是剛好起點選得好。</p>
+    <div class="row"><button type="button" class="btn" data-entry="run"${running ? " disabled" : ""}>${running ? "計算中…" : entry ? "再算一次" : "換不同進場點測試"}</button><span id="etStage" class="hint" role="status">${running ? `計算中：${esc(entry.stage)}` : entry && entry.state === "done" ? `算完了，花了${entry.sec < 0.1 ? "不到 0.1" : ` ${entry.sec}`} 秒` : ""}</span></div>`;
+  if (entry && entry.state === "error") body += `<p class="warnbox">這次沒算出來：${esc(entry.error)}</p>`;
+  if (entry && entry.state === "done") body += entriesHtml(entry.data, entry.sum);
+  box.innerHTML = `<h3>換不同進場點測試</h3>${body}`;
+  if (entry && entry.state === "done" && entry.sum.n >= entry.data.min_points) { drawEntries(); paintEntryAt(); }
+}
+function entriesHtml(d, sum) {
+  const skip = [d.skipped ? `離結束日不到 ${d.min_days} 個交易日的 ${d.skipped} 個進場點沒有列入` : "", d.missing ? `${d.missing} 個月的資料不夠判斷，也沒有列入` : ""].filter(Boolean).join("；");
+  const verdict = `<div class="best-summary" role="status"><p class="verdict">${entryVerdict(sum, d.points, d.min_points, tagHtml)}</p>${skip ? `<p class="hint">${skip}。</p>` : ""}</div>`;
+  if (sum.n < d.min_points) return verdict;
+  const first = d.points[0], full = D.metrics.full, moved = first.date === D.start && first.strategies.concat(first.buy_hold).some((m, k) => Math.abs(m.total_return - (full.strategies[k] || full.buy_hold).total_return) > 1e-5);
+  const rows = sum.rows.map((r) => {
+    const key = `e:${r.k}`, open = expandedRes.has(key);
+    return `<tr class="res-row${r.isBh ? " bh" : ""}${open ? " open" : ""}" data-row="${key}">
+        <th scope="row"><button type="button" class="res-tog" aria-expanded="${open}"><span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span>${r.isBh ? '<span class="bd grey">持</span>' : badge(r.k)}<span class="rnm">${esc(r.name)}</span></button></th>
+        <td class="num"><span class="ret-hero ${cls(r.median)}">${pctS(r.median)}</span></td><td class="num ${cls(r.worst.v)}">${pctS(r.worst.v)}</td><td class="num ${cls(r.best.v)}">${pctS(r.best.v)}</td>
+        <td class="num">${r.isBh ? "—" : `${r.beat}／${r.n}<small>${fmtWinRate(r.beat / r.n)}</small>`}</td>
+      </tr>
+      <tr class="res-detail" data-detail="${key}"${open ? "" : " hidden"}><td colspan="5"><div class="res-det-box"><dl class="res-det-grid">
+        <div><dt>最差的進場日</dt><dd class="num">${r.worst.date}（<span class="${cls(r.worst.v)}">${pct(r.worst.v)}</span>）</dd></div>
+        <div><dt>最好的進場日</dt><dd class="num">${r.best.date}（<span class="${cls(r.best.v)}">${pct(r.best.v)}</span>）</dd></div>
+        <div><dt>最大回撤的中間值</dt><dd class="num">${pct(r.drawdown)}</dd></div>
+        ${r.isBh ? "" : `<div><dt>對照買進持有</dt><dd class="num">贏 ${r.beat}、平手 ${r.tie}、輸 ${r.n - r.beat - r.tie}</dd></div>`}
+        ${r.none ? `<div><dt>整段都沒交易</dt><dd class="num">${r.none} 次，都算 0%</dd></div>` : ""}
+      </dl></div></td></tr>`;
+  }).join("");
+  const none = sum.rows.filter((r) => r.none).map((r) => `${r.name} ${r.none} 次`);
+  return `${verdict}
+    ${moved ? '<p class="warnbox">股價資料剛剛更新過，和上面的結果會差一點。重新回放一次就會一致。</p>' : ""}
+    <p class="hint">總報酬的中間值由高到低排，點任一列看最差、最好各是哪天進場。</p>
+    <table class="res compact et"><thead><tr><th scope="col">策略</th><th scope="col">中間值</th><th scope="col">最差</th><th scope="col">最好</th><th scope="col">贏買進持有</th></tr></thead><tbody>${rows}</tbody></table>
+    ${none.length ? `<p class="hint">整段都沒交易的進場點算 0%：${esc(none.join("、"))}。</p>` : ""}
+    <div class="et-chart"><canvas id="cEnt" role="img" aria-label="各進場月份的總報酬，每套策略一條線，虛線是買進持有"></canvas></div>
+    <div class="et-read" id="etRead"></div>
+    <div class="warnbox"><b>看的時候要注意</b><ul>
+      <li>越晚進場，持有的時間越短，所以不同進場點的總報酬不能直接互比；同一個進場點裡，策略和買進持有互比才公平。</li>
+      <li>各次測試的時間大半重疊，不是 ${sum.n} 次各自獨立的證據，贏的比例高不代表把握就那麼高。</li>
+      <li>過去的結果不代表未來。</li></ul></div>
+    <p class="hint">每個進場點都從空手、同樣本金開始，不沿用之前的持倉。進場日收盤後開始判斷，買進持有在下一個交易日開盤買進，策略等到有訊號才買，規則和上面的回放相同。</p>`;
+}
+const entryMonth = (t) => +t.slice(0, 4) * 12 + +t.slice(5, 7) - 1;
+let entGeo = null;
+function drawEntries() {
+  const cv = $("#cEnt");
+  if (!cv || !entry || !cv.clientWidth) return;
+  const {g, w, h} = setup(cv), P = entry.data.points, m0 = entryMonth(P[0].date), m1 = entryMonth(P[P.length - 1].date);
+  const lines = D.strategies.map((s, k) => ({k, c: COLORS[k], a: P.map((p) => p.strategies[k].total_return)})).concat([{k: -1, c: BH, a: P.map((p) => p.buy_hold.total_return)}]);
+  let lo = 0, hi = 0;
+  for (const r of lines) for (const v of r.a) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (hi - lo < 0.02) { hi += 0.01; lo -= 0.01; }
+  g.font = `12px ${FONT}`; g.textBaseline = "middle";
+  const tk = ticks(lo, hi, 5), lab = (v) => `${fmt(Math.round(v * 1000) / 10, 0)}%`, left = Math.ceil(Math.max(...tk.map((v) => g.measureText(lab(v)).width))) + 12, right = 28, top = 30, bot = h - 24;
+  const xs = P.map((p) => left + 6 + (entryMonth(p.date) - m0) / Math.max(1, m1 - m0) * (w - left - right - 6)), Y = (v) => top + (hi - v) / (hi - lo) * (bot - top);
+  entGeo = {xs};
+  g.fillStyle = MUTE; g.textAlign = "left"; g.fillText("總報酬（橫軸是進場月份，虛線是買進持有）", 4, 12);
+  for (const v of tk) {
+    const y = Math.round(Y(v)) + 0.5;
+    g.strokeStyle = v === 0 ? "#4a5564" : RULE; g.lineWidth = 1; g.beginPath(); g.moveTo(left, y); g.lineTo(w - right, y); g.stroke();
+    g.fillStyle = MUTE; g.textAlign = "right"; g.fillText(lab(v), left - 6, y);
+  }
+  let lx = -99;
+  P.forEach((p, i) => { // 月份標籤：放得下才寫，不切掉
+    const x = Math.min(Math.max(xs[i], left + 24), w - 26);
+    if (x - lx < 64 || (i && !/-(01|07)$/.test(p.date.slice(0, 7)) && P.length > 12)) return;
+    g.textAlign = "center"; g.fillText(p.date.slice(0, 7), x, h - 9); lx = x;
+  });
+  const sel = xs[entry.at];
+  g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.moveTo(sel, top); g.lineTo(sel, bot); g.stroke();
+  for (const r of lines.slice().reverse()) {
+    g.strokeStyle = r.c; g.lineWidth = r.k < 0 ? 1.6 : 2; g.setLineDash(r.k < 0 ? [5, 4] : []); g.lineJoin = "round";
+    g.beginPath(); r.a.forEach((v, i) => i ? g.lineTo(xs[i], Y(v)) : g.moveTo(xs[i], Y(v))); g.stroke();
+    g.setLineDash([]); g.beginPath(); g.arc(sel, Y(r.a[entry.at]), 4, 0, 7); g.fillStyle = r.c; g.fill(); g.strokeStyle = PANEL; g.lineWidth = 1.5; g.stroke();
+  }
+  const ends = lines.map((r) => ({r, y: Y(r.a[r.a.length - 1])})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 17);
+  let cap = bot + 4;
+  for (let i = ends.length - 1; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, cap); cap = ends[i].y - 17; }
+  for (const {r, y} of ends) {
+    g.beginPath(); g.arc(w - 13, y, 8, 0, 7); g.fillStyle = r.k < 0 ? "#5d6878" : r.c; g.fill();
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 11px ${FONT}`; g.fillText(r.k < 0 ? "持" : String(r.k + 1), w - 13, y + 0.5);
+  }
+}
+function paintEntryAt() {
+  const box = $("#etRead"), P = entry.data.points, p = P[entry.at], b = p.buy_hold;
+  const item = (m, k) => `<li>${k < 0 ? '<span class="bd grey">持</span>' : badge(k)}<span>${esc(k < 0 ? "買進持有" : D.strategies[k].name)}${m.trades ? "" : "<small>整段沒交易，算 0%</small>"}</span><b class="num ${cls(m.total_return)}">${pct(m.total_return)}</b><small>${k < 0 ? "" : m.total_return > b.total_return ? "贏" : m.total_return < b.total_return ? "輸" : "平手"}</small></li>`;
+  if (!box.firstChild) box.innerHTML = '<div class="et-nav"><button type="button" class="btn" data-entry="prev" aria-label="前一個進場點">‹</button><strong class="num"></strong><button type="button" class="btn" data-entry="next" aria-label="後一個進場點">›</button></div><ul></ul><p class="hint">點圖或左右拖曳，可以看別的月份。</p>';
+  $("strong", box).textContent = `${p.date} 進場（${entry.at + 1}／${P.length}）`;
+  $("ul", box).innerHTML = p.strategies.map(item).join("") + item(b, -1);
+  $('[data-entry="prev"]', box).disabled = entry.at === 0;
+  $('[data-entry="next"]', box).disabled = entry.at === P.length - 1;
+}
+function pickEntry(i) {
+  if (!entry || entry.state !== "done" || i < 0 || i >= entry.data.points.length || i === entry.at) return;
+  entry.at = i;
+  drawEntries(); paintEntryAt();
+}
+function entryAtPointer(ev) {
+  if (ev.target.id !== "cEnt" || !entGeo) return;
+  const x = ev.clientX - ev.target.getBoundingClientRect().left;
+  pickEntry(entGeo.xs.reduce((best, v, i) => Math.abs(v - x) < Math.abs(entGeo.xs[best] - x) ? i : best, 0));
+}
+$("#result").addEventListener("click", entryAtPointer);
+$("#result").addEventListener("pointermove", entryAtPointer); // 滑鼠經過、手機左右拖曳都看得到；上下滑仍是捲頁面
+new ResizeObserver(() => { if (entry && entry.state === "done") drawEntries(); }).observe($("#result"));
 let redraw = null, batchD = null;
 function showBatch(d) {
+  clearEntries();
   batchD = d; D = null; N = 0; part = "full";
   $("#setup").hidden = true; $("#player").hidden = true; $("#result").hidden = false; $("#toSetup").hidden = false;
   renderBatch();
@@ -1773,6 +1942,7 @@ function renderBatch() {
 $("#result").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (b) {
+    if (b.dataset.entry) { if (b.dataset.entry === "run") runEntries(); else pickEntry(entry.at + (b.dataset.entry === "next" ? 1 : -1)); return; }
     if (b.dataset.part) { part = b.dataset.part; redraw(); $(`#part [data-part="${part}"]`).focus({preventScroll: true}); return; }
     if (b.dataset.replay) { part = "full"; const s = b.dataset.replay; showSetup(); run(false, s); return; }
     if (b.dataset.trades != null && D) {

@@ -8106,7 +8106,9 @@
    "jp": 0.35,
    "kr": 0.35
   },
-  "price_rtol": 1e-06
+  "price_rtol": 1e-06,
+  "entry_min_days": 120,
+  "entry_min_points": 6
  },
  "custom_note": "自訂策略只存在這個瀏覽器裡，不會送到任何地方。",
  "about": [
