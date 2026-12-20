@@ -10,8 +10,8 @@ const safeUrl = (u) => /^https:\/\//.test(u) ? u : "#";
 function source(s) {
   const state = s.backoff ? `<span class="warn">暫停連線（${esc(s.reason)}），預計 ${when(s.resume_at)} 恢復</span>`
     : s.key === "mis" ? "只計次，不限制" : '<span class="ok">正常</span>';
-  const extra = s.backfill ? `，其中補歷史 ${s.backfill} 次` : "";
-  return `<div><h3>${esc(s.name)}</h3><span>今天 <b>${s.requests}</b> 次${s.cap ? `<span class="hint">／每日上限 ${s.cap}</span>` : ""}</span>
+  const extra = s.backfill ? `。另外補歷史 ${s.backfill} 次，上限分開算；成功和失敗含補歷史` : "";
+  return `<div><h3>${esc(s.name)}</h3><span>今天 <b>${s.requests - (s.backfill || 0)}</b> 次${s.cap ? `<span class="hint">／每日上限 ${s.cap}</span>` : ""}</span>
     <span>成功 ${s.ok}，失敗 ${s.fail}</span><span>${state}</span>
     <span class="hint" style="grid-column:1/-1">最後一次請求：${when(s.last_at)}${extra}</span></div>`;
 }

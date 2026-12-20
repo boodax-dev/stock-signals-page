@@ -512,8 +512,13 @@ function runSymbol(full, st, specs, period, meta, use) {
     fail(`${st.ticker} 在這段期間可用的資料不到 ${E.min_bars} 個交易日（資料從 ${d.t[0]} 開始，還要先扣掉均線暖身）。請拉長區間，或換成天數較短的均線`);
   }
   const notes = [], resultNotes = [], cap = capitalFor(meta, st.market), K = st.costs, mid = Math.floor(n / 2);
-  if (dayNo(d.t[0]) > dayNo(want) + 10) notes.push(`這檔的資料從 ${d.t[0]} 才有`);
-  if (base0 !== r0) notes.push(`均線暖身資料不足，實際從 ${d.t[base0]} 開始，所有策略和買進持有都從這天起算`);
+  const short = dayNo(d.t[0]) > dayNo(want) + 10, listed = short && st.source === "twse"; // 官方日 K 只有在證交所上市之後的；原因寫進結果區
+  if (short && !listed) notes.push(`這檔的資料從 ${d.t[0]} 才有`);
+  if (listed) {
+    const need = [base0 !== r0 && "均線", a !== base0 && "進階選項"].filter(Boolean);
+    resultNotes.push(`這檔 ${d.t[0]} 才在證交所上市，這裡只收上市後的股價${need.length ? `，${need.join("和")}要先累積足夠天數才算得出來` : ""}，所以實際從 ${d.t[a]} 開始回測，比你選的區間短`);
+  }
+  if (base0 !== r0 && !listed) notes.push(`均線暖身資料不足，實際從 ${d.t[base0]} 開始，所有策略和買進持有都從這天起算`);
   if (a !== base0) notes.push(`${names()}的資料到 ${d.t[a]} 才算得出來，所以實際從這天開始，所有策略和買進持有都一樣`);
   notes.push(...advancedNotes(adv, use.dropped, lab, a));
   const parts = {full: [a, N], h1: [a, a + mid], h2: [a + mid, N]}, results = {}, bh = {}, metrics = {};
