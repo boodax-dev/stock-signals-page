@@ -19,6 +19,19 @@ const pct = (x, nd = 1) => {
 };
 const cls = (x) => x > 0 ? "pos" : x < 0 ? "neg" : "";
 const badge = (k) => `<span class="bd" style="background:${COLORS[k]}">${k + 1}</span>`;
+const CIRCLED = ["①", "②", "③", "④", "⑤"];
+const circled = (k) => CIRCLED[k] || `${k + 1}`;
+const COMMON_PRESET_KEYS = ["hold3", "hold3_ma60", "rebound"];
+const MARKET_SEARCH = {tw: "台股", us: "美股", jp: "日股", kr: "韓股"};
+const fmtWinRate = (r) => {
+  if (r == null) return "—";
+  const v = Math.round(r * 1000) / 10;
+  return (Number.isInteger(v) ? v.toFixed(0) : v.toFixed(1)) + "%";
+};
+const beat = (m, b) => {
+  const d = (m.total_return - b.total_return) * 100;
+  return Math.abs(d) < 0.05 ? "和買進持有差不多" : `${d > 0 ? "贏" : "輸"}買進持有 ${fmt(Math.abs(d), 1)} 個百分點`;
+};
 const WD = "日一二三四五六";
 const day = (t) => `${t.slice(0, 10)}（${WD[new Date(t.slice(0, 10) + "T00:00:00Z").getUTCDay()]}）`;
 const press = (box, b) => box.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -224,6 +237,18 @@ function isExactStock(s, text) {
   if (!s || !q) return false;
   return s.symbol === q || s.ticker === q || s.symbol.split(".")[0] === q || (s.name || "").toUpperCase() === q;
 }
+function marketCodeOf(s) {
+  if (s && s.market) return s.market;
+  const q = String((s && (s.ticker || s.symbol)) || "").trim().toUpperCase();
+  return /^\d{4,6}[A-Z]?(\.TWO?)?$/.test(q) ? "tw" : q.endsWith(".T") ? "jp" : /\.K[SQ]$/.test(q) ? "kr" : "us";
+}
+function marketBucket(s) {
+  const mk = marketCodeOf(s);
+  return mk === "tw" || mk === "us" ? mk : "other";
+}
+function marketTag(s) {
+  return {tw: "台", us: "美", jp: "日", kr: "韓"}[marketCodeOf(s)] || "外";
+}
 function findStocksIn(m, text) {
   const q = String(text || "").trim().toUpperCase(), list = catalogStocks(m);
   if (!q) return [];
@@ -235,6 +260,7 @@ function findStocksIn(m, text) {
     s.symbol.includes(q)
     || (s.ticker || "").includes(q)
     || (s.name || "").toUpperCase().includes(q)
+    || (MARKET_SEARCH[marketCodeOf(s)] || "").includes(q)
     || (s.groups || [s.group]).some((g) => String(g).toUpperCase().includes(q) || catLabel(m, g).toUpperCase().includes(q)));
 }
 function stocksInCategory(m, catKey) {
@@ -244,6 +270,69 @@ function stocksInCategory(m, catKey) {
   const cat = m && Array.isArray(m.categories) ? m.categories.find((c) => c.key === catKey) : null;
   if (cat && Array.isArray(cat.symbols)) return cat.symbols.map((sym) => bySym.get(sym)).filter(Boolean);
   return list.filter((s) => (s.groups || [s.group]).includes(catKey));
+}
+function stocksInMarket(m, mktKey) {
+  const list = catalogStocks(m);
+  return mktKey === "all" ? list : list.filter((s) => marketBucket(s) === mktKey);
+}
+function stocksInMarketAndCategory(m, mktKey, catKey) {
+  const list = stocksInCategory(m, catKey);
+  return mktKey === "all" ? list : list.filter((s) => marketBucket(s) === mktKey);
+}
+function categoriesForMarket(m, mktKey) {
+  const cats = (m && Array.isArray(m.categories) ? m.categories : []);
+  return cats.map((c) => ({key: c.key, label: c.label, items: stocksInMarketAndCategory(m, mktKey, c.key)})).filter((c) => c.items.length > 0);
+}
+// 策略清單分組：常用策略（直接顯示）＋更多策略（預設收合）
+function groupPresets(list) {
+  const items = Array.isArray(list) ? list : [];
+  const isCommon = (p) => p && (p.group === "common" || COMMON_PRESET_KEYS.includes(p.key));
+  const rank = (p) => { const i = COMMON_PRESET_KEYS.indexOf(p.key); return i >= 0 ? i : 99; };
+  const common = items.filter(isCommon).sort((a, b) => rank(a) - rank(b));
+  const more = items.filter((p) => !isCommon(p));
+  return {common, more};
+}
+function moreSelectedCount(list, chosenIds) {
+  const set = new Set(chosenIds || []);
+  return groupPresets(list).more.filter((p) => set.has("p:" + p.key)).length;
+}
+// 圖表下方精簡統計：嚴格只看 0..cur，不讀未來交易與未平倉交易的期末損益（播到最後一天 cur===N-1 才納入期末未賣出部位）
+function statsAtDay(s, curDay, isEnd) {
+  let closed = 0, wins = 0, holding = false, openEnd = false, endOpenWin = false;
+  for (const t of (s && s.trades) || []) {
+    if (t.in > curDay) continue;
+    if (!t.open && t.out <= curDay) {
+      closed++;
+      if (t.pnl > 0) wins++;
+    } else {
+      holding = true;
+      if (isEnd && t.open) {
+        openEnd = true;
+        endOpenWin = t.pnl > 0;
+      }
+    }
+  }
+  const trades = openEnd ? closed + 1 : closed;
+  const totalWins = openEnd && endOpenWin ? wins + 1 : wins;
+  const winRate = trades > 0 ? totalWins / trades : null;
+  const ret = s && Array.isArray(s.equity) && curDay >= 0 && curDay < s.equity.length ? s.equity[curDay] : 0;
+  return {trades, wins: totalWins, winRate, holding: !openEnd && holding, openEnd, ret};
+}
+// 結果區排序與總結：依總報酬由高到低排；總結點出最賺的策略並與買進持有對照
+function rankResultRows(M, names) {
+  const rows = M.strategies.map((m, k) => ({isBh: false, k, key: "s:" + k, name: names[k], m, order: k}));
+  rows.push({isBh: true, k: -1, key: "bh", name: "買進持有", m: M.buy_hold, order: 999});
+  return rows.sort((a, b) => (b.m.total_return - a.m.total_return) || (a.order - b.order));
+}
+function bestStrategySummary(M, names, fewLimit = 30) {
+  if (!M || !Array.isArray(M.strategies) || !M.strategies.length) return null;
+  let best = {k: 0, m: M.strategies[0]};
+  for (let k = 1; k < M.strategies.length; k++) {
+    if (M.strategies[k].total_return > best.m.total_return) best = {k, m: M.strategies[k]};
+  }
+  const b = M.buy_hold, name = names[best.k], vsBh = beat(best.m, b), few = best.m.trades < fewLimit;
+  const text = `這次最賺：${circled(best.k)} ${name} 總報酬 ${pct(best.m.total_return)}（最大回撤 ${pct(best.m.max_drawdown)}），${vsBh}（買進持有 ${pct(b.total_return)}，回撤 ${pct(b.max_drawdown)}）${few ? `；僅 ${best.m.trades} 筆交易，樣本數偏少` : ""}。`;
+  return {k: best.k, num: best.k + 1, name, m: best.m, bh: b, vsBh, few, text};
 }
 // 買賣標記錯開：由舊到新放，和已放的重疊就往外移（買進往下、賣出往上）；到邊界還是放不下，就選離別人最遠的位置
 function placeMarks(items, r, lo, hi) {
@@ -293,7 +382,9 @@ function customPeriodError(start, end, min, today, stock) {
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {customTrap, dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
-    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
+    catalogStocks, isExactStock, findStocksIn, stocksInCategory, marketCodeOf, marketBucket, marketTag, stocksInMarket, stocksInMarketAndCategory, categoriesForMarket,
+    groupPresets, moreSelectedCount, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat,
+    customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
   return;
 }
 
@@ -328,7 +419,9 @@ const backend = window.ReplayBackend || {
 // ================================================================ 設定
 let markMode = "split"; // 圖上畫哪些標記，見 MARK_MODES
 let adv = {logic: "all", entry: [], exit: []}, advOpen = false, advErr = ""; // 進階選項：勾選的條件，存在瀏覽器
-let meta = null, customs = [], chosen = ["p:hold3", "p:paper"], period = "5y", editing = null, busy = false;
+let meta = null, customs = [], chosen = ["p:hold3", "p:hold3_ma60"], period = "5y", editing = null, busy = false;
+let moreOpen = false;
+const openPickDetails = new Set();
 const LS = "stock-replay.v1";
 function load() {
   try {
@@ -373,30 +466,74 @@ const customRule = (c) => ({
   entry: c.entry.map((x) => condText(x, meta.entry)).join(c.logic === "all" ? "，且" : "，或"),
   exit: c.exit.map((x) => condText(x, meta.exit)).join("，或")});
 
+function pickCard(a) {
+  const detOpen = openPickDetails.has(a.id), checked = chosen.includes(a.id);
+  const sum = a.summary || `買：${a.rule.entry}；賣：${a.rule.exit}`;
+  return `<div class="pick${checked ? " on" : ""}">
+    <div class="pick-top">
+      <label class="pick-chk"><input type="checkbox" value="${esc(a.id)}"${checked ? " checked" : ""}><span class="pick-t"><b>${esc(a.name)}</b><span class="pick-sum">${esc(sum)}</span></span></label>
+      <div class="pick-acts">
+        <button type="button" class="btn sm pick-det-btn" data-det="${esc(a.id)}" aria-expanded="${detOpen}">${detOpen ? "收合" : "詳情"}</button>
+        ${a.custom ? `<button type="button" class="btn sm" data-e="${esc(a.name)}">修改</button><button type="button" class="btn sm" data-d="${esc(a.name)}">刪除</button>` : ""}
+      </div>
+    </div>
+    <div class="pick-detail"${detOpen ? "" : " hidden"}>
+      <p><b>買：</b>${esc(a.rule.entry)}</p><p><b>賣：</b>${esc(a.rule.exit)}</p>${a.note ? `<p>${esc(a.note)}</p>` : ""}
+    </div>
+  </div>`;
+}
+function updateMoreBadge() {
+  const btn = $("#moreToggle"), cnt = $("#moreCount");
+  if (!btn || !cnt || !meta) return;
+  const {more} = groupPresets(meta.presets), sel = moreSelectedCount(meta.presets, chosen);
+  cnt.textContent = sel ? `已選 ${sel} 套（共 ${more.length} 套）` : `${more.length} 套`;
+  btn.classList.toggle("on", sel > 0);
+}
 function renderPicks() {
-  const all = meta.presets.map((p) => ({id: "p:" + p.key, name: p.name, rule: p.rule, note: p.note}))
-    .concat(customs.map((c) => ({id: "c:" + c.name, name: c.name, rule: customRule(c), custom: true})));
-  chosen = chosen.filter((id) => all.some((a) => a.id === id));
-  $("#picks").innerHTML = all.map((a) => `<label class="pick"><input type="checkbox" value="${esc(a.id)}"${chosen.includes(a.id) ? " checked" : ""}><b>${esc(a.name)}</b>
-    <p><b>買：</b>${esc(a.rule.entry)}</p><p><b>賣：</b>${esc(a.rule.exit)}</p>${a.note ? `<p>${esc(a.note)}</p>` : ""}
-    ${a.custom ? `<span class="acts"><button type="button" class="btn sm" data-e="${esc(a.name)}">修改</button><button type="button" class="btn sm" data-d="${esc(a.name)}">刪除</button></span>` : ""}</label>`).join("");
+  const {common, more} = groupPresets(meta.presets);
+  const toItem = (p) => ({id: "p:" + p.key, name: p.name, summary: p.summary, rule: p.rule, note: p.note});
+  const cItems = customs.map((c) => ({id: "c:" + c.name, name: c.name, rule: customRule(c), custom: true}));
+  const valid = new Set(meta.presets.map((p) => "p:" + p.key).concat(cItems.map((c) => c.id)));
+  chosen = chosen.filter((id) => valid.has(id));
+  $("#picks").innerHTML = `<div class="pick-grp"><h3>常用策略</h3><div class="pick-list">${common.map((p) => pickCard(toItem(p))).join("")}</div></div>`
+    + (cItems.length ? `<div class="pick-grp"><h3>自訂策略</h3><div class="pick-list">${cItems.map(pickCard).join("")}</div></div>` : "")
+    + (more.length ? `<div class="pick-grp more-grp"><button type="button" class="btn advbtn more-btn" id="moreToggle" aria-expanded="${moreOpen}" aria-controls="morePicks">更多策略<span id="moreCount"></span></button><div id="morePicks" class="pick-list"${moreOpen ? "" : " hidden"}>${more.map((p) => pickCard(toItem(p))).join("")}</div></div>` : "");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
+  updateMoreBadge();
   advState();
 }
 $("#picks").addEventListener("change", (ev) => {
+  if (ev.target.type !== "checkbox") return;
   const id = ev.target.value;
   if (!ev.target.checked) chosen = chosen.filter((x) => x !== id);
   else if (chosen.length >= meta.max_strategies) { ev.target.checked = false; msg(`最多選 ${meta.max_strategies} 套，先取消一套再選`, true); return; }
   else chosen.push(id);
+  const card = ev.target.closest(".pick");
+  if (card) card.classList.toggle("on", ev.target.checked);
   msg("");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
+  updateMoreBadge();
   advState();
   save();
 });
 $("#picks").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
-  ev.preventDefault();
+  if (b.id === "moreToggle") {
+    moreOpen = !moreOpen;
+    $("#morePicks").hidden = !moreOpen;
+    b.setAttribute("aria-expanded", String(moreOpen));
+    return;
+  }
+  if (b.dataset.det) {
+    const id = b.dataset.det, card = b.closest(".pick"), det = $(".pick-detail", card);
+    const open = det.hidden;
+    det.hidden = !open;
+    if (open) openPickDetails.add(id); else openPickDetails.delete(id);
+    b.setAttribute("aria-expanded", String(open));
+    b.textContent = open ? "收合" : "詳情";
+    return;
+  }
   if (b.dataset.e) openEditor(customs.find((c) => c.name === b.dataset.e));
   if (b.dataset.d && confirm(`刪除自訂策略「${b.dataset.d}」？`)) {
     customs = customs.filter((c) => c.name !== b.dataset.d);
@@ -592,53 +729,85 @@ const markChip = () => {
 $("#sym").oninput = () => { clearErr(); if (meta) renderChips(); };
 
 // 清單與分類選股：本機版與雲端版共用；雲端版（meta.fixed_stocks）限制只能選清單內，本機版可輸入任意代號
-let allStocks = false, activeCat = "all";
+let activeMkt = "watch", activeCat = "all"; // watch＝觀察清單；tw／us／other／all＝依市場展開分類
+const MKT_LABEL = {tw: "台股", us: "美股", other: "日韓／其他", all: "全部"};
 const isFixed = () => Boolean(meta && meta.fixed_stocks);
 const fixedOnly = () => `雲端版已收錄 ${catalogStocks(meta).length} 檔股票`;
 const mkInfo = (mk) => (meta && meta.markets && meta.markets[mk]) || (mk === "tw" ? {name: "台股", currency: "TWD"} : {name: "美股", currency: "USD"});
-const chip = (w, code) => `<button type="button" data-s="${esc(w.symbol)}" aria-pressed="false">${esc(w.name || w.symbol)}${code && w.name ? ` <small>${esc(w.symbol)}</small>` : ""}</button>`;
+const chip = (w, code, showTag = true) => {
+  const b = marketBucket(w), tag = showTag ? `<em class="mk mk-${b}">${marketTag(w)}</em>` : "";
+  return `<button type="button" data-s="${esc(w.symbol)}" aria-pressed="false">${tag}${esc(w.name || w.symbol)}${code && w.name ? ` <small>${esc(w.symbol)}</small>` : ""}</button>`;
+};
 const findStocks = (text) => findStocksIn(meta, text);
+function renderMkts() {
+  const box = $("#mktTabs"), list = catalogStocks(meta), watch = stocksInCategory(meta, "watch");
+  const nTw = stocksInMarket(meta, "tw").length, nUs = stocksInMarket(meta, "us").length, nOther = stocksInMarket(meta, "other").length;
+  const hasMultiple = (nTw > 0) + (nUs > 0) + (nOther > 0) > 1 || list.length > watch.length;
+  if (!hasMultiple) { box.hidden = true; return; }
+  const tabs = [];
+  if (watch.length) tabs.push({key: "watch", label: "觀察清單", n: watch.length});
+  if (nTw) tabs.push({key: "tw", label: "台股", n: nTw});
+  if (nUs) tabs.push({key: "us", label: "美股", n: nUs});
+  if (nOther) tabs.push({key: "other", label: "日韓／其他", n: nOther});
+  if (activeMkt !== "all" && !tabs.some((t) => t.key === activeMkt)) activeMkt = tabs[0] ? tabs[0].key : "all";
+  box.innerHTML = tabs.map((t) => `<button type="button" data-mkt="${esc(t.key)}" aria-pressed="${t.key === activeMkt}">${esc(t.label)}<small>${t.n}</small></button>`).join("");
+  box.hidden = false;
+}
 function renderCats() {
-  const box = $("#catTabs"), list = catalogStocks(meta), cats = (meta && meta.categories) || [];
-  if (!allStocks || !cats.length) { box.hidden = true; return; }
-  const tabs = [{key: "all", label: "全部", n: list.length}].concat(cats.map((c) => ({key: c.key, label: c.label, n: (c.symbols || stocksInCategory(meta, c.key)).length})));
+  const box = $("#catTabs");
+  if (activeMkt === "watch") { box.hidden = true; return; }
+  const cats = categoriesForMarket(meta, activeMkt), mktList = stocksInMarket(meta, activeMkt);
+  if (cats.length < 2) { activeCat = "all"; box.hidden = true; return; }
+  const allLabel = activeMkt === "all" ? "全部" : `全部${MKT_LABEL[activeMkt]}`;
+  const tabs = [{key: "all", label: allLabel, n: mktList.length}].concat(cats.map((c) => ({key: c.key, label: c.label, n: c.items.length})));
   if (!tabs.some((t) => t.key === activeCat)) activeCat = "all";
   box.innerHTML = tabs.map((t) => `<button type="button" data-cat="${esc(t.key)}" aria-pressed="${t.key === activeCat}">${esc(t.label)}<small>${t.n}</small></button>`).join("");
   box.hidden = false;
 }
-function renderAllGrouped() {
-  const list = catalogStocks(meta), cats = (meta && meta.categories) || [];
-  if (!cats.length) return list.map((s) => chip(s, true)).join("");
-  const shown = new Set();
-  const parts = [];
+function renderGroupedByMarket(items, showCode) {
+  const groups = [["tw", "台股"], ["us", "美股"], ["other", "日韓／其他"]].map(([k, label]) => ({k, label, list: items.filter((s) => marketBucket(s) === k)})).filter((g) => g.list.length);
+  if (groups.length <= 1) return items.map((s) => chip(s, showCode, true)).join("");
+  return groups.map((g) => `<h3>${esc(g.label)} ${g.list.length} 檔</h3>${g.list.map((s) => chip(s, showCode, false)).join("")}`).join("");
+}
+function renderAllGrouped(mktKey) {
+  const list = stocksInMarket(meta, mktKey), cats = categoriesForMarket(meta, mktKey), showTag = mktKey === "all" || mktKey === "other";
+  if (cats.length < 2) return list.map((s) => chip(s, true, showTag)).join("");
+  const shown = new Set(), parts = [];
   for (const c of cats) {
-    const allIn = stocksInCategory(meta, c.key), fresh = allIn.filter((s) => !shown.has(s.symbol));
+    const fresh = c.items.filter((s) => !shown.has(s.symbol));
     if (!fresh.length) continue;
     fresh.forEach((s) => shown.add(s.symbol));
-    const dup = allIn.length - fresh.length;
+    const dup = c.items.length - fresh.length;
     const title = dup > 0 ? `${c.label} ${fresh.length} 檔（另有 ${dup} 檔在上方）` : `${c.label} ${fresh.length} 檔`;
-    parts.push(`<h3>${esc(title)}</h3>${fresh.map((s) => chip(s, true)).join("")}`);
+    parts.push(`<h3>${esc(title)}</h3>${fresh.map((s) => chip(s, true, showTag)).join("")}`);
   }
   const rest = list.filter((s) => !shown.has(s.symbol));
-  if (rest.length) parts.push(`<h3>其他 ${rest.length} 檔</h3>${rest.map((s) => chip(s, true)).join("")}`);
+  if (rest.length) parts.push(`<h3>其他 ${rest.length} 檔</h3>${rest.map((s) => chip(s, true, showTag)).join("")}`);
   return parts.join("");
 }
 function renderChips() {
   const list = catalogStocks(meta), q = $("#sym").value.trim(), hit = findStocks(q), exact = hit.length === 1 && isExactStock(hit[0], q);
   const watch = stocksInCategory(meta, "watch"), hasMore = list.length > watch.length;
   if (q && !exact) {
+    $("#mktTabs").hidden = true;
     $("#catTabs").hidden = true;
-    $("#chips").innerHTML = hit.map((s) => chip(s, true)).join("");
-  } else if (allStocks && hasMore) {
-    renderCats();
-    $("#chips").innerHTML = activeCat === "all" ? renderAllGrouped() : stocksInCategory(meta, activeCat).map((s) => chip(s, true)).join("");
+    $("#chips").innerHTML = hit.map((s) => chip(s, true, true)).join("");
   } else {
-    $("#catTabs").hidden = true;
-    const base = watch.length ? watch : list;
-    const extra = exact && !base.some((w) => w.symbol === hit[0].symbol) ? hit : [];
-    $("#chips").innerHTML = base.concat(extra).map((s) => chip(s, extra.includes(s))).join("");
+    renderMkts();
+    if (activeMkt === "watch") {
+      $("#catTabs").hidden = true;
+      const base = watch.length ? watch : list;
+      const extra = exact && !base.some((w) => w.symbol === hit[0].symbol) ? hit : [];
+      $("#chips").innerHTML = renderGroupedByMarket(base, false) + (extra.length ? `<h3>已選</h3>${extra.map((s) => chip(s, true, true)).join("")}` : "");
+    } else {
+      renderCats();
+      const showTag = activeMkt === "all" || activeMkt === "other";
+      $("#chips").innerHTML = activeCat === "all"
+        ? renderAllGrouped(activeMkt)
+        : stocksInMarketAndCategory(meta, activeMkt, activeCat).map((s) => chip(s, true, showTag)).join("");
+    }
   }
-  $("#allStocks").textContent = allStocks ? "收合分類清單" : `展開全部 ${list.length} 檔`;
+  $("#allStocks").textContent = activeMkt === "watch" ? `展開全部 ${list.length} 檔` : "回觀察清單";
   $("#allStocks").hidden = !hasMore || (!!q && !exact);
   markChip();
   showDates();
@@ -682,7 +851,14 @@ function showDates() {
     p.textContent = `「${q}」不在預設清單內，可直接按「開始回放」即時抓資料試算（日股加 .T、韓股加 .KS）。`;
   }
 }
-$("#allStocks").onclick = () => { allStocks = !allStocks; renderChips(); };
+$("#allStocks").onclick = () => { activeMkt = activeMkt === "watch" ? "all" : "watch"; activeCat = "all"; renderChips(); };
+$("#mktTabs").onclick = (ev) => {
+  const b = ev.target.closest("button[data-mkt]");
+  if (!b) return;
+  activeMkt = b.dataset.mkt;
+  activeCat = "all";
+  renderChips();
+};
 $("#catTabs").onclick = (ev) => {
   const b = ev.target.closest("button[data-cat]");
   if (!b) return;
@@ -755,14 +931,16 @@ $("#toSetup").onclick = () => { msg(""); showSetup(); };
 let widest = null; // 最寬的報價，見 widestQuote
 let D = null, N = 0, C = 0, cur = 0, playing = false, speed = 5, acc = 0, last = 0, raf = 0;
 let mode = "k", zoom = 120, shown = [], solo = null, focus = 0, revealed = false, hover = null, pinned = null, pinnedTrade = null, touchStart = null;
-let events = [], logN = -1, hadHl = false;
+let events = [], logN = -1, hadHl = false, liveStatsKey = "";
 const cardEls = [];
+const expandedRes = new Set();
 const activeBar = () => hover != null ? hover : pinned;
 
 function startPlayer(d) {
   D = d; C = d.bars.context; N = d.bars.t.length - C;
   shown = d.strategies.map(() => true);
-  solo = null; focus = 0; revealed = false; hover = null; pinned = null; pinnedTrade = null; touchStart = null; logN = -1; hadHl = false; part = "full";
+  solo = null; focus = 0; revealed = false; hover = null; pinned = null; pinnedTrade = null; touchStart = null; logN = -1; hadHl = false; part = "full"; liveStatsKey = "";
+  expandedRes.clear();
   $("#kTip").hidden = true;
   events = [];
   d.strategies.forEach((s, k) => s.trades.forEach((t, ti) => {
@@ -834,7 +1012,7 @@ function refresh() {
   $("#seek").value = cur;
   $("#seek").setAttribute("aria-valuetext", D.bars.t[C + cur]);
   if (!revealed && cur < N - 1) $("#bResult").textContent = "直接看結果";
-  drawMain(); drawEquity(); paintCards(); paintLog(); paintSay(); syncInspect(false);
+  drawMain(); drawEquity(); paintCards(); paintLiveStats(); paintLog(); paintSay(); syncInspect(false);
 }
 const toggle = () => playing ? stop() : play();
 const step = (n) => { stop(); seek(cur + n); stop(); };
@@ -862,7 +1040,7 @@ $("#cards").onclick = (ev) => {
   if (solo != null) pickStrategy(null);
   shown[k] = !shown[k];
   b.setAttribute("aria-pressed", String(shown[k]));
-  drawMain(); drawEquity(); syncInspect(false);
+  drawMain(); drawEquity(); paintLiveStats(); syncInspect(false);
 };
 $("#sayTabs").onclick = (ev) => {
   const b = ev.target.closest("button");
@@ -874,7 +1052,7 @@ function pickStrategy(k) {
   if (k != null) focus = k;
   if (solo != null && pinnedTrade && pinnedTrade.k !== solo) pinnedTrade = null;
   press($("#sayTabs"), $(`#sayTabs [data-k="${solo == null && D.strategies.length > 1 ? "all" : focus}"]`));
-  drawMain(); paintSay(); syncInspect(false);
+  drawMain(); paintLiveStats(); paintSay(); syncInspect(false);
 }
 const visible = (k) => solo == null ? shown[k] : solo === k;
 document.addEventListener("keydown", (ev) => {
@@ -1280,6 +1458,25 @@ function paintCards() {
   });
   put(cardEls[D.strategies.length], cur > 0 ? "持倉" : "明天買", cur > 0, D.buy_hold.equity[cur]);
 }
+// 圖表正下方精簡統計列：只算到 cur 為止，播放中絕不提前暴雷
+function paintLiveStats() {
+  const box = $("#liveStats");
+  if (!box || !D) return;
+  const isEnd = cur === N - 1;
+  const idxs = D.strategies.map((_, k) => k).filter((k) => visible(k));
+  const use = idxs.length ? idxs : D.strategies.map((_, k) => k);
+  const items = use.map((k) => {
+    const s = D.strategies[k], st = statsAtDay(s, cur, isEnd);
+    const holdTag = st.holding ? "（持倉中）" : st.openEnd ? "（含未賣）" : "";
+    const wr = st.winRate != null ? `・勝率 ${fmtWinRate(st.winRate)}` : "";
+    return `<span class="ls-item">${badge(k)}<span class="ls-nm">${esc(s.name)}</span><span class="ls-met num">${st.trades} 筆${holdTag}${wr}・<b class="${cls(st.ret)}">${pct(st.ret)}</b></span></span>`;
+  });
+  const bhRet = D.buy_hold.equity[cur];
+  items.push(`<span class="ls-item ls-bh"><span class="bd grey">持</span><span class="ls-nm">買進持有</span><span class="ls-met num"><b class="${cls(bhRet)}">${pct(bhRet)}</b></span></span>`);
+  const asof = isEnd ? "" : `<span class="ls-asof num">截至 ${D.bars.t[C + cur]}</span>`;
+  const html = asof + items.join("");
+  if (html !== liveStatsKey) box.innerHTML = liveStatsKey = html;
+}
 // 圖例跟著圖上標記的選擇變動
 function paintLegend() {
   const one = markMode === "merged";
@@ -1480,41 +1677,64 @@ const partSeg = () => `<div class="seg sm" id="part" role="group" aria-label="�
 const payoff = (m) => m.payoff_note === "no_trades" ? "沒有交易" : m.payoff_note === "no_loss" ? "沒有虧損" : m.payoff_note === "no_win" ? "0（沒有賺的）" : fmt(m.payoff, 2);
 const uw = (m) => `${fmt(m.underwater.days, 0)} 天${m.underwater.recovered ? "" : "，還沒回來"}`;
 const cagr = (m) => m.cagr == null ? "未滿一年" : pct(m.cagr);
-const COLS = [["總報酬", (m) => `<span class="${cls(m.total_return)}">${pct(m.total_return)}</span>`], ["年化 CAGR", cagr], ["最大回撤", (m) => pct(m.max_drawdown)],
-  ["勝率", (m) => m.win_rate == null ? "沒有交易" : pct(m.win_rate).replace("+", "")], ["盈虧比", payoff], ["交易次數", (m) => `${m.trades} 筆${m.open_trades ? "<small>含 1 筆未賣出</small>" : ""}`], ["最長套牢", uw]];
-const beat = (m, b) => { const d = (m.total_return - b.total_return) * 100; return Math.abs(d) < 0.05 ? "和買進持有差不多" : `${d > 0 ? "贏" : "輸"}買進持有 ${fmt(Math.abs(d), 1)} 個百分點`; };
-function verdict(ms, b, names) {
-  const win = ms.map((m, k) => m.total_return > b.total_return ? names[k] : null).filter(Boolean);
-  return win.length === 0 ? `${ms.length === 1 ? "這套策略" : `${ms.length} 套策略全部`}輸給買進持有。` : `${ms.length} 套裡有 ${win.length} 套總報酬贏過買進持有：${win.join("、")}。`;
-}
-function metricRows(M, names, sub) {
-  const b = M.buy_hold;
-  const bh = `<tr class="bh"><th scope="row"><span class="nmrow"><span class="bd grey">持</span>買進持有</span></th>${COLS.map(([l, f]) => `<td data-l="${l}">${f(b)}</td>`).join("")}</tr>`;
-  return bh + M.strategies.map((m, k) => `<tr><th scope="row"><span class="nmrow">${badge(k)}${esc(names[k])}</span><small>${beat(m, b)}</small>${sub ? sub(k) : ""}</th>${COLS.map(([l, f], j) => `<td data-l="${l}">${f(m)}${j === 5 ? "" : `<span class="vs"><small>買進持有 ${f(b)}</small></span>`}</td>`).join("")}</tr>`).join("");
-}
 const DEFS = (cap, cur_) => `<div class="defs"><p>盈虧比＝賺錢交易的平均報酬率 ÷ 賠錢交易的平均虧損率，扣掉成本後計算。最長套牢＝資金從高點跌下來，到再回到那個高點的最長日曆天數。</p>
-  <p>最大回撤用每天收盤的資金計算。年化在不到一年時不換算。本金 ${fmt(cap, 0)} ${cur_}，一次買滿。</p></div>`;
+  <p>最大回撤用每天收盤的資金計算。年化在不到一年時不換算。${D ? `前半段與後半段依交易日對切（切分日 ${D.split_date}），兩段皆從空手、同樣本金重新開始。` : ""}本金 ${fmt(cap, 0)} ${cur_}，一次買滿。</p></div>`;
+function compactWinTrades(m) {
+  if (!m.trades) return `<span class="wr-ref">無交易</span>`;
+  return `<span class="wr-ref num">${fmtWinRate(m.win_rate)}・${m.trades} 筆</span>${m.open_trades ? `<small class="open-tag">含 ${m.open_trades} 筆未賣出</small>` : ""}`;
+}
+function detailPanel(row, b) {
+  const m = row.m, h1 = row.isBh ? D.metrics.h1.buy_hold : D.metrics.h1.strategies[row.k], h2 = row.isBh ? D.metrics.h2.buy_hold : D.metrics.h2.strategies[row.k];
+  const s = row.isBh ? null : D.strategies[row.k];
+  const h1Str = `<b class="num ${cls(h1.total_return)}">${pct(h1.total_return)}</b>${row.isBh ? "" : ` <small>${beat(h1, D.metrics.h1.buy_hold)}</small>`}`;
+  const h2Str = `<b class="num ${cls(h2.total_return)}">${pct(h2.total_return)}</b>${row.isBh ? "" : ` <small>${beat(h2, D.metrics.h2.buy_hold)}</small>`}`;
+  return `<div class="res-det-box">
+    <dl class="res-det-grid">
+      ${row.isBh ? "" : `<div><dt>對照買進持有</dt><dd>${esc(beat(m, b))}</dd></div>`}
+      <div><dt>年化 CAGR</dt><dd class="num">${esc(cagr(m))}</dd></div>
+      <div><dt>盈虧比</dt><dd class="num">${esc(payoff(m))}</dd></div>
+      <div><dt>最長套牢</dt><dd class="num">${esc(uw(m))}</dd></div>
+      <div><dt>勝率與次數</dt><dd class="num">${m.trades} 筆（勝率 ${m.win_rate == null ? "—" : fmtWinRate(m.win_rate)}）${m.open_trades ? `，含 ${m.open_trades} 筆未賣出` : ""}${!row.isBh && m.few_trades ? "；樣本偏少" : ""}</dd></div>
+      <div><dt>前半段總報酬</dt><dd>${h1Str}</dd></div>
+      <div><dt>後半段總報酬</dt><dd>${h2Str}</dd></div>
+    </dl>
+    ${s ? `<p class="res-det-rule"><b>買：</b>${esc(s.rule.entry)}<br><b>賣：</b>${esc(s.rule.exit)}</p>` : ""}
+    <div class="res-det-foot">
+      <span class="hint">前後半段從 ${D.split_date} 切開重算。</span>
+      ${s ? `<button type="button" class="btn sm" data-trades="${row.k}">查看進出明細（${s.trades.length} 筆）</button>` : ""}
+    </div>
+  </div>`;
+}
 function renderResult() {
-  const M = D.metrics[part], names = D.strategies.map((s) => s.name), few = M.strategies.map((m, k) => m.few_trades ? `${names[k]} ${m.trades} 筆` : null).filter(Boolean);
+  const M = D.metrics[part], names = D.strategies.map((s) => s.name), b = M.buy_hold;
+  const best = bestStrategySummary(M, names, meta.few_trades), rows = rankResultRows(M, names);
+  const few = M.strategies.map((m, k) => m.few_trades ? `${names[k]} ${m.trades} 筆` : null).filter(Boolean);
   const c = D.costs, p2 = (x) => `${Math.round(x * 1e6) / 1e4}%`, mi = mkInfo(D.market);
   const cost = D.market === "tw"
     ? `台股（${D.currency}）：手續費 ${p2(c.fee_rate)}（每次最低 ${c.min_fee} 元），賣出證交稅 ${p2(c.sell_tax_rate)}${c.is_etf ? "（ETF）" : ""}`
     : `${mi.name}（${D.currency}）：手續費 ${p2(c.fee_rate)}，賣出稅費 ${p2(c.sell_tax_rate)}（外股以 0 費率估算，未計實際券商費、換匯與當地稅費）`;
-  const H = (m, b) => `<span class="${cls(m.total_return)}">${pct(m.total_return)}</span><small>${beat(m, b)}</small>`;
+  const summaryHtml = best
+    ? `<div class="best-summary" role="status"><p class="verdict">這次最賺：${badge(best.k)} <strong>${esc(best.name)}</strong> 總報酬 <b class="num ${cls(best.m.total_return)}">${pct(best.m.total_return)}</b>（最大回撤 <span class="num">${pct(best.m.max_drawdown)}</span>），${esc(best.vsBh)}（買進持有 <span class="num">${pct(b.total_return)}</span>，回撤 <span class="num">${pct(b.max_drawdown)}</span>）${best.few ? `<span class="few-note">；僅 ${best.m.trades} 筆交易，樣本數偏少</span>` : ""}。</p></div>`
+    : "";
+  const bodyHtml = rows.map((row) => {
+    const open = expandedRes.has(row.key), bd = row.isBh ? '<span class="bd grey">持</span>' : badge(row.k);
+    return `<tr class="res-row${row.isBh ? " bh" : ""}${open ? " open" : ""}" data-row="${esc(row.key)}">
+        <th scope="row"><button type="button" class="res-tog" data-row="${esc(row.key)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span>${bd}<span class="rnm">${esc(row.name)}</span></button></th>
+        <td class="col-ret num"><span class="ret-hero ${cls(row.m.total_return)}">${pct(row.m.total_return)}</span></td>
+        <td class="col-dd num">${pct(row.m.max_drawdown)}</td>
+        <td class="col-wr">${compactWinTrades(row.m)}</td>
+      </tr>
+      <tr class="res-detail" data-detail="${esc(row.key)}"${open ? "" : " hidden"}><td colspan="4">${detailPanel(row, b)}</td></tr>`;
+  }).join("");
   $("#result").innerHTML = `<h2>${esc([D.name, D.ticker].filter(Boolean).join(" "))} 結果</h2>
-    <p class="verdict">${esc(verdict(M.strategies, M.buy_hold, names))}</p>
-    ${few.length ? `<p class="warnbox">樣本不足：${esc(few.join("、"))}。少於 ${meta.few_trades} 筆交易，輸贏可能只是運氣，不能當成策略有效或無效的證據。</p>` : ""}
+    ${summaryHtml}
+    <div class="rhead">${partSeg()}<p class="hint">依總報酬由高到低排序，點任一列展開詳細指標。${M.buy_hold.start} 到 ${M.buy_hold.end}。</p></div>
+    <table class="res compact"><thead><tr><th scope="col">策略</th><th scope="col" class="col-ret">總報酬</th><th scope="col" class="col-dd">最大回撤</th><th scope="col" class="col-wr">勝率・次數</th></tr></thead><tbody>${bodyHtml}</tbody></table>
+    <p class="hint cost-line">${cost}，買進持有也照扣。</p>
+    ${few.length ? `<p class="warnbox">樣本提醒：${esc(few.join("、"))} 少於 ${meta.few_trades} 筆交易，輸贏可能只是運氣，不能當成策略有效或無效的證據。</p>` : ""}
     ${advBox(D)}
     ${D.result_notes.map((n) => `<p class="warnbox">${esc(n)}</p>`).join("")}
-    <div class="rhead">${partSeg()}<p class="hint">${M.buy_hold.start} 到 ${M.buy_hold.end}。${cost}，買進持有也照扣。</p></div>
-    <table class="res"><thead><tr><th scope="col">策略</th>${COLS.map(([l]) => `<th scope="col">${l}</th>`).join("")}</tr></thead><tbody>${metricRows(M, names)}</tbody></table>
-    ${DEFS(D.capital, D.currency)}
-    <h3>前半段和後半段比一比</h3>
-    <p class="hint">從 ${D.split_date} 切開，兩段都從空手、同樣本金重新開始。看過後半段再回頭調參數，後半段就不能再當成沒看過的考題。</p>
-    <table class="res" style="margin-top:8px"><thead><tr><th scope="col">策略</th><th scope="col">前半段總報酬</th><th scope="col">後半段總報酬</th></tr></thead><tbody>
-      <tr class="bh"><th scope="row"><span class="nmrow"><span class="bd grey">持</span>買進持有</span></th><td data-l="前半段總報酬">${pct(D.metrics.h1.buy_hold.total_return)}</td><td data-l="後半段總報酬">${pct(D.metrics.h2.buy_hold.total_return)}</td></tr>
-      ${names.map((n, k) => `<tr><th scope="row"><span class="nmrow">${badge(k)}${esc(n)}</span></th><td data-l="前半段總報酬">${H(D.metrics.h1.strategies[k], D.metrics.h1.buy_hold)}</td><td data-l="後半段總報酬">${H(D.metrics.h2.strategies[k], D.metrics.h2.buy_hold)}</td></tr>`).join("")}
-    </tbody></table>`;
+    ${DEFS(D.capital, D.currency)}`;
   redraw = renderResult;
 }
 let redraw = null, batchD = null;
@@ -1549,9 +1769,31 @@ function renderBatch() {
 }
 $("#result").addEventListener("click", (ev) => {
   const b = ev.target.closest("button");
-  if (!b) return;
-  if (b.dataset.part) { part = b.dataset.part; redraw(); $(`#part [data-part="${part}"]`).focus({preventScroll: true}); }
-  if (b.dataset.replay) { part = "full"; const s = b.dataset.replay; showSetup(); run(false, s); }
+  if (b) {
+    if (b.dataset.part) { part = b.dataset.part; redraw(); $(`#part [data-part="${part}"]`).focus({preventScroll: true}); return; }
+    if (b.dataset.replay) { part = "full"; const s = b.dataset.replay; showSetup(); run(false, s); return; }
+    if (b.dataset.trades != null && D) {
+      const k = +b.dataset.trades;
+      if (cur < N - 1) seek(N - 1);
+      if (D.strategies.length > 1) pickStrategy(k);
+      else if (!shown[k]) { shown[k] = true; $(`#cards [data-k="${k}"]`).setAttribute("aria-pressed", "true"); drawMain(); drawEquity(); paintLiveStats(); }
+      const box = $(".logbox");
+      if (box) box.scrollIntoView({behavior: "smooth", block: "center"});
+      const first = $(`#log li[data-k="${k}"]`);
+      if (first) scrollLogTo(first);
+      return;
+    }
+  }
+  const row = ev.target.closest("tr.res-row[data-row]");
+  if (!row) return;
+  const key = row.dataset.row, det = $(`tr.res-detail[data-detail="${key}"]`, $("#result"));
+  if (!det) return;
+  const open = det.hidden;
+  det.hidden = !open;
+  row.classList.toggle("open", open);
+  if (open) expandedRes.add(key); else expandedRes.delete(key);
+  const tog = $(".res-tog", row);
+  if (tog) { tog.setAttribute("aria-expanded", String(open)); $(".chev", tog).textContent = open ? "▾" : "▸"; }
 });
 
 // ================================================================ 啟動
