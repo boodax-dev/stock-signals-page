@@ -67,7 +67,7 @@ const ADV_TEXT = {
 };
 // 策略進場時，收盤一定在哪幾條均線之上（任一成立的策略要每個條件都要求才算）
 function aboveMas(s) {
-  const each = s.entry.map((c) => c.type === "above_ma" ? [+c.n] : c.type === "ma_stack" && c.mode !== "arranged" ? [+c.a, +c.b, +c.c] : []);
+  const each = s.entry.map((c) => c.type === "above_ma" ? [+c.n] : c.type === "ma_stack" && c.mode !== "arranged" ? [+c.a, +c.b, +c.c] : c.type === "sanyang" ? [5, 10, 20] : c.type === "sihai" ? [5, 10, 20, 60] : []); // 同 ma_state.py
   return s.logic === "any" ? each.reduce((x, y) => x.filter((n) => y.includes(n))) : each.flat();
 }
 // 一定不會有交易的組合。strategies：[{name, logic, entry}]；回傳 [{name, why}]
@@ -87,9 +87,9 @@ function advConflicts(strategies, adv) {
 }
 // 自訂策略自己的條件打架。err＝永遠不會買；hint＝買了隔天就會賣
 function customTrap(c) {
-  const deep = c.entry.some((x) => x.type === "drawdown" || x.type === "plunge"), drop = c.entry.some((x) => x.type === "drawdown"), quick = c.exit.some((x) => x.type === "below_ma");
+  const deep = c.entry.some((x) => x.type === "drawdown" || x.type === "plunge"), drop = c.entry.some((x) => x.type === "drawdown"), quick = c.exit.some((x) => x.type === "below_ma" || x.type === "sansheng" || x.type === "simian");
   if (deep && !c.entry.some((x) => x.type === "oversold" || x.type === "under_ma")) {
-    return {err: "", hint: (quick ? "跌深時收盤多半在均線下，用「跌破 N 日線」賣，常常買了隔天就賣，建議改用「由上往下跌破 N 日線」。" : "")
+    return {err: "", hint: (quick ? "跌深時收盤多半在均線下，用「跌破 N 日線」或三聲無奈、四面楚歌賣，常常買了隔天就賣，建議改用「由上往下跌破 N 日線」。" : "")
       + (drop && c.entry.length === 1 ? "自訂策略賣出後，只要還在跌幅門檻以下就會再買；要同一段回落只買一次，請用內建的「高點回落」。" : "")};
   }
   const below = c.entry.filter((x) => x.type === "oversold" || x.type === "under_ma").map((x) => +(x.ma || x.n)), above = aboveMas(c);
@@ -160,7 +160,7 @@ function condNumbers(d, c, b, ok, s) { // b＝K 棒序號
     return `收盤 ${x} ${ok ? "" : "未"}${one[1]} ${one[2]} 日線 ${y}${down ? `（前一日收盤 ${x0}、均線 ${y0}）` : ""}`;
   }
   const nd = ma ? null : c.uses.some((u) => u === "dif" || u === "dea" || u === "volr") ? 2 : 1, names = c.uses.map(seriesName);
-  const withClose = ma && c.label.startsWith("收盤"), cross = /穿越|叉/.test(c.label) && b > 0;
+  const withClose = ma && /^收盤|（收盤都/.test(c.label), cross = /穿越|叉/.test(c.label) && b > 0;
   const now = c.uses.map((u) => S[u][b]), old = cross ? c.uses.map((u) => S[u][b - 1]) : [];
   const t = showNums((withClose ? [close] : []).concat(now, old), nd), cur = withClose ? t.slice(1) : t;
   const say = (from) => names.map((m, j) => `${m} ${cur[from + j]}`).join("、");
@@ -599,6 +599,11 @@ const COND = {
   trailing: (c) => `從持有期間最高價回落 ${c.pct}%（盤中碰到就當天賣）`,
   macd_dead: () => "MACD 死叉",
   kd_high_dead: (c) => `KD 高檔死叉（K 高於 ${c.zone}）`,
+  // 四種均線狀態，定義在 ma_state.py（測試核對字樣）
+  sanyang: () => "三陽開泰（收盤都站上 5/10/20 日線）",
+  sihai: () => "四海遊龍（收盤都站上 5/10/20/60 日線）",
+  sansheng: () => "三聲無奈（收盤都跌破 5/10/20 日線）",
+  simian: () => "四面楚歌（收盤都跌破 5/10/20/60 日線）",
 };
 const condText = (c, table) => table.some((x) => x.type === c.type) && COND[c.type] ? COND[c.type](c) : "（不支援的條件）";
 const customRule = (c) => ({

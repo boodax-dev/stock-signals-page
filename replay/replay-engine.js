@@ -153,7 +153,11 @@ class Lab {
   down(a, b) { return (i) => i > 0 && a[i] < b[i] && a[i - 1] >= b[i - 1]; }
   cond(c) { const r = this.rule(c); return {flags: test(this.n, r[0]), uses: r[1], label: r[2]}; }
   rule(c) { // [某天是否成立, 用到的數列, 白話說明]
-    const C = this.d.c;
+    const C = this.d.c, st = (this.E.ma_states || {})[c.type];
+    if (st) { // 三陽開泰等四種：定義來自 Python 的 ma_state.py
+      const f = st.ns.map((n) => st.up ? this.gt(C, this.ma(n)) : this.lt(C, this.ma(n)));
+      return [(i) => f.every((g) => g(i)), st.ns.map((n) => "ma" + n), st.label];
+    }
     switch (c.type) {
       case "above_ma": return [this.gt(C, this.ma(c.n)), ["ma" + c.n], `收盤站上 ${c.n} 日線`];
       case "below_ma": return [this.lt(C, this.ma(c.n)), ["ma" + c.n], `收盤跌破 ${c.n} 日線`];
