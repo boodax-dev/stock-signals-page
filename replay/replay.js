@@ -339,11 +339,11 @@ function categoriesForMarket(m, mktKey) {
   const cats = (m && Array.isArray(m.categories) ? m.categories : []);
   return cats.map((c) => ({key: c.key, label: c.label, items: stocksInMarketAndCategory(m, mktKey, c.key)})).filter((c) => c.items.length > 0);
 }
-// 策略清單分組：短線／波段／中長期，依過去持有天數的中位數（分組和天數都是 meta 給的固定資料，不在網頁重算）
-const groupPresets = (m) => m.hold_groups.map((g) => ({...g, items: m.presets.filter((p) => p.group === g.key)}));
+// 策略清單分組：短線／波段／中長期，看賣出規則（分組、順序和天數都是 meta 給的固定資料，不在網頁重算）
+const groupPresets = (m) => m.preset_groups.map((g) => ({...g, items: g.presets.map((k) => m.presets.find((p) => p.key === k)).filter(Boolean)}));
 const pickedIn = (items, chosenIds) => items.filter((p) => (chosenIds || []).includes("p:" + p.key)).length;
 const groupOpen = (g, chosenIds) => pickedIn(g.items, chosenIds) > 0 || g.items.some((p) => p.key === "hold3"); // 預設展開：有勾選的，和現行三線那一組
-const holdText = (p, scope) => `抱多久：中位數 ${p.hold.median}、平均 ${p.hold.mean} 個交易日，中間一半的單在 ${p.hold.p25} 到 ${p.hold.p75} 天。統計${scope}、已賣出的 ${p.hold.n.toLocaleString("en-US")} 筆${p.tune ? "；改了上面的數字，天數可能不同" : ""}。分組只代表通常抱多久，不代表比較會賺。`;
+const holdText = (p, scope) => `抱多久：全部的單中位數 ${p.hold.median}、平均 ${p.hold.mean} 個交易日，中間一半在 ${p.hold.p25} 到 ${p.hold.p75} 天；賺錢的單中位數 ${p.hold.win_median} 天。統計${scope}、已賣出的 ${p.hold.n.toLocaleString("en-US")} 筆（賺錢 ${p.hold.win_n.toLocaleString("en-US")} 筆）${p.tune ? "；改了上面的數字，天數可能不同" : ""}。分組看的是賣出規則，不代表一定抱那麼久，也不代表比較會賺。`;
 // 高點回落、爆量大跌的可調數字：這檔套一般股票還是正2 的門檻（名單在 meta.lev2，不用名稱或代號猜）
 const isLev2 = (m, symbol) => (m.lev2 || []).includes(String(symbol || "").toUpperCase().replace(/\.TWO?$/, ""));
 const tuneDefaults = (p) => Object.fromEntries(p.tune.map((t) => [t.key, t.default]));
@@ -662,14 +662,13 @@ function updateGroupCounts() { // 各組已選幾套
 }
 function renderPicks() {
   const toItem = (p) => ({id: "p:" + p.key, name: p.name, summary: p.summary, rule: p.tune ? tuneRule(p, tuneOf(p)) : p.rule, note: p.note,
-    days: `過去每筆約抱 ${p.hold.median} 個交易日`, hold: holdText(p, meta.hold_scope), ...(p.tune ? {tune: p.tune, values: tuneOf(p)} : {})});
+    days: `過去每筆約抱 ${p.hold.median} 個交易日，賺錢的單約抱 ${p.hold.win_median} 天`, hold: holdText(p, meta.hold_scope), ...(p.tune ? {tune: p.tune, values: tuneOf(p)} : {})});
   const cItems = customs.map((c) => ({id: "c:" + c.name, name: c.name, rule: customRule(c), custom: true}));
   const valid = new Set(meta.presets.map((p) => "p:" + p.key).concat(cItems.map((c) => c.id)));
   chosen = chosen.filter((id) => valid.has(id));
   $("#picks").innerHTML = groupPresets(meta).map((g) => {
-    if (!g.items.length) return `<div class="pick-grp"><h3>${esc(g.label)}</h3><p class="hint">目前沒有。照過去的中位數，沒有一套${esc(g.range)}。</p></div>`;
     const open = openGroups[g.key] ??= groupOpen(g, chosen);
-    return `<div class="pick-grp"><button type="button" class="btn advbtn grp-btn" data-grp="${g.key}" aria-expanded="${open}" aria-controls="grp-${g.key}"><b>${esc(g.label)}</b><span>${esc(g.range)}</span><span class="n"></span></button><div id="grp-${g.key}" class="pick-list"${open ? "" : " hidden"}>${g.items.map((p) => pickCard(toItem(p))).join("")}</div></div>`;
+    return `<div class="pick-grp"><button type="button" class="btn advbtn grp-btn" data-grp="${g.key}" aria-expanded="${open}" aria-controls="grp-${g.key}"><b>${esc(g.label)}</b><span>${esc(g.rule)}</span><span class="n"></span></button><div id="grp-${g.key}" class="pick-list"${open ? "" : " hidden"}>${g.items.map((p) => pickCard(toItem(p))).join("")}</div></div>`;
   }).join("") + (cItems.length ? `<div class="pick-grp"><h3>自訂策略</h3><div class="pick-list">${cItems.map(pickCard).join("")}</div></div>` : "");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
   updateGroupCounts();
