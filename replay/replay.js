@@ -42,6 +42,52 @@ function sellReasonOf(s, t) {
   if (t.reason === "移動停損" && s.trailing > 0) return `${pctNum(s.trailing)}% 移動停損`;
   return t.reason || "策略出場";
 }
+// 成交依據：逐項列出條件、數值和是否達標。收盤判斷的看訊號日（成交前一個交易日）的數值；盤中停損看當天的最低價或開盤價。
+// 回傳 {date, head, items: [{ok, text}]}；ok 為 null 是單純列數字，不判斷達標
+const SERIES_NAME = {k: "K", d: "D", rsi: "RSI", dif: "DIF", dea: "DEA", volr: "量比"};
+const seriesName = (u) => SERIES_NAME[u] || `${u.slice(2)} 日線`;
+function showNums(vals, nd) { // 取整後看起來一樣、實際不同時多留幾位小數，免得寫成「2,307 站上 2,307」
+  const v = vals.filter((x) => x != null).map((x) => Math.round(x * 1e4) / 1e4), uniq = new Set(v).size, f = (n) => (x) => n == null ? price(x) : fmt(x, n);
+  let n = nd;
+  while (new Set(v.map(f(n))).size < uniq && (n == null || n < 4)) n = n == null ? 2 : n + 1;
+  return vals.map(f(n));
+}
+function condNumbers(d, c, b, ok) { // b＝K 棒序號
+  const S = d.series, close = d.bars.c[b], ma = c.uses.every((u) => /^ma\d+$/.test(u));
+  const one = /^收盤(站上|跌破) (\d+) 日線$/.exec(c.label);
+  if (one) {
+    const [x, y] = showNums([close, S[c.uses[0]][b]], null);
+    return `收盤 ${x} ${ok ? "" : "未"}${one[1]} ${one[2]} 日線 ${y}`;
+  }
+  const nd = ma ? null : c.uses.some((u) => u === "dif" || u === "dea" || u === "volr") ? 2 : 1, names = c.uses.map(seriesName);
+  const withClose = ma && c.label.startsWith("收盤"), cross = /穿越|叉/.test(c.label) && b > 0;
+  const now = c.uses.map((u) => S[u][b]), old = cross ? c.uses.map((u) => S[u][b - 1]) : [];
+  const t = showNums((withClose ? [close] : []).concat(now, old), nd), cur = withClose ? t.slice(1) : t;
+  const say = (from) => names.map((m, j) => `${m} ${cur[from + j]}`).join("、");
+  return `${c.label}：${withClose ? `收盤 ${t[0]}、` : ""}${say(0)}${cross ? `（前一日 ${say(names.length)}）` : ""}`;
+}
+function tradeEvidence(d, s, t, side) {
+  const C = d.bars.context, B = d.bars, conds = side === "buy" ? s.entry : s.exit;
+  const list = (i) => conds.map((c) => { const ok = c.flags[i] === "1"; return {ok, label: c.label, text: condNumbers(d, c, C + i, ok)}; });
+  const any = (items, act) => { const hit = items.filter((x) => x.ok).map((x) => x.label); return items.length > 1 ? `任一成立就${act}，這次觸發：${hit.join("、")}` : ""; };
+  if (side === "buy") {
+    const items = list(t.sig_in);
+    return {date: B.t[C + t.sig_in], head: items.length < 2 ? "" : s.logic === "all" ? "全部成立才買" : any(items, "買"), items};
+  }
+  const i = t.sig_out, b = C + i, stop = s.stop ? s.stop[i] : null;
+  if (t.intraday) {
+    const [sp, op, lo, px] = showNums([stop, B.o[b], B.l[b], t.out_px], null);
+    return {date: B.t[b], intraday: true, head: "", items: t.gap
+      ? [{ok: true, text: `開盤 ${op} 已跌破${t.reason}價 ${sp}`}, {ok: null, text: `用開盤價 ${px} 成交`}]
+      : [{ok: true, text: `當天最低 ${lo} 碰到${t.reason}價 ${sp}`}, {ok: null, text: `用${t.reason}價 ${px} 成交`}]};
+  }
+  const items = list(i);
+  if (stop != null) {
+    const [lo, sp] = showNums([B.l[b], stop], null), name = t.stop ? t.reason : s.trailing > 0 ? "停損／移動停損" : "停損";
+    items.unshift({ok: !!t.stop, label: `碰到${name}價`, text: `訊號日最低 ${lo} ${t.stop ? "碰到" : "未碰到"}${name}價 ${sp}`});
+  }
+  return {date: B.t[b], head: any(items, "賣"), items};
+}
 function inspectBar(d, barIdx, curDay) {
   if (!d || !d.bars || !d.bars.t) return null;
   const ctx = d.bars.context, maxIdx = Math.min(d.bars.t.length - 1, ctx + curDay);
@@ -155,6 +201,16 @@ function placeMarks(items, r, lo, hi) {
   }
   return done;
 }
+// 圖上放幾根：所選天數；整段資料不到那麼多根時用整段的根數，但至少 60，免得上市不久的股票 K 棒過寬
+const barsShown = (zoom, total) => Math.min(zoom, Math.max(60, total));
+// 棒寬：最右一根到價格軸只留約一根半；很密時改成剛好放得下半個買賣標記，不切掉
+const barWidth = (avail, vis, r) => Math.min(avail / (vis + 1.5), (avail - r - 2) / (vis - 0.5));
+// 下方最多可以留多少像素，縱軸才不會低於 0（價格本來就 ≤ 0 時不限制）
+function zeroRoom(lo, span, plot, roomTop) {
+  if (lo <= 0) return plot;
+  const q = lo / span;
+  return q / (1 + q) * (plot - roomTop);
+}
 // 自訂區間的檢查（表單設了 novalidate，不靠瀏覽器擋：隱藏欄位被擋時畫面不會有任何反應）。回傳 null 或 {id, text}
 function customPeriodError(start, end, min, today, stock) {
   const bad = (id, text) => ({id, text});
@@ -168,7 +224,7 @@ function customPeriodError(start, end, min, today, stock) {
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
-    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks};
+    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, barsShown, barWidth, zeroRoom};
   return;
 }
 
@@ -201,6 +257,7 @@ const backend = window.ReplayBackend || {
 };
 
 // ================================================================ 設定
+let onlyTrades = true; // 圖上只畫成交，不畫訊號日
 let meta = null, customs = [], chosen = ["p:hold3", "p:paper"], period = "5y", editing = null, busy = false;
 const LS = "stock-replay.v1";
 function load() {
@@ -208,11 +265,12 @@ function load() {
     const s = JSON.parse(localStorage.getItem(LS) || "{}");
     if (Array.isArray(s.customs)) customs = s.customs.filter((c) => c && typeof c.name === "string" && Array.isArray(c.entry) && Array.isArray(c.exit)).slice(0, 30);
     if (Array.isArray(s.chosen)) chosen = s.chosen.filter((x) => typeof x === "string").slice(0, 5);
+    if (typeof s.onlyTrades === "boolean") onlyTrades = s.onlyTrades;
     if (typeof s.symbol === "string") $("#sym").value = s.symbol.slice(0, 20);
   } catch (e) { /* 無痕模式或資料壞掉：用預設值 */ }
 }
 function save() {
-  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, symbol: $("#sym").value.trim()})); } catch (e) { /* 存不進去就算了 */ }
+  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, onlyTrades, symbol: $("#sym").value.trim()})); } catch (e) { /* 存不進去就算了 */ }
 }
 const msg = (t, err) => { const m = $("#msg"); m.textContent = t || ""; m.className = "msg" + (err ? " err" : ""); };
 
@@ -526,7 +584,7 @@ $("#toSetup").onclick = () => { msg(""); showSetup(); };
 // ================================================================ 播放器狀態
 let widest = null; // 最寬的報價，見 widestQuote
 let D = null, N = 0, C = 0, cur = 0, playing = false, speed = 5, acc = 0, last = 0, raf = 0;
-let mode = "k", zoom = 120, shown = [], focus = 0, revealed = false, hover = null, pinned = null, pinnedTrade = null, touchStart = null;
+let mode = "k", zoom = 120, shown = [], solo = null, focus = 0, revealed = false, hover = null, pinned = null, pinnedTrade = null, touchStart = null;
 let events = [], logN = -1, hadHl = false;
 const cardEls = [];
 const activeBar = () => hover != null ? hover : pinned;
@@ -534,7 +592,7 @@ const activeBar = () => hover != null ? hover : pinned;
 function startPlayer(d) {
   D = d; C = d.bars.context; N = d.bars.t.length - C;
   shown = d.strategies.map(() => true);
-  focus = 0; revealed = false; hover = null; pinned = null; pinnedTrade = null; touchStart = null; logN = -1; hadHl = false; part = "full";
+  solo = null; focus = 0; revealed = false; hover = null; pinned = null; pinnedTrade = null; touchStart = null; logN = -1; hadHl = false; part = "full";
   $("#kTip").hidden = true;
   events = [];
   d.strategies.forEach((s, k) => s.trades.forEach((t, ti) => {
@@ -551,10 +609,11 @@ function startPlayer(d) {
     + `<div class="card"><span class="bd grey">持</span><span class="nm">買進持有</span><span class="st"></span><span class="rt num"></span></div>`;
   cardEls.length = 0;
   $("#cards").querySelectorAll(".card").forEach((c) => cardEls.push({st: $(".st", c), rt: $(".rt", c), a: "", b: ""}));
-  $("#sayTabs").innerHTML = d.strategies.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${k === 0}" aria-label="${esc(s.name)}" title="${esc(s.name)}">${badge(k)}</button>`).join("");
+  const many = d.strategies.length > 1;
+  $("#sayTabs").innerHTML = (many ? '<button type="button" class="all" data-k="all" aria-pressed="true" title="圖上顯示全部策略">全部</button>' : "") + d.strategies.map((s, k) => `<button type="button" data-k="${k}" aria-pressed="${!many}" aria-label="只看 ${esc(s.name)}" title="只看 ${esc(s.name)}">${badge(k)}</button>`).join("");
   const mas = Object.keys(d.series).filter((k) => /^ma\d+$/.test(k)).sort((a, b) => a.slice(2) - b.slice(2));
   maKeys = mas;
-  $("#legend").innerHTML = `<span>幣別：${esc(d.currency)}</span><span><span class="bd grey">1</span> 買進（K 線下方）</span><span><span class="bd hollow">1</span> 賣出（K 線上方）</span><span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span><span>虛線「停」是停損價</span><span>綠漲紅跌，和首頁相同</span>`;
+  paintLegend();
   window.scrollTo(0, 0);
   seek(0);
 }
@@ -630,22 +689,30 @@ $("#cards").onclick = (ev) => {
   const b = ev.target.closest("button");
   if (!b) return;
   const k = +b.dataset.k;
+  if (solo != null) pickStrategy(null);
   shown[k] = !shown[k];
   b.setAttribute("aria-pressed", String(shown[k]));
   drawMain(); drawEquity(); syncInspect(false);
 };
 $("#sayTabs").onclick = (ev) => {
   const b = ev.target.closest("button");
-  if (!b) return;
-  focus = +b.dataset.k;
-  press($("#sayTabs"), b);
-  paintSay();
+  if (b) pickStrategy(b.dataset.k === "all" ? null : +b.dataset.k);
 };
+// 圖上看全部（null）或只看第 k 套。只影響標記、停損線與提示框，不重算，也不動播放進度
+function pickStrategy(k) {
+  solo = D.strategies.length > 1 ? k : null;
+  if (k != null) focus = k;
+  if (solo != null && pinnedTrade && pinnedTrade.k !== solo) pinnedTrade = null;
+  press($("#sayTabs"), $(`#sayTabs [data-k="${solo == null && D.strategies.length > 1 ? "all" : focus}"]`));
+  drawMain(); paintSay(); syncInspect(false);
+}
+const visible = (k) => solo == null ? shown[k] : solo === k;
 document.addEventListener("keydown", (ev) => {
   if ($("#player").hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const t = ev.target;
-  if (t.matches("input:not([type=range]),select,textarea")) return;
+  if (t.matches("input:not([type=range],[type=checkbox]),select,textarea")) return;
   const k = ev.key;
+  if (k === " " && t.matches("[type=checkbox]")) return;
   if (k === "Escape") { if (pinned != null || pinnedTrade != null || hover != null) { pinned = pinnedTrade = hover = null; drawMain(); syncInspect(false); } else return; }
   else if (k === " ") { if (t.tagName === "BUTTON" && !t.closest("#ctl")) return; toggle(); }
   else if (k === "ArrowLeft") step(ev.shiftKey ? -10 : -1);
@@ -698,7 +765,8 @@ let geo = null;
 function drawMain() {
   if (!D || $("#player").hidden) return;
   const {g, w, h} = setup($("#cMain"));
-  const B = D.bars, e = C + cur, vis = zoom, s0 = Math.max(0, e - vis + 1), narrow = w < 600;
+  const B = D.bars, e = C + cur, narrow = w < 600, r = narrow ? 6.5 : 8;
+  const vis = barsShown(zoom, B.t.length), v0 = e - vis + 1, s0 = Math.max(0, v0); // v0＝最左邊那一格，資料還不夠時是負的（左邊留白）
   let lo = Infinity, hi = -Infinity, vm = 0;
   for (let i = s0; i <= e; i++) { lo = Math.min(lo, B.l[i]); hi = Math.max(hi, B.h[i]); vm = Math.max(vm, B.v[i]); }
   const span0 = hi - lo || hi * 0.02 || 1;
@@ -706,19 +774,41 @@ function drawMain() {
   const reach = (v) => { if (v != null && v > lo - span0 * 0.25 && v < hi + span0 * 0.25) { lo2 = Math.min(lo2, v); hi2 = Math.max(hi2, v); } };
   let lo2 = lo, hi2 = hi;
   for (const k of maKeys) { const a = D.series[k]; for (let i = s0; i <= e; i++) reach(a[i]); }
-  D.strategies.forEach((s, k) => { if (shown[k]) reach(s.stop[cur]); });
+  D.strategies.forEach((s, k) => { if (visible(k)) reach(s.stop[cur]); });
   lo = lo2; hi = hi2;
   g.font = `700 12px ${FONT}`;
   const axis = Math.max(narrow ? 48 : 60, Math.ceil(g.measureText(price(hi)).width) + 12);
-  const sw = (w - axis - (narrow ? 72 : 84)) / vis, vh = Math.round(h * 0.16), bottom = 18, top = 20;
-  const y1 = h - bottom - vh - 8, X = (i) => (i - s0 + 0.5) * sw;
-  const r = narrow ? 6.5 : 8, room = 2 * r * Math.min(3, D.strategies.length) + 8; // 上下留給買賣點徽章
-  const Y = (v) => top + room + (hi - v) / (hi - lo || 1) * (y1 - top - 2 * room);
-  geo = {sw, s0, e, w: w - axis, h, top, bottom};
+  const stops = D.strategies.some((s, k) => visible(k) && (s.stop_loss > 0 || s.trailing > 0)); // 會停損的策略固定留一列標籤，不看當天有沒有持倉
+  const sw = barWidth(w - axis, vis, r), vh = Math.round(h * 0.16), bottom = 18, top = stops ? 36 : 20;
+  const y1 = h - bottom - vh - 8, X = (i) => (i - v0 + 0.5) * sw;
+  // 買賣標記要的上下空間：從最小開始，不夠才加；不為了放標記把縱軸拉到 0 以下
+  const P = y1 - top, span1 = hi - lo || 1;
+  let roomT = 8, roomB = Math.min(8, zeroRoom(lo, span1, P, 8));
+  const Y = (v) => top + roomT + (hi - v) / span1 * (P - roomT - roomB), low = h - bottom - r - 4; // 買進標記可以蓋到成交量
+  const marks = [], from = s0 - C, first = Math.max(0, from - 60); // 多算左邊 60 根，捲動時標記才不會因為左邊的離開畫面而跳位
+  const put = (i, k, signal, buy) => marks.push({i, k, signal, buy, x: X(C + i)});
+  D.strategies.forEach((s, k) => {
+    if (!visible(k)) return;
+    if (!onlyTrades) for (let i = first; i <= cur; i++) if (s.pend[i] !== ".") put(i, k, true, s.pend[i] === "b");
+    for (const t of s.trades) { // 只到今天
+      if (t.in > cur) break;
+      if (t.in >= first) put(t.in, k, false, true);
+      if (!t.open && t.out <= cur && t.out >= first) put(t.out, k, false, false);
+    }
+  });
+  const place = (a, b) => placeMarks(marks.map((m) => ({...m, y: m.buy ? Y(B.l[C + m.i]) + r + 7 : Y(B.h[C + m.i]) - r - 7})), r, a, b).filter((m) => m.i >= from);
+  for (let n = 0; n < 4 && marks.length; n++) {
+    let up = 0, down = 0;
+    for (const m of place(-1e4, 1e4)) { up = Math.max(up, top + r - m.y); down = Math.max(down, m.y - low); }
+    const t = Math.min(Math.max(8, P * 0.3), roomT + up), b = Math.min(Math.max(8, P * 0.25), roomB + down, zeroRoom(lo, span1, P, t));
+    if (t - roomT < 1 && b - roomB < 1) break;
+    roomT = t; roomB = b;
+  }
+  geo = {sw, v0, s0, e, w: w - axis, h, top, bottom};
 
   g.font = `12px ${FONT}`; g.textBaseline = "middle"; g.lineWidth = 1;
   g.textAlign = "left";
-  const inv = (y) => hi - (y - top - room) / (y1 - top - 2 * room) * (hi - lo || 1);
+  const inv = (y) => hi - (y - top - roomT) / (P - roomT - roomB) * span1;
   for (const v of ticks(Math.max(0, inv(y1)), inv(top), narrow ? 4 : 6)) {
     const y = Math.round(Y(v)) + 0.5;
     if (y < top || y > y1) continue;
@@ -735,9 +825,9 @@ function drawMain() {
     if (x - lx > 62 && x + 50 < w - axis) { g.fillStyle = MUTE; g.fillText(B.t[i].slice(0, 7), x + 2, h - 5); lx = x; }
   }
   if (s0 < C) { // 區間開始前的背景資料
-    const x = X(C) - sw / 2;
-    g.fillStyle = "rgba(154,165,180,.07)"; g.fillRect(0, top, x, h - bottom - top);
-    if (x > 90) { g.fillStyle = MUTE; g.fillText("區間開始前", 6, top + 30); }
+    const xs = Math.max(0, X(s0) - sw / 2), x = X(C) - sw / 2;
+    g.fillStyle = "rgba(154,165,180,.07)"; g.fillRect(xs, top, x - xs, h - bottom - top);
+    if (x - xs > 90) { g.fillStyle = MUTE; g.fillText("區間開始前", xs + 6, top + 30); }
   }
   // 點明細時標出該筆的買進到賣出區間（只到目前游標 cur，不偷看未來）
   const span = tradeHighlightSpan(D, pinnedTrade, cur);
@@ -780,38 +870,34 @@ function drawMain() {
   // 停損線（持有中的）
   const tags = [];
   D.strategies.forEach((s, k) => {
-    if (!shown[k] || s.pos[cur] !== "1" || s.stop[cur] == null) return;
+    if (!visible(k) || s.pos[cur] !== "1" || s.stop[cur] == null) return;
     let a = cur;
     while (a > 0 && s.pos[a - 1] === "1" && s.stop[a - 1] != null) a--;
     a = Math.max(a, s0 - C);
     g.strokeStyle = COLORS[k]; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath();
     for (let i = a; i <= cur; i++) { const x = X(C + i), y = Math.min(y1, Y(s.stop[i])); if (i === a) g.moveTo(x - sw / 2, y); g.lineTo(x - sw / 2, y); g.lineTo(x + sw / 2, y); }
     g.stroke(); g.setLineDash([]);
-    tags.push({k, y: Math.min(y1 - 8, Y(s.stop[cur])), v: s.stop[cur], out: Y(s.stop[cur]) > y1});
+    tags.push({k, v: s.stop[cur], out: Y(s.stop[cur]) > y1});
   });
-  // 買賣點：只畫到今天。多算畫面左邊 60 根，捲動時標記才不會因為左邊的離開畫面而跳位
-  const marks = [], from = s0 - C, first = Math.max(0, from - 60), detail = sw >= 1.6 * r; // 太擠時，訊號只畫今天的，不和隔天的成交擠在一起
-  const put = (i, k, signal, buy) => marks.push({i, k, signal, buy, x: X(C + i), y: buy ? Y(B.l[C + i]) + r + 7 : Y(B.h[C + i]) - r - 7});
-  D.strategies.forEach((s, k) => {
-    if (!shown[k]) return;
-    for (let i = first; i <= cur; i++) if (s.pend[i] !== "." && (detail || i === cur)) put(i, k, true, s.pend[i] === "b");
-    for (const t of s.trades) {
-      if (t.in > cur) break;
-      if (t.in >= first) put(t.in, k, false, true);
-      if (!t.open && t.out <= cur && t.out >= first) put(t.out, k, false, false);
+  for (const m of place(top + r, low)) mark(g, m.x, m.y, r, m.k, m.signal, m.buy);
+  // 停損價：圖上緣固定一列，不蓋住 K 棒和價格軸；放不下就縮小字
+  if (stops) {
+    const tx = tags.map((t) => ` ${price(t.v)}${t.out ? "↓" : ""}`);
+    let f = 12, total = 0;
+    for (; f >= 8; f--) {
+      g.font = `600 ${f}px ${FONT}`;
+      total = g.measureText("停損").width + tx.reduce((a, t) => a + f + 2 + g.measureText(t).width + 8, 8);
+      if (total <= w - 12) break;
     }
-  });
-  for (const m of placeMarks(marks, r, top + r - 4, y1 - r)) if (m.i >= from) mark(g, m.x, m.y, r, m.k, m.signal, m.buy);
-  // 停損價標籤
-  tags.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 16) tags[i].y = tags[i - 1].y + 16;
-  const over = tags.length ? tags[tags.length - 1].y - (y1 + 4) : 0;
-  g.font = `600 12px ${FONT}`; g.textBaseline = "middle"; g.textAlign = "right";
-  for (const t of tags) {
-    const y = t.y - Math.max(0, over), tx = `${t.k + 1} 停 ${price(t.v)}${t.out ? " ↓" : ""}`, tw = g.measureText(tx).width + 8;
-    g.fillStyle = PANEL; g.fillRect(w - axis - tw - 2, y - 8, tw + 2, 16);
-    g.fillStyle = COLORS[t.k]; g.fillRect(w - axis - tw - 2, y - 8, 3, 16);
-    g.fillStyle = INK; g.fillText(tx, w - axis - 3, y);
+    g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = MUTE;
+    g.fillText(tags.length ? "停損" : "停損：目前沒有持倉", 8, 27);
+    let tx0 = 8 + g.measureText("停損").width + 8;
+    tags.forEach((t, j) => {
+      g.fillStyle = COLORS[t.k]; g.beginPath(); g.arc(tx0 + f / 2 + 0.5, 26.5, f / 2 + 0.5, 0, 7); g.fill();
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 ${f - 2}px ${FONT}`; g.fillText(String(t.k + 1), tx0 + f / 2 + 0.5, 27);
+      g.fillStyle = INK; g.textAlign = "left"; g.font = `600 ${f}px ${FONT}`; g.fillText(tx[j], tx0 + f + 1, 27);
+      tx0 += f + 2 + g.measureText(tx[j]).width + 8;
+    });
   }
   // 現價
   const c = B.c[e], yc = Y(c);
@@ -834,7 +920,7 @@ function drawMain() {
       : `策略 ${span.k + 1}：${span.inDate} 買 → ${span.closed ? span.outDate + " 賣" : "持有中"}`;
     g.font = `600 12px ${FONT}`; g.textBaseline = "middle"; g.textAlign = "left";
     const tw = g.measureText(tx).width + 12, lx0 = span.endIdx < s0 ? 6 : Math.min(Math.max(6, X(Math.max(s0, span.startIdx))), Math.max(6, w - axis - tw - 4));
-    const ly = y1 + 8; // 放在成交量區上緣，不蓋住買賣標記
+    const ly = h - bottom - 20; // 放在成交量區下緣，少蓋到買賣標記
     g.fillStyle = PANEL; g.fillRect(lx0, ly, tw, 18);
     g.fillStyle = col; g.fillRect(lx0, ly, 3, 18);
     g.fillStyle = INK; g.fillText(tx, lx0 + 7, ly + 9.5);
@@ -881,7 +967,8 @@ function barAtClientX(clientX) {
   if (!geo) return null;
   const r = $("#cMain").getBoundingClientRect(), x = clientX - r.left;
   if (x < 0 || x > geo.w) return null;
-  return Math.min(geo.e, Math.max(geo.s0, geo.s0 + Math.floor(x / geo.sw)));
+  const i = geo.v0 + Math.floor(x / geo.sw);
+  return i < geo.s0 ? null : Math.min(geo.e, i);
 }
 $("#cMain").addEventListener("pointermove", (ev) => {
   if (!geo) return;
@@ -928,7 +1015,7 @@ $("#cMain").addEventListener("pointerleave", (ev) => {
 });
 document.addEventListener("click", (ev) => {
   if (!D || $("#player").hidden) return;
-  if (ev.target.closest("#cMain, #kTip, #log")) return;
+  if (ev.target.closest("#cMain, #kTip, #log, .only, #sayTabs")) return;
   if (pinned != null || pinnedTrade != null) { pinned = pinnedTrade = hover = null; drawMain(); syncInspect(false); }
 });
 $("#kTip").addEventListener("click", (ev) => {
@@ -944,6 +1031,8 @@ $("#log").addEventListener("click", (ev) => {
   if (!li || !D) return;
   const k = +li.dataset.k, ti = +li.dataset.ti;
   pinned = hover = null;
+  if (solo != null && solo !== k) pickStrategy(k); // 點到另一套的交易就切過去，才看得到它的標記
+  else if (!visible(k)) { shown[k] = true; $(`#cards [data-k="${k}"]`).setAttribute("aria-pressed", "true"); drawEquity(); }
   pinnedTrade = pinnedTrade && pinnedTrade.k === k && pinnedTrade.ti === ti ? null : {k, ti};
   drawMain();
   syncInspect(false);
@@ -1005,6 +1094,11 @@ function paintCards() {
   });
   put(cardEls[D.strategies.length], cur > 0 ? "持倉" : "明天買", cur > 0, D.buy_hold.equity[cur]);
 }
+// 圖例跟著「只看買賣點」變動
+function paintLegend() {
+  $("#legendText").innerHTML = `<span>幣別：${esc(D.currency)}</span><span><span class="bd grey">1</span> 買進（K 線下方）</span><span><span class="bd hollow">1</span> 賣出（K 線上方）</span>${onlyTrades ? "" : '<span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span>'}<span>虛線是停損價</span><span>綠漲紅跌，和首頁相同</span>`;
+}
+$("#onlyTrades").onchange = (ev) => { onlyTrades = ev.target.checked; save(); paintLegend(); drawMain(); positionTip(); };
 const TAG = {buy: '<span class="tag buy">買進</span>', sell: '<span class="tag sell">賣出</span>'};
 function logItem(ev) {
   const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:${COLORS[ev.k]}"`;
@@ -1020,9 +1114,7 @@ function paintLog() {
   if (logN > 0 && n > logN && n - logN < 12) {
     ol.insertAdjacentHTML("afterbegin", events.slice(logN, n).reverse().map(logItem).join(""));
   } else ol.innerHTML = events.slice(0, n).reverse().map(logItem).join("") || '<li><span></span><span class="w">還沒有買賣</span></li>';
-  logN = n;
-  const act = activeBar();
-  if (act != null || pinnedTrade != null) applyLogHighlight(act != null ? inspectBar(D, act, cur) : null, false);
+  logN = n; // 發亮由 refresh 最後的 syncInspect 更新
 }
 function scrollLogTo(li) {
   const ol = $("#log");
@@ -1037,19 +1129,32 @@ function logHiddenOutOfView() {
   const r = box.getBoundingClientRect();
   return r.top > window.innerHeight - 60 || r.bottom < 40;
 }
+function evidence(a, side) {
+  const e = tradeEvidence(D, D.strategies[a.k], a.trade, side);
+  return `<div class="ktip-ev"><div class="ktip-sd">${e.intraday ? `${e.date} 當天盤中成交` : `訊號日 ${e.date}（前一個交易日收盤）`}</div>${e.head ? `<div>${esc(e.head)}</div>` : ""}
+    <ul>${e.items.map((x) => `<li class="${x.ok ? "y" : ""}"><span>${x.ok == null ? "・" : x.ok ? "✓" : "✗"}</span><span>${esc(x.text)}</span></li>`).join("")}</ul></div>`;
+}
 function formatAction(a) {
   if (a.kind === "flat") return `<span class="ktip-st">空手</span>`;
-  if (a.kind === "buy") return `${TAG.buy} <span class="ktip-dt">買進價 <b>${price(a.inPx)}</b>（${esc(a.reason)}）</span>`;
+  if (a.kind === "buy") return `${TAG.buy} <span class="ktip-dt">開盤買進 <b>${price(a.inPx)}</b></span>${evidence(a, "buy")}`;
   if (a.kind === "hold") return `<span class="ktip-st hold">持有中</span> <span class="ktip-dt">${a.inDate} 買進 <b>${price(a.inPx)}</b>，未實現 <b class="${cls(a.ret)}">${pct(a.ret)}</b>，持有 ${a.days} 天</span>`;
-  if (a.kind === "sell") return `${TAG.sell} <span class="ktip-dt">賣出價 <b>${price(a.outPx)}</b>（${esc(a.reason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>`;
-  return `${TAG.buy}${TAG.sell} <span class="ktip-dt">買 <b>${price(a.inPx)}</b>（${esc(a.buyReason)}）→ 同日賣 <b>${price(a.outPx)}</b>（${esc(a.sellReason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>`;
+  if (a.kind === "sell") return `${TAG.sell} <span class="ktip-dt">賣出價 <b>${price(a.outPx)}</b>（${esc(a.reason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>${evidence(a, "sell")}`;
+  return `${TAG.buy} <span class="ktip-dt">開盤買進 <b>${price(a.inPx)}</b></span>${evidence(a, "buy")}${TAG.sell} <span class="ktip-dt">同日賣出 <b>${price(a.outPx)}</b>（${esc(a.sellReason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>${evidence(a, "sell")}`;
 }
+const traded = (r) => r.actions.some((a) => a.kind !== "hold" && a.kind !== "flat") ? 1 : 0; // 當天有買賣的策略排前面
 function positionTip() {
   const tip = $("#kTip"), act = activeBar();
-  if (!tip || tip.hidden || act == null || !geo || window.innerWidth <= 700) return;
+  if (!tip || tip.hidden || act == null || !geo) return;
   const cv = $(".cv.main"), cw = cv.clientWidth, ch = cv.clientHeight;
+  if (window.innerWidth <= 700) { // 手機：放在圖的下方；下面空間不夠就往上蓋一點，不超出畫面，內容自己捲
+    const r = cv.getBoundingClientRect(), vh = window.innerHeight, max = Math.min(Math.max(vh - r.bottom - 12, 260), Math.round(vh * 0.6));
+    tip.style.maxHeight = max + "px";
+    tip.style.setProperty("--tip-top", Math.round(Math.min(ch + 4, vh - 8 - r.top - tip.offsetHeight)) + "px");
+    return;
+  }
+  tip.style.maxHeight = Math.max(160, ch - 32) + "px";
   const tw = tip.offsetWidth, th = tip.offsetHeight;
-  const barX = (act - geo.s0 + 0.5) * geo.sw;
+  const barX = (act - geo.v0 + 0.5) * geo.sw;
   let left = barX > geo.w * 0.5 ? barX - tw - 14 : barX + 14;
   left = Math.max(8, Math.min(left, Math.max(8, cw - tw - 8)));
   const top = Math.max(24, Math.min(30, Math.max(8, ch - th - 8)));
@@ -1080,6 +1185,7 @@ function syncInspect(shouldScroll) {
   if (!D || $("#player").hidden) { if (tip) tip.hidden = true; return; }
   const act = activeBar();
   const info = act != null ? inspectBar(D, act, cur) : null;
+  if (info && solo != null) for (const f of ["rows", "matchedTrades"]) info[f] = info[f].filter((x) => x.k === solo);
   if (!info) {
     if (!tip.hidden) tip.hidden = true;
     applyLogHighlight(null, false);
@@ -1088,20 +1194,38 @@ function syncInspect(shouldScroll) {
   const isPinned = hover == null && pinned != null;
   const rowsHtml = info.beforeStart
     ? `<p class="hint">區間開始前（尚未開始回測）</p>`
-    : `<div class="ktip-rows">${info.rows.map((r) => `<div class="ktip-row${shown[r.k] ? "" : " dim"}">${badge(r.k)}<div class="ktip-main"><div class="ktip-top"><span class="ktip-nm">${esc(r.name)}</span>${formatAction(r.actions[0])}</div>${r.actions.slice(1).map((a) => `<div class="ktip-top">${formatAction(a)}</div>`).join("")}</div></div>`).join("")}</div>`;
+    : `<div class="ktip-rows">${info.rows.slice().sort((x, y) => traded(y) - traded(x)).map((r) => `<div class="ktip-row${visible(r.k) ? "" : " dim"}">${badge(r.k)}<div class="ktip-main"><div class="ktip-top"><span class="ktip-nm">${esc(r.name)}</span>${formatAction(r.actions[0])}</div>${r.actions.slice(1).map((a) => `<div class="ktip-top">${formatAction(a)}</div>`).join("")}</div></div>`).join("")}</div>`;
   const needJump = info.matchedTrades.length > 0 && (window.innerWidth <= 1000 || logHiddenOutOfView());
+  const old = $(".ktip-body", tip), keep = old && tip.dataset.bar === String(act) ? old.scrollTop : 0;
+  tip.dataset.bar = act;
   tip.className = "ktip" + (isPinned ? " pin" : "");
   tip.innerHTML = `<div class="ktip-hd"><strong>${day(info.date)}<span class="ktip-cur">${esc(D.currency)}</span></strong>${isPinned ? '<button type="button" class="ktip-x" data-close="1" aria-label="關閉提示">×</button>' : ""}</div>
     <div class="ktip-ohlc num">開 <b>${price(info.o)}</b> 高 <b>${price(info.h)}</b> 低 <b>${price(info.l)}</b> 收 <b>${price(info.c)}</b> <span class="${cls(info.ch)}">${pct(info.ch, 2)}</span></div>
-    ${rowsHtml}${needJump ? '<div class="ktip-foot"><button type="button" class="btn sm" data-jump="1">看這筆明細</button></div>' : ""}`;
+    <div class="ktip-body">${rowsHtml}</div>${needJump ? '<div class="ktip-foot"><button type="button" class="btn sm" data-jump="1">看這筆明細</button></div>' : ""}`;
   tip.hidden = false;
   positionTip();
+  const body = $(".ktip-body", tip);
+  body.scrollTop = keep;
+  tip.classList.toggle("more", !isPinned && body.scrollHeight > body.clientHeight + 1);
   applyLogHighlight(info, shouldScroll);
 }
 const VALUE = {k: (v) => "K " + fmt(v, 1), d: (v) => "D " + fmt(v, 1), rsi: (v) => "RSI " + fmt(v, 1), dif: (v) => "DIF " + fmt(v, 2), dea: (v) => "DEA " + fmt(v, 2), volr: (v) => "量 " + fmt(v, 1) + " 倍"};
 const uses = (c) => c.uses.map((u) => { const v = D.series[u][C + cur]; return VALUE[u] ? VALUE[u](v) : `${u.slice(2)} 日線 ${price(v)}`; }).join("、");
 let sayKey = "";
 function paintSay() {
+  if (solo == null && D.strategies.length > 1) { // 全部：每套一行現況，不逐項列條件
+    const now = D.strategies.map((s, k) => {
+      const t = tradeAt(s), a = [];
+      if (s.trades.some((x) => x.out === cur && !x.open)) a.push("今天賣出");
+      if (s.trades.some((x) => x.in === cur)) a.push("今天買進");
+      a.push(t ? `持有中 ${pct(D.bars.c[C + cur] / t.in_px - 1)}` : "空手");
+      if (s.pend[cur] !== ".") a.push(`${cur === N - 1 ? "下一個開盤" : "明天開盤"}${s.pend[cur] === "b" ? "買" : "賣"}`);
+      return `<span>${badge(k)} <b>${esc(s.name)}</b> ${a.join("，")}</span>`;
+    }).join("");
+    const html = `<div class="now">${now}</div>`;
+    if (html !== sayKey) $("#sayText").innerHTML = sayKey = html;
+    return;
+  }
   const s = D.strategies[focus], t = tradeAt(s), i = cur, out = [], end = i === N - 1;
   const bought = s.trades.find((x) => x.in === i), sold = s.trades.find((x) => x.out === i && !x.open);
   if (sold) {
@@ -1241,6 +1365,7 @@ new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawM
   if (meta.fixed_stocks) $("#sym").placeholder = "搜尋代號或名稱，例 2330、285A.T";
   if (meta.custom_note) { $("#customNote").textContent = meta.custom_note; $("#customNote").hidden = false; }
   if (meta.about) { $("#about").innerHTML = meta.about.map((x) => `<p>${esc(x)}</p>`).join(""); $("#about").hidden = false; }
+  $("#onlyTrades").checked = onlyTrades;
   renderChips();
   $("#batch").textContent = `觀察清單 ${meta.watchlist.length} 檔一起測`;
   $("#batch").disabled = !meta.watchlist.length;
