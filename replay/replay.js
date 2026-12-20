@@ -67,7 +67,7 @@ const ADV_TEXT = {
 };
 // 策略進場時，收盤一定在哪幾條均線之上（任一成立的策略要每個條件都要求才算）
 function aboveMas(s) {
-  const each = s.entry.map((c) => c.type === "above_ma" ? [+c.n] : c.type === "ma_stack" && c.mode !== "arranged" ? [+c.a, +c.b, +c.c] : c.type === "sanyang" ? [5, 10, 20] : c.type === "sihai" ? [5, 10, 20, 60] : []); // 同 ma_state.py
+  const each = s.entry.map((c) => c.type === "above_ma" ? [+c.n] : c.type === "ma_stack" && c.mode === "close_above" ? [+c.a, +c.b, +c.c] : c.type === "sanyang" ? [5, 10, 20] : c.type === "sihai" ? [5, 10, 20, 60] : []); // 同 ma_state.py
   return s.logic === "any" ? each.reduce((x, y) => x.filter((n) => y.includes(n))) : each.flat();
 }
 // 一定不會有交易的組合。strategies：[{name, logic, entry}]；回傳 [{name, why}]
@@ -91,6 +91,9 @@ function customTrap(c) {
   if (deep && !c.entry.some((x) => x.type === "oversold" || x.type === "under_ma")) {
     return {err: "", hint: (quick ? "跌深時收盤多半在均線下，用「跌破 N 日線」或三聲無奈、四面楚歌賣，常常買了隔天就賣，建議改用「由上往下跌破 N 日線」。" : "")
       + (drop && c.entry.length === 1 ? "自訂策略賣出後，只要還在跌幅門檻以下就會再買；要同一段回落只買一次，請用內建的「高點回落」。" : "")};
+  }
+  if (c.logic !== "any" && c.entry.some((x) => x.type === "ma_stack" && x.mode === "bear") && quick) {
+    return {err: "", hint: "空頭排列時收盤多半在均線下，用「跌破 N 日線」或三聲無奈、四面楚歌賣，常常買了隔天就賣，建議改用「站回 N 日線」。自訂策略只做多；要放空請用內建的「均線空頭放空」。"};
   }
   const below = c.entry.filter((x) => x.type === "oversold" || x.type === "under_ma").map((x) => +(x.ma || x.n)), above = aboveMas(c);
   if (c.logic === "any" || !below.length) return {err: "", hint: ""};
@@ -200,6 +203,12 @@ function tradeEvidence(d, s, t, side) {
       ? [{ok: true, text: `開盤 ${op} 已在 20 日線 ${tg} 以上（前一天算好的）`}, {ok: null, text: `用開盤價 ${px} 成交`}]
       : [{ok: true, text: `當天最高 ${hi} 碰到 20 日線 ${tg}（前一天算好的）`}, {ok: null, text: `用 20 日線的價格 ${px} 成交`}]};
   }
+  if (t.intraday && s.side === "short") { // 放空的停損在上方：盤中最高價碰到就回補
+    const [sp, op, hi, px] = showNums([stop, B.o[b], B.h[b], t.out_px], null);
+    return {date: B.t[b], intraday: true, head: "", items: t.gap
+      ? [{ok: true, text: `開盤 ${op} 已漲過${t.reason}價 ${sp}`}, {ok: null, text: `用開盤價 ${px} 回補`}]
+      : [{ok: true, text: `當天最高 ${hi} 碰到${t.reason}價 ${sp}`}, {ok: null, text: `用${t.reason}價 ${px} 回補`}]};
+  }
   if (t.intraday) {
     const [sp, op, lo, px] = showNums([stop, B.o[b], B.l[b], t.out_px], null);
     return {date: B.t[b], intraday: true, head: "", items: t.gap
@@ -207,7 +216,10 @@ function tradeEvidence(d, s, t, side) {
       : [{ok: true, text: `當天最低 ${lo} 碰到${t.reason}價 ${sp}`}, {ok: null, text: `用${t.reason}價 ${px} 成交`}]};
   }
   const items = list(i);
-  if (stop != null) {
+  if (stop != null && s.side === "short") {
+    const [hi, sp] = showNums([B.h[b], stop], null);
+    items.unshift({ok: !!t.stop, label: "碰到停損價", text: `訊號日最高 ${hi} ${t.stop ? "碰到" : "未碰到"}停損價 ${sp}`});
+  } else if (stop != null) {
     const [lo, sp] = showNums([B.l[b], stop], null), name = t.stop ? t.reason : s.trailing > 0 ? "停損／移動停損" : "停損";
     items.unshift({ok: !!t.stop, label: `碰到${name}價`, text: `訊號日最低 ${lo} ${t.stop ? "碰到" : "未碰到"}${name}價 ${sp}`});
   }
@@ -341,6 +353,23 @@ function categoriesForMarket(m, mktKey) {
 }
 // 策略清單分組：短線／波段／中長期，看賣出規則（分組、順序和天數都是 meta 給的固定資料，不在網頁重算）
 const groupPresets = (m) => m.preset_groups.map((g) => ({...g, items: g.presets.map((k) => m.presets.find((p) => p.key === k)).filter(Boolean)}));
+// 多頭時用／空頭時用：看進場條件，分類是 meta 給的固定資料（replay.REGIME_GROUPS）。只用來提示、標亮，清單順序照舊；放空的另外標「放空」
+const REGIME_TAG = {bull: "多頭時用", bear: "空頭時用", any: "都適用"};
+const isShort = (s) => !!s && s.side === "short";
+function stratRegime(m, s) { // 結果裡的一套策略屬於哪一類；自訂策略看進場有沒有空頭排列
+  const p = m && m.presets && !/^custom/.test(s.key || "") ? m.presets.find((x) => x.key === s.key) : null;
+  if (p && p.regime) return p.regime;
+  return (s.entry || []).some((c) => /^均線空頭排列/.test(c.label || "") || (c.type === "ma_stack" && c.mode === "bear")) ? "bear" : "any";
+}
+const REGIME_WORD = {bull: "多頭排列（5 日線＞20 日線＞60 日線）", bear: "空頭排列（5 日線＜20 日線＜60 日線）", range: "盤整（5／20／60 日線沒有排好）"};
+const regimeText = (r) => r && REGIME_WORD[r.state] ? `${REGIME_WORD[r.state]}，${r.date} 收盤` : "";
+const regimeHint = (r) => r && r.state === "bear" ? `目前空頭排列（5 日線＜20 日線＜60 日線，${r.date} 收盤），可看標「空頭時用」的策略。` : "";
+// 這次最賺：多頭時用、都適用的為主；有選空頭時用的另列一行參考。只選了空頭時用的，主行就從它們挑
+function bestSplit(M, names, classes, fewLimit = 30) {
+  const bear = classes.map((c, k) => c === "bear" ? k : -1).filter((k) => k >= 0), rest = classes.map((c, k) => c === "bear" ? -1 : k).filter((k) => k >= 0);
+  if (!rest.length) return {main: bestStrategySummary(M, names, fewLimit), ref: null, mainBear: true};
+  return {main: bestStrategySummary(M, names, fewLimit, rest), ref: bear.length ? bestStrategySummary(M, names, fewLimit, bear) : null, mainBear: false};
+}
 const pickedIn = (items, chosenIds) => items.filter((p) => (chosenIds || []).includes("p:" + p.key)).length;
 const groupOpen = (g, chosenIds) => pickedIn(g.items, chosenIds) > 0 || g.items.some((p) => p.key === "hold3"); // 預設展開：有勾選的，和現行三線那一組
 const holdText = (p, scope) => `抱多久：全部的單中位數 ${p.hold.median}、平均 ${p.hold.mean} 個交易日，中間一半在 ${p.hold.p25} 到 ${p.hold.p75} 天；賺錢的單中位數 ${p.hold.win_median} 天。統計${scope}、已賣出的 ${p.hold.n.toLocaleString("en-US")} 筆（賺錢 ${p.hold.win_n.toLocaleString("en-US")} 筆）${p.tune ? "；改了上面的數字，天數可能不同" : ""}。分組看的是賣出規則，不代表一定抱那麼久，也不代表比較會賺。`;
@@ -391,10 +420,12 @@ function rankResultRows(M, names) {
   rows.push({isBh: true, k: -1, key: "bh", name: "買進持有", m: M.buy_hold, order: 999});
   return rows.sort((a, b) => (b.m.total_return - a.m.total_return) || (a.order - b.order));
 }
-function bestStrategySummary(M, names, fewLimit = 30) {
+function bestStrategySummary(M, names, fewLimit = 30, only = null) { // only：只從這幾套裡挑（序號）
   if (!M || !Array.isArray(M.strategies) || !M.strategies.length) return null;
-  let best = {k: 0, m: M.strategies[0]};
-  for (let k = 1; k < M.strategies.length; k++) {
+  const ks = only || M.strategies.map((_, k) => k);
+  if (!ks.length) return null;
+  let best = {k: ks[0], m: M.strategies[ks[0]]};
+  for (const k of ks.slice(1)) {
     if (M.strategies[k].total_return > best.m.total_return) best = {k, m: M.strategies[k]};
   }
   const b = M.buy_hold, name = names[best.k], vsBh = beat(best.m, b), few = best.m.trades < fewLimit;
@@ -514,7 +545,7 @@ function customPeriodError(start, end, min, today, stock) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {isLev2, tuneDefaults, tuneBad, tuneRule, tuneNow, customTrap, dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
     catalogStocks, isExactStock, findStocksIn, stocksInCategory, marketCodeOf, marketBucket, marketTag, stocksInMarket, stocksInMarketAndCategory, categoriesForMarket,
-    groupPresets, pickedIn, groupOpen, holdText, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat, median, entrySummary, entryVerdict,
+    groupPresets, pickedIn, groupOpen, stratRegime, regimeText, regimeHint, bestSplit, REGIME_TAG, holdText, fmtWinRate, statsAtDay, rankResultRows, bestStrategySummary, beat, median, entrySummary, entryVerdict,
     customPeriodError, placeMarks, tradeEvidence, flatNow, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks,
     CHART_MAS, CHART_MA_KEYS, defaultMaVisible, savedMaVisible, toggleMaVisible, activeMaKeys, extraMaKeys, readStore, writeStore};
   return;
@@ -580,7 +611,7 @@ const msg = (t, err) => { const m = $("#msg"); m.textContent = t || ""; m.classN
 
 // 自訂條件的白話說明；用字和伺服器 replay.Lab.cond 相同
 const COND = {
-  ma_stack: (c) => c.mode === "arranged" ? `均線多頭排列（${c.a} 日線＞${c.b} 日線＞${c.c} 日線）` : `收盤同時站上 ${c.a}／${c.b}／${c.c} 日線`,
+  ma_stack: (c) => c.mode === "arranged" ? `均線多頭排列（${c.a} 日線＞${c.b} 日線＞${c.c} 日線）` : c.mode === "bear" ? `均線空頭排列（${c.a} 日線＜${c.b} 日線＜${c.c} 日線）` : `收盤同時站上 ${c.a}／${c.b}／${c.c} 日線`,
   above_ma: (c) => `收盤站上 ${c.n} 日線`,
   ma_golden: (c) => `${c.fast} 日線往上穿越 ${c.slow} 日線（金叉）`,
   macd_golden: (c) => "MACD 金叉" + (c.zero === "above" ? "（DIF 在零軸上）" : ""),
@@ -612,10 +643,11 @@ const customRule = (c) => ({
 
 function pickCard(a) {
   const detOpen = openPickDetails.has(a.id), checked = chosen.includes(a.id);
-  const sum = a.summary || `買：${a.rule.entry}；賣：${a.rule.exit}`;
-  return `<div class="pick${checked ? " on" : ""}">
+  const [buy, sell] = a.short ? ["放空", "回補"] : ["買", "賣"], sum = a.summary || `${buy}：${a.rule.entry}；${sell}：${a.rule.exit}`;
+  const tags = (a.regime ? `<span class="rtag ${a.regime}">${REGIME_TAG[a.regime]}</span>` : "") + (a.short ? '<span class="rtag short">放空</span>' : "");
+  return `<div class="pick${checked ? " on" : ""}${a.regime ? " rg-" + a.regime : ""}">
     <div class="pick-top">
-      <label class="pick-chk"><input type="checkbox" value="${esc(a.id)}"${checked ? " checked" : ""}><span class="pick-t"><b>${esc(a.name)}</b><span class="pick-sum">${esc(sum)}</span>${a.days ? `<span class="pick-sum">${esc(a.days)}</span>` : ""}</span></label>
+      <label class="pick-chk"><input type="checkbox" value="${esc(a.id)}"${checked ? " checked" : ""}><span class="pick-t"><b>${esc(a.name)}${tags ? `<span class="rtags">${tags}</span>` : ""}</b><span class="pick-sum">${esc(sum)}</span>${a.days ? `<span class="pick-sum">${esc(a.days)}</span>` : ""}</span></label>
       <div class="pick-acts">
         <button type="button" class="btn sm pick-det-btn" data-det="${esc(a.id)}" aria-expanded="${detOpen}">${detOpen ? "收合" : "詳情"}</button>
         ${a.custom ? `<button type="button" class="btn sm" data-e="${esc(a.name)}">修改</button><button type="button" class="btn sm" data-d="${esc(a.name)}">刪除</button>` : ""}
@@ -623,7 +655,7 @@ function pickCard(a) {
     </div>
     ${a.tune ? `<div class="tune" data-tune="${esc(a.id.slice(2))}">${tuneFields(a)}</div>` : ""}
     <div class="pick-detail"${detOpen ? "" : " hidden"}>
-      <p><b>買：</b><span class="rule-buy">${esc(a.rule.entry)}</span></p><p><b>賣：</b><span class="rule-sell">${esc(a.rule.exit)}</span></p>${a.note ? `<p>${esc(a.note)}</p>` : ""}${a.hold ? `<p>${esc(a.hold)}</p>` : ""}
+      <p><b>${buy}：</b><span class="rule-buy">${esc(a.rule.entry)}</span></p><p><b>${sell}：</b><span class="rule-sell">${esc(a.rule.exit)}</span></p>${a.note ? `<p>${esc(a.note)}</p>` : ""}${a.hold ? `<p>${esc(a.hold)}</p>` : ""}
     </div>
   </div>`;
 }
@@ -669,7 +701,8 @@ function updateGroupCounts() { // 各組已選幾套
 }
 function renderPicks() {
   const toItem = (p) => ({id: "p:" + p.key, name: p.name, summary: p.summary, rule: p.tune ? tuneRule(p, tuneOf(p)) : p.rule, note: p.note,
-    days: `過去每筆約抱 ${p.hold.median} 個交易日，賺錢的單約抱 ${p.hold.win_median} 天`, hold: holdText(p, meta.hold_scope), ...(p.tune ? {tune: p.tune, values: tuneOf(p)} : {})});
+    days: `過去每筆約抱 ${p.hold.median} 個交易日，賺錢的單約抱 ${p.hold.win_median} 天`, hold: holdText(p, meta.hold_scope), ...(p.tune ? {tune: p.tune, values: tuneOf(p)} : {}),
+    regime: p.regime, short: isShort(p)});
   const cItems = customs.map((c) => ({id: "c:" + c.name, name: c.name, rule: customRule(c), custom: true}));
   const valid = new Set(meta.presets.map((p) => "p:" + p.key).concat(cItems.map((c) => c.id)));
   chosen = chosen.filter((id) => valid.has(id));
@@ -680,6 +713,31 @@ function renderPicks() {
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
   updateGroupCounts();
   advState();
+  regimeState();
+}
+// 選的這檔目前是空頭排列：策略清單上方加一行提示，標亮「空頭時用」那幾套、展開它們所在的組；多頭或盤整就不顯示。清單順序不變
+const regimeSeen = {}; // 跑過回放的股票：結果裡的盤勢（本機版沒有快取的股票靠這個）
+let regimeKey = "";
+function stockRegime() {
+  const q = $("#sym").value.trim(), hit = q ? findStocks(q) : [], st = hit.length === 1 ? hit[0] : null;
+  return (st && st.regime) || regimeSeen[st ? st.symbol : q.toUpperCase()] || null;
+}
+function regimeState() {
+  const box = $("#regimeHint");
+  if (!box || !meta) return;
+  const r = stockRegime(), text = regimeHint(r), key = text && $("#sym").value.trim().toUpperCase() + r.date;
+  box.hidden = !text;
+  box.textContent = text;
+  document.querySelectorAll("#picks .pick.rg-bear").forEach((x) => x.classList.toggle("hl", !!text));
+  if (!text || key === regimeKey) { regimeKey = key; return; }
+  regimeKey = key; // 換到一檔空頭排列的股票時才展開一次，使用者之後自己收合就不再打開
+  for (const g of groupPresets(meta)) {
+    if (!g.items.some((p) => p.regime === "bear")) continue;
+    openGroups[g.key] = true;
+    const b = $(`#picks [data-grp="${g.key}"]`), list = $(`#grp-${g.key}`);
+    if (b) b.setAttribute("aria-expanded", "true");
+    if (list) list.hidden = false;
+  }
 }
 $("#picks").addEventListener("change", (ev) => {
   if (ev.target.type !== "checkbox") return;
@@ -769,7 +827,7 @@ function readEditor() {
     const t = meta[row.dataset.kind].find((x) => x.type === row.dataset.type), r = readCond(row, t), o = r.o;
     err = err || r.err;
     if (t.type === "ma_golden" && o.fast >= o.slow) err = err || "均線金叉的短均線天數要小於長均線";
-    if (t.type === "ma_stack" && !(o.a < o.b && o.b < o.c)) err = err || "均線多頭的天數要由短到長";
+    if (t.type === "ma_stack" && !(o.a < o.b && o.b < o.c)) err = err || "均線排列的天數要由短到長";
     c[row.dataset.kind].push(o);
   });
   if (!c.entry.length) err = err || "至少要選一個買進條件";
@@ -995,6 +1053,7 @@ function renderChips() {
   markChip();
   showDates();
   advState();
+  regimeState();
 }
 function showDates() {
   const list = catalogStocks(meta), q = $("#sym").value.trim(), hit = findStocks(q), s = hit.length === 1 ? hit[0] : null, p = $("#symNote");
@@ -1125,6 +1184,7 @@ const activeBar = () => hover != null ? hover : pinned;
 function startPlayer(d) {
   clearEntries();
   D = d; C = d.bars.context; N = d.bars.t.length - C;
+  if (d.regime && d.end === d.latest) regimeSeen[String(d.symbol).toUpperCase()] = d.regime; // 設定頁的空頭提示用（只記到最新資料日的）
   shown = d.strategies.map(() => true);
   solo = null; focus = 0; revealed = false; hover = null; pinned = null; pinnedTrade = null; touchStart = null; logN = -1; hadHl = false; part = "full"; liveStatsKey = "";
   expandedRes.clear();
@@ -1658,7 +1718,8 @@ function paintCards() {
   const c = D.bars.c[C + cur];
   D.strategies.forEach((s, k) => {
     const t = tradeAt(s);
-    put(cardEls[k], t ? `持倉 ${pct(c / t.in_px - 1)}` : s.pend[cur] === "b" ? "空手，明天買" : "空手", !!t, s.equity[cur]);
+    const sh = isShort(s);
+    put(cardEls[k], t ? (sh ? `空單 ${pct(1 - c / t.in_px)}` : `持倉 ${pct(c / t.in_px - 1)}`) : s.pend[cur] === "b" ? (sh ? "空手，明天放空" : "空手，明天買") : "空手", !!t, s.equity[cur]);
   });
   put(cardEls[D.strategies.length], cur > 0 ? "持倉" : "明天買", cur > 0, D.buy_hold.equity[cur]);
 }
@@ -1688,6 +1749,7 @@ function paintLegend() {
     + (one ? '<span><span class="bd mbuy">買</span> 買進</span><span><span class="bd msell">賣</span> 賣出</span>'
       : '<span><span class="bd grey">1</span> 買進<span class="pos-note">（K 線下方）</span></span><span><span class="bd hollow">1</span> 賣出<span class="pos-note">（K 線上方）</span></span>')
     + (markMode === "signals" ? '<span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span>' : "")
+    + (D.strategies.some(isShort) ? `<span>標「放空」的策略：${one ? "「買」是放空、「賣」是回補" : "實心是放空、空心是回補"}</span>` : "")
     + "<span>虛線是停損價</span><span>綠漲紅跌</span>";
 }
 function setMarks(v) {
@@ -1697,10 +1759,12 @@ function setMarks(v) {
 }
 $("#marks").onclick = (ev) => { const b = ev.target.closest("button"); if (b) setMarks(b.dataset.v); };
 const TAG = {buy: '<span class="tag buy">買進</span>', sell: '<span class="tag sell">賣出</span>'};
+const TAG_SHORT = {buy: '<span class="tag sell">放空</span>', sell: '<span class="tag buy">回補</span>'}; // 放空：進場是賣、出場是買
+const tagOf = (k) => isShort(D.strategies[k]) ? TAG_SHORT : TAG;
 function logItem(ev) {
-  const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:${COLORS[ev.k]}"`;
+  const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:${COLORS[ev.k]}"`, TAG = tagOf(ev.k);
   if (ev.buy) return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} ${TAG.buy} ${price(t.in_px)}</span><br><span class="w">${fmt(t.shares, 0)} 股，${d[C + t.sig_in].slice(5)} 收盤出現訊號</span></span><span></span></li>`;
-  const why = t.intraday ? `${t.reason}，當天盤中賣` : `${t.reason}，${d[C + t.sig_out].slice(5)} 收盤決定`;
+  const why = t.intraday ? `${t.reason}，當天盤中${isShort(D.strategies[ev.k]) ? "回補" : "賣"}` : `${t.reason}，${d[C + t.sig_out].slice(5)} 收盤決定`;
   return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} ${TAG.sell} ${price(t.out_px)}</span><br><span class="w">${esc(why)}</span></span><span class="r num ${cls(t.ret)}">${pct(t.ret)}</span></li>`;
 }
 function paintLog() {
@@ -1733,10 +1797,19 @@ function evidence(a, side) {
 }
 function formatAction(a) {
   if (a.kind === "flat") return `<span class="ktip-st">空手</span>`;
+  if (isShort(D.strategies[a.k])) return formatShort(a);
   if (a.kind === "buy") return `${TAG.buy} <span class="ktip-dt">開盤買進 <b>${price(a.inPx)}</b></span>${evidence(a, "buy")}`;
   if (a.kind === "hold") return `<span class="ktip-st hold">持有中</span> <span class="ktip-dt">${a.inDate} 買進 <b>${price(a.inPx)}</b>，未實現 <b class="${cls(a.ret)}">${pct(a.ret)}</b>，持有 ${a.days} 天</span>`;
   if (a.kind === "sell") return `${TAG.sell} <span class="ktip-dt">賣出價 <b>${price(a.outPx)}</b>（${esc(a.reason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>${evidence(a, "sell")}`;
   return `${TAG.buy} <span class="ktip-dt">開盤買進 <b>${price(a.inPx)}</b></span>${evidence(a, "buy")}${TAG.sell} <span class="ktip-dt">同日賣出 <b>${price(a.outPx)}</b>（${esc(a.sellReason)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>${evidence(a, "sell")}`;
+}
+function formatShort(a) { // 放空：股價跌是賺
+  const T = TAG_SHORT, open = `${T.buy} <span class="ktip-dt">開盤放空 <b>${price(a.inPx)}</b></span>${evidence(a, "buy")}`;
+  const cover = (why) => `${T.sell} <span class="ktip-dt">回補價 <b>${price(a.outPx)}</b>（${esc(why)}），損益 <b class="${cls(a.ret)}">${pct(a.ret)}</b></span>${evidence(a, "sell")}`;
+  if (a.kind === "buy") return open;
+  if (a.kind === "hold") return `<span class="ktip-st hold">空單</span> <span class="ktip-dt">${a.inDate} 放空 <b>${price(a.inPx)}</b>，未實現 <b class="${cls(a.ret)}">${pct(a.ret)}</b>，持有 ${a.days} 天</span>`;
+  if (a.kind === "sell") return cover(a.reason);
+  return open + cover(a.sellReason);
 }
 const traded = (r) => r.actions.some((a) => a.kind !== "hold" && a.kind !== "flat") ? 1 : 0; // 當天有買賣的策略排前面
 function positionTip() {
@@ -1810,16 +1883,17 @@ const VALUE = {...ADV_VALUE, k: (v) => "K " + fmt(v, 1), d: (v) => "D " + fmt(v,
 const uses = (c) => c.uses.map((u) => { const v = D.series[u][C + cur]; return VALUE[u] ? VALUE[u](v) : `${u.slice(2)} 日線 ${price(v)}`; }).join("、");
 const used = (c) => c.label === FLOOR && D.strategies[focus].floor && D.strategies[focus].floor[cur] != null ? `（${price(D.strategies[focus].floor[cur])}）` : c.uses.length ? `（${uses(c)}）` : "";
 let sayKey = "";
+const words = (s) => isShort(s) ? {buy: "放空", sell: "回補", b: "放空", s: "回補"} : {buy: "買進", sell: "賣出", b: "買", s: "賣"};
 const sayMore = () => { const t = $("#sayText"); $(".say").classList.toggle("more", t.scrollHeight - t.scrollTop - t.clientHeight > 4); }; // 說明放不下時提示可以捲
 $("#sayText").onscroll = sayMore;
 function paintSay() {
   if (solo == null && D.strategies.length > 1) { // 全部：每套一行現況，不逐項列條件
     const now = D.strategies.map((s, k) => {
-      const t = tradeAt(s), a = [];
-      if (s.trades.some((x) => x.out === cur && !x.open)) a.push("今天賣出");
-      if (s.trades.some((x) => x.in === cur)) a.push("今天買進");
-      a.push(t ? `持有中 ${pct(D.bars.c[C + cur] / t.in_px - 1)}` : "空手");
-      if (s.pend[cur] !== ".") a.push(`${cur === N - 1 ? "下一個開盤" : "明天開盤"}${s.pend[cur] === "b" ? "買" : "賣"}`);
+      const t = tradeAt(s), a = [], w = words(s);
+      if (s.trades.some((x) => x.out === cur && !x.open)) a.push("今天" + w.sell);
+      if (s.trades.some((x) => x.in === cur)) a.push("今天" + w.buy);
+      a.push(t ? (isShort(s) ? `空單 ${pct(1 - D.bars.c[C + cur] / t.in_px)}` : `持有中 ${pct(D.bars.c[C + cur] / t.in_px - 1)}`) : "空手");
+      if (s.pend[cur] !== ".") a.push(`${cur === N - 1 ? "下一個開盤" : "明天開盤"}${s.pend[cur] === "b" ? w.b : w.s}`);
       return `<span>${badge(k)} <b>${esc(s.name)}</b> ${a.join("，")}</span>`;
     }).join("");
     const html = `<div class="now">${now}</div>`;
@@ -1827,51 +1901,57 @@ function paintSay() {
     return;
   }
   const s = D.strategies[focus], t = tradeAt(s), i = cur, out = [], end = i === N - 1;
-  const bought = s.trades.find((x) => x.in === i), sold = s.trades.find((x) => x.out === i && !x.open);
-  if (sold) {
+  const bought = s.trades.find((x) => x.in === i), sold = s.trades.find((x) => x.out === i && !x.open), sh = isShort(s);
+  if (sold && sh) {
+    const r = `這筆${sold.pnl > 0 ? "賺" : "賠"} ${pct(Math.abs(sold.ret)).replace("+", "")}`;
+    if (sold.intraday && sold.gap) out.push(`今天開盤就漲過停損價，用開盤價 ${price(sold.out_px)} 回補，${r}。`);
+    else if (sold.intraday) out.push(`今天盤中碰到${sold.reason}價，用 ${price(sold.out_px)} 回補，${r}。`);
+    else out.push(`昨天收盤決定回補（${esc(sold.reason)}），今天開盤以 ${price(sold.out_px)} 成交，${r}。`);
+  } else if (sold) {
     const r = `這筆${sold.pnl > 0 ? "賺" : "賠"} ${pct(Math.abs(sold.ret)).replace("+", "")}`;
     if (sold.target) out.push(`今天盤中碰到 20 日線，用 ${price(sold.out_px)} 賣出，${r}。`);
     else if (sold.intraday && sold.gap) out.push(`今天開盤就跌破停損價，用開盤價 ${price(sold.out_px)} 賣出，${r}。`);
     else if (sold.intraday) out.push(`今天盤中碰到${sold.reason}價，用 ${price(sold.out_px)} 賣出，${r}。`);
     else out.push(`昨天收盤決定賣出（${esc(sold.reason)}），今天開盤以 ${price(sold.out_px)} 成交，${r}。`);
   }
-  if (bought) out.push(`昨天收盤決定買進，今天開盤以 ${price(bought.in_px)} 成交 ${fmt(bought.shares, 0)} 股。`);
+  if (bought) out.push(`昨天收盤決定${sh ? "放空" : "買進"}，今天開盤以 ${price(bought.in_px)} 成交 ${fmt(bought.shares, 0)} 股。`);
   const next = end ? "資料到今天為止，接下來會在下一個開盤" : "明天開盤";
   let conds = "";
   if (t) {
     const hit = s.exit.filter((c) => c.flags[i] === "1").map((c) => c.label);
     if (s.pend[i] === "s") {
-      const viaStop = s.stop[i] != null && D.bars.l[C + i] <= s.stop[i];
+      const viaStop = s.stop[i] != null && (sh ? D.bars.h[C + i] >= s.stop[i] : D.bars.l[C + i] <= s.stop[i]);
       if (viaStop) hit.push(`盤中碰到停損價 ${price(s.stop[i])}`);
-      out.push(`<b>${esc(hit.join("，而且"))}，${next}賣出。</b>`);
+      out.push(`<b>${esc(hit.join("，而且"))}，${next}${sh ? "回補" : "賣出"}。</b>`);
     } else {
-      if (!bought) out.push(`持有中，從買進價算 ${pct(D.bars.c[C + i] / t.in_px - 1)}。`);
+      if (!bought) out.push(sh ? `空單，從放空價算 ${pct(1 - D.bars.c[C + i] / t.in_px)}。` : `持有中，從買進價算 ${pct(D.bars.c[C + i] / t.in_px - 1)}。`);
       const w = s.exit.map((c) => `${esc(c.label)}${used(c)}`);
       if (s.target) w.unshift(`盤中碰到 20 日線 ${price(D.series.ma20[C + i])}`);
       if (s.stop[i] != null) w.push(`碰到停損價 ${price(nextStop(s, t))}`);
-      out.push(`賣出條件還沒出現，繼續抱。接下來看${w.join("，或")}。`);
+      out.push(`${sh ? "回補條件還沒出現，空單續抱" : "賣出條件還沒出現，繼續抱"}。接下來看${w.join("，或")}。`);
     }
   } else {
     const yes = s.entry.filter((c) => c.flags[i] === "1").length, ready = s.logic === "all" ? yes === s.entry.length : yes > 0;
-    if (s.pend[i] === "b") out.push(`<b>${s.logic === "all" ? "買進條件都成立" : "有買進條件成立"}，${next}買進。</b>`);
-    else out.push(`空手等待。${s.filter && ready ? "策略的買進條件成立，但進階篩選沒過。" : s.entry.length === 1 ? "買進條件還沒出現。" : s.logic === "all" ? `${s.entry.length} 個條件要同時成立，現在有 ${yes} 個。` : `${s.entry.length} 個條件只要一個成立就買，現在都沒有。`}`);
+    if (s.pend[i] === "b") out.push(`<b>${s.logic === "all" ? (sh ? "放空條件都成立" : "買進條件都成立") : "有買進條件成立"}，${next}${sh ? "放空" : "買進"}。</b>`);
+    else out.push(`空手等待。${s.filter && ready ? "策略的買進條件成立，但進階篩選沒過。" : s.entry.length === 1 ? (sh ? "放空條件還沒出現。" : "買進條件還沒出現。") : s.logic === "all" ? `${s.entry.length} 個條件要同時成立，現在有 ${yes} 個。` : `${s.entry.length} 個條件只要一個成立就買，現在都沒有。`}`);
     const F = s.filter, pass = F && F.conds.filter((c) => c.flags[i] === "1").length;
     if (F && s.pend[i] !== "b") out.push(`進階篩選 ${F.conds.length} 項${F.conds.length > 1 ? F.logic === "all" ? "要全部成立" : "要有一項成立" : ""}，現在有 ${pass} 項成立。`);
     conds = s.entry.concat(F ? F.conds : []).map((c) => { const y = c.flags[i] === "1"; return `<span class="c${y ? " y" : ""}">${y ? "✓" : "✗"} ${esc(c.label)}${used(c)}</span>`; }).join("");
   }
   const oth = D.strategies.map((o, k) => {
     if (k === focus) return "";
-    const a = [];
-    if (o.trades.some((x) => x.out === i && !x.open)) a.push("今天賣出");
-    if (o.trades.some((x) => x.in === i)) a.push("今天買進");
-    if (o.pend[i] === "b") a.push("明天開盤買");
-    if (o.pend[i] === "s") a.push("明天開盤賣");
+    const a = [], w = words(o);
+    if (o.trades.some((x) => x.out === i && !x.open)) a.push("今天" + w.sell);
+    if (o.trades.some((x) => x.in === i)) a.push("今天" + w.buy);
+    if (o.pend[i] === "b") a.push("明天開盤" + w.b);
+    if (o.pend[i] === "s") a.push("明天開盤" + w.s);
     return a.length ? `${k + 1} ${esc(o.name)} ${a.join("、")}` : "";
   }).filter(Boolean);
   const html = `<div>${badge(focus)} <b>${esc(s.name)}</b>　${out.join("")}</div>${conds ? `<div>${conds}</div>` : ""}${oth.length ? `<div class="others">其他：${oth.join("；")}</div>` : ""}`;
   if (html !== sayKey) { $("#sayText").innerHTML = sayKey = html; sayMore(); }
 }
 function nextStop(s, t) { // 明天生效的停損價：移動停利要算進今天的最高價
+  if (isShort(s)) return t.in_px * (1 + s.stop_loss); // 放空：停損在放空價上方
   let p = s.stop_loss > 0 ? t.in_px * (1 - s.stop_loss) : -Infinity;
   if (s.trailing > 0) { let pk = t.in_px; for (let i = t.in; i <= cur; i++) pk = Math.max(pk, D.bars.h[C + i]); p = Math.max(p, pk * (1 - s.trailing)); }
   return p;
@@ -1905,42 +1985,54 @@ function detailPanel(row, b) {
       <div><dt>前半段總報酬</dt><dd>${h1Str}</dd></div>
       <div><dt>後半段總報酬</dt><dd>${h2Str}</dd></div>
     </dl>
-    ${s ? `<p class="res-det-rule"><b>買：</b>${esc(s.rule.entry)}<br><b>賣：</b>${esc(s.rule.exit)}</p>` : ""}
+    ${s ? `<p class="res-det-rule"><b>${isShort(s) ? "放空" : "買"}：</b>${esc(s.rule.entry)}<br><b>${isShort(s) ? "回補" : "賣"}：</b>${esc(s.rule.exit)}</p>` : ""}
     <div class="res-det-foot">
       <span class="hint">前後半段從 ${D.split_date} 切開重算。</span>
       ${s ? `<button type="button" class="btn sm" data-trades="${row.k}">查看進出明細（${s.trades.length} 筆）</button>` : ""}
     </div>
   </div>`;
 }
+const shortCost = (d) => d.market === "tw" ? `放空：放空賣出時另收借券費 ${Math.round((d.costs.borrow_rate || 0) * 1e6) / 1e4}%（融券手續費的通行值），證交稅在放空賣出時繳，回補只收手續費；未計融券保證金利息、強制回補與標借。只是回測，不會下單。`
+  : "放空：外股以 0 成本估算，未計借券費、保證金利息與強制回補。只是回測，不會下單。";
 function nowBox(d) {
   const x = flatNow(d);
   if (!x) return "";
   if (x.stale) return `<section class="nowbox"><h3>現在空手的話</h3><p class="hint">這次只回放到 ${x.end}，不是最新資料日（${x.latest}），所以不判斷現在有沒有訊號。把結束日改成 ${x.latest} 再跑一次就會顯示。</p></section>`;
   const off = d.advanced && d.advanced.dropped.length ? `<p class="hint">這檔用不到的進階選項沒有套用，上面的判斷也沒有算進去。</p>` : "";
-  const li = x.rows.map((r) => {
-    const [c, say, lead] = r.signal ? ["yes", "有買進訊號，照規則下一個交易日開盤買", "成立的條件"] : r.signal === null ? ["unk", "資料不足，無法判斷", "沒成立或缺資料"] : ["no", "沒有訊號", r.either ? "還差（同一組裡有一項成立就可以）" : "還差"];
-    return `<li class="${c}">${badge(r.k)}<div><p class="nw"><strong>${esc(r.name)}</strong><b>${say}</b></p>
-      ${r.items.length ? `<p class="why">${lead}：${r.items.map((i) => esc(i.text)).join("；")}</p>` : ""}${r.held ? `<p class="why">回放裡：${r.held} 已經買進，還抱著</p>` : ""}</div></li>`;
-  }).join("");
+  const item = (r) => {
+    const sh = isShort(d.strategies[r.k]), [c, say, lead] = r.signal ? ["yes", sh ? "有放空訊號，照規則下一個交易日開盤放空" : "有買進訊號，照規則下一個交易日開盤買", "成立的條件"]
+      : r.signal === null ? ["unk", "資料不足，無法判斷", "沒成立或缺資料"] : ["no", "沒有訊號", r.either ? "還差（同一組裡有一項成立就可以）" : "還差"];
+    return `<li class="${c}">${badge(r.k)}<div><p class="nw"><strong>${esc(r.name)}${sh ? '<span class="rtag short">放空</span>' : ""}</strong><b>${say}</b></p>
+      ${r.items.length ? `<p class="why">${lead}：${r.items.map((i) => esc(i.text)).join("；")}</p>` : ""}${r.held ? `<p class="why">回放裡：${r.held} 已經${sh ? "放空，還沒回補" : "買進，還抱著"}</p>` : ""}</div></li>`;
+  };
+  // 多頭時用、都適用的為主；空頭時用的另外列成參考（只選了空頭時用的就照常列）
+  const cls_ = d.strategies.map((s) => stratRegime(meta, s)), main = x.rows.filter((r) => cls_[r.k] !== "bear"), bear = x.rows.filter((r) => cls_[r.k] === "bear");
+  const split = main.length && bear.length, rg = d.regime && d.regime.state ? `<p class="hint">目前盤勢：${esc(regimeText(d.regime))}。</p>` : "";
+  const refHead = split ? `<h4>空頭時用（參考）</h4><p class="hint">${d.regime && d.regime.state === "bear" ? "依目前盤勢（空頭排列）列出，" : `目前不是空頭排列，這組通常要等空頭排列才派得上用場，`}標「放空」的是放空：股價跌才賺。</p>` : "";
   return `<section class="nowbox"><h3>現在空手的話</h3>
-    <p class="hint">用 ${x.date} 收盤的資料判斷，假設手上沒有股票、從現在才開始。上面的回放是從 ${x.start} 就開始，可能早就買了。</p>
-    <ul>${li}</ul>${off}<p class="hint">只是規則判斷，不是建議。</p></section>`;
+    <p class="hint">用 ${x.date} 收盤的資料判斷，假設手上沒有股票、從現在才開始。上面的回放是從 ${x.start} 就開始，可能早就買了。</p>${rg}
+    <ul>${(split ? main : x.rows).map(item).join("")}</ul>${split ? `${refHead}<ul>${bear.map(item).join("")}</ul>` : ""}${off}<p class="hint">只是規則判斷，不是建議${d.strategies.some(isShort) ? "；放空只是回測，不會下單" : ""}。</p></section>`;
 }
 function renderResult() {
   const M = D.metrics[part], names = D.strategies.map((s) => s.name), b = M.buy_hold;
-  const best = bestStrategySummary(M, names, meta.few_trades), rows = rankResultRows(M, names);
+  const classes = D.strategies.map((s) => stratRegime(meta, s)), split = bestSplit(M, names, classes, meta.few_trades), best = split.main, rows = rankResultRows(M, names);
+  const shortTag = (k) => k >= 0 && isShort(D.strategies[k]) ? '<span class="rtag short">放空</span>' : "";
   const few = M.strategies.map((m, k) => m.few_trades ? `${names[k]} ${m.trades} 筆` : null).filter(Boolean);
   const c = D.costs, p2 = (x) => `${Math.round(x * 1e6) / 1e4}%`, mi = mkInfo(D.market);
   const cost = D.market === "tw"
     ? `台股（${D.currency}）：手續費 ${p2(c.fee_rate)}（每次最低 ${c.min_fee} 元），賣出證交稅 ${p2(c.sell_tax_rate)}${c.is_etf ? "（ETF）" : ""}`
     : `${mi.name}（${D.currency}）：手續費 ${p2(c.fee_rate)}，賣出稅費 ${p2(c.sell_tax_rate)}（外股以 0 費率估算，未計實際券商費、換匯與當地稅費）`;
   const summaryHtml = best
-    ? `<div class="best-summary" role="status"><p class="verdict">這次最賺：${badge(best.k)} <strong>${esc(best.name)}</strong> 總報酬 <b class="num ${cls(best.m.total_return)}">${pct(best.m.total_return)}</b>（最大回撤 <span class="num">${pct(best.m.max_drawdown)}</span>），${esc(best.vsBh)}（買進持有 <span class="num">${pct(b.total_return)}</span>，回撤 <span class="num">${pct(b.max_drawdown)}</span>）${best.few ? `<span class="few-note">；僅 ${best.m.trades} 筆交易，樣本數偏少</span>` : ""}。</p></div>`
+    ? `<div class="best-summary" role="status"><p class="verdict">這次最賺${split.ref ? "（多頭時用、都適用的策略裡）" : ""}：${badge(best.k)} <strong>${esc(best.name)}</strong>${shortTag(best.k)} 總報酬 <b class="num ${cls(best.m.total_return)}">${pct(best.m.total_return)}</b>（最大回撤 <span class="num">${pct(best.m.max_drawdown)}</span>），${esc(best.vsBh)}（買進持有 <span class="num">${pct(b.total_return)}</span>，回撤 <span class="num">${pct(b.max_drawdown)}</span>）${best.few ? `<span class="few-note">；僅 ${best.m.trades} 筆交易，樣本數偏少</span>` : ""}。</p>${split.ref ? refLine(split.ref) : ""}</div>`
     : "";
+  function refLine(r) { // 空頭時用的另列一行參考；依目前盤勢說明
+    const bear = D.regime && D.regime.state === "bear";
+    return `<p class="verdict ref">空頭時用（參考${bear ? `，目前空頭排列，${esc(D.regime.date)} 收盤` : "，目前不是空頭排列"}）：${badge(r.k)} <strong>${esc(r.name)}</strong>${shortTag(r.k)} 總報酬 <b class="num ${cls(r.m.total_return)}">${pct(r.m.total_return)}</b>（最大回撤 <span class="num">${pct(r.m.max_drawdown)}</span>）${r.few ? `<span class="few-note">；僅 ${r.m.trades} 筆交易</span>` : ""}${isShort(D.strategies[r.k]) ? "。放空是股價跌才賺" : ""}。</p>`;
+  }
   const bodyHtml = rows.map((row) => {
     const open = expandedRes.has(row.key), bd = row.isBh ? '<span class="bd grey">持</span>' : badge(row.k);
     return `<tr class="res-row${row.isBh ? " bh" : ""}${open ? " open" : ""}" data-row="${esc(row.key)}">
-        <th scope="row"><button type="button" class="res-tog" data-row="${esc(row.key)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span>${bd}<span class="rnm">${esc(row.name)}</span></button></th>
+        <th scope="row"><button type="button" class="res-tog" data-row="${esc(row.key)}" aria-expanded="${open}"><span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span>${bd}<span class="rnm">${esc(row.name)}${shortTag(row.k)}</span></button></th>
         <td class="col-ret num"><span class="ret-hero ${cls(row.m.total_return)}">${pct(row.m.total_return)}</span></td>
         <td class="col-dd num">${pct(row.m.max_drawdown)}</td>
         <td class="col-wr">${compactWinTrades(row.m)}</td>
@@ -1951,7 +2043,7 @@ function renderResult() {
     ${summaryHtml}
     <div class="rhead">${partSeg()}<p class="hint">依總報酬由高到低排序，點任一列展開詳細指標。${M.buy_hold.start} 到 ${M.buy_hold.end}。</p></div>
     <table class="res compact"><thead><tr><th scope="col">策略</th><th scope="col" class="col-ret">總報酬</th><th scope="col" class="col-dd">最大回撤</th><th scope="col" class="col-wr">勝率・次數</th></tr></thead><tbody>${bodyHtml}</tbody></table>
-    <p class="hint cost-line">${cost}，買進持有也照扣。</p>
+    <p class="hint cost-line">${cost}，買進持有也照扣。${D.strategies.some(isShort) ? esc(shortCost(D)) : ""}</p>
     ${nowBox(D)}
     <section id="entries" class="entries" aria-label="換不同進場點測試"></section>
     ${few.length ? `<p class="warnbox">樣本提醒：${esc(few.join("、"))} 少於 ${meta.few_trades} 筆交易，輸贏可能只是運氣，不能當成策略有效或無效的證據。</p>` : ""}
@@ -2099,6 +2191,7 @@ let redraw = null, batchD = null;
 function showBatch(d) {
   clearEntries();
   batchD = d; D = null; N = 0; part = "full";
+  d.rows.forEach((r) => { if (r.regime) regimeSeen[String(r.symbol).toUpperCase()] = r.regime; });
   $("#setup").hidden = true; $("#player").hidden = true; $("#result").hidden = false; $("#toSetup").hidden = false;
   renderBatch();
   window.scrollTo(0, 0);
@@ -2107,6 +2200,8 @@ function showBatch(d) {
 const trialBox = (d) => d.strategies.filter((s) => s.key === "bounce").map((s) => `<p class="warnbox">${esc(`${s.name.replace("（實驗）", "")}是${s.note.split("。").slice(0, 2).join("。").replace("實驗：", "實驗策略：")}。`)}</p>`).join("");
 function renderBatch() {
   const d = batchD, names = d.strategies.map((s) => s.name), S = d.summary[part], n = d.rows.length;
+  const sh = (k) => isShort(d.strategies[k]) ? '<span class="rtag short">放空</span>' : "", RG = {bull: "多頭", bear: "空頭", range: "盤整"};
+  const rg = (r) => r.regime && RG[r.regime.state] ? `<small>目前${RG[r.regime.state]}排列（${r.regime.date}）</small>`.replace("盤整排列", "盤整") : "";
   const cell = (m, b) => `<span class="${cls(m.total_return)}">${pct(m.total_return)}</span><small>${m.total_return > b.total_return ? "贏買進持有" : "輸買進持有"}，${m.trades} 筆，回撤 ${pct(m.max_drawdown, 0)}</small>`;
   const few = d.rows.reduce((a, r) => a + r.metrics[part].strategies.filter((m) => m.few_trades).length, 0);
   const best = S.strategies.filter((s) => s.avg_return > S.buy_hold.avg_return).length;
@@ -2117,13 +2212,14 @@ function renderBatch() {
     <div class="rhead">${partSeg()}<p class="hint">每檔各自用同樣本金計算，平均是 ${n} 檔的簡單平均，容易被漲最多的一檔拉高，請連中位數一起看。各檔上市時間不同，期間不一定一樣長。</p></div>
     <table class="res"><thead><tr><th scope="col">策略</th><th scope="col">平均總報酬</th><th scope="col">中位數</th><th scope="col">贏過買進持有</th><th scope="col">平均最大回撤</th><th scope="col">交易總數</th></tr></thead><tbody>
       <tr class="bh"><th scope="row"><span class="nmrow"><span class="bd grey">持</span>買進持有</span></th><td data-l="平均總報酬">${pct(S.buy_hold.avg_return)}</td><td data-l="中位數">${pct(S.buy_hold.median_return)}</td><td data-l="贏過買進持有">—</td><td data-l="平均最大回撤">${pct(S.buy_hold.avg_drawdown)}</td><td data-l="交易總數">—</td></tr>
-      ${S.strategies.map((s, k) => `<tr><th scope="row"><span class="nmrow">${badge(k)}${esc(names[k])}</span></th><td data-l="平均總報酬"><span class="${cls(s.avg_return)}">${pct(s.avg_return)}</span></td><td data-l="中位數"><span class="${cls(s.median_return)}">${pct(s.median_return)}</span></td><td data-l="贏過買進持有">${s.beat}／${s.n} 檔</td><td data-l="平均最大回撤">${pct(s.avg_drawdown)}</td><td data-l="交易總數">${s.trades} 筆</td></tr>`).join("")}
+      ${S.strategies.map((s, k) => `<tr><th scope="row"><span class="nmrow">${badge(k)}${esc(names[k])}${sh(k)}</span></th><td data-l="平均總報酬"><span class="${cls(s.avg_return)}">${pct(s.avg_return)}</span></td><td data-l="中位數"><span class="${cls(s.median_return)}">${pct(s.median_return)}</span></td><td data-l="贏過買進持有">${s.beat}／${s.n} 檔</td><td data-l="平均最大回撤">${pct(s.avg_drawdown)}</td><td data-l="交易總數">${s.trades} 筆</td></tr>`).join("")}
     </tbody></table>
     <h3>每一檔</h3>
-    <table class="res"><thead><tr><th scope="col">股票</th>${names.map((x, k) => `<th scope="col">${k + 1} ${esc(x)}</th>`).join("")}<th scope="col">買進持有</th></tr></thead><tbody>
-      ${d.rows.map((r) => { const M = r.metrics[part]; return `<tr><th scope="row">${esc([r.name, r.symbol].filter(Boolean).join(" "))}<small>${M.buy_hold.start} 到 ${M.buy_hold.end}</small>${r.notes.map((x) => `<small>${esc(x)}</small>`).join("")}<button type="button" class="btn sm" data-replay="${esc(r.symbol)}">看回放</button></th>
+    <table class="res"><thead><tr><th scope="col">股票</th>${names.map((x, k) => `<th scope="col">${k + 1} ${esc(x)}${sh(k)}</th>`).join("")}<th scope="col">買進持有</th></tr></thead><tbody>
+      ${d.rows.map((r) => { const M = r.metrics[part]; return `<tr><th scope="row">${esc([r.name, r.symbol].filter(Boolean).join(" "))}<small>${M.buy_hold.start} 到 ${M.buy_hold.end}</small>${rg(r)}${r.notes.map((x) => `<small>${esc(x)}</small>`).join("")}<button type="button" class="btn sm" data-replay="${esc(r.symbol)}">看回放</button></th>
         ${M.strategies.map((m, k) => `<td data-l="${k + 1} ${esc(names[k])}">${cell(m, M.buy_hold)}</td>`).join("")}<td data-l="買進持有">${pct(M.buy_hold.total_return)}<small>回撤 ${pct(M.buy_hold.max_drawdown, 0)}</small></td></tr>`; }).join("")}
     </tbody></table>
+    ${d.strategies.some(isShort) ? `<p class="hint">標「放空」的是放空：股價跌才賺。台股另加借券費 0.08%，外股未計借券費。只是回測，不會下單。</p>` : ""}
     ${trialBox(d)}<p class="warnbox">${few ? `樣本不足：${n * names.length} 組股票和策略裡，有 ${few} 組少於 ${meta.few_trades} 筆交易，單看一檔的輸贏可能只是運氣。` : ""}觀察清單是挑過的股票，平均報酬會比隨便挑高，不能當成以後的預期。</p>
     ${DEFS(meta.capital, "元（美股為美元）")}`;
   redraw = renderBatch;

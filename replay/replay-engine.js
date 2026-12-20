@@ -180,6 +180,10 @@ class Lab {
           const f = [a, b, d].map((m) => this.gt(C, m));
           return [(i) => f[0](i) && f[1](i) && f[2](i), keys, `收盤同時站上 ${ks.join("／")} 日線`];
         }
+        if (c.mode === "bear") {
+          const x = this.lt(a, b), y = this.lt(b, d);
+          return [(i) => x(i) && y(i), keys, `均線空頭排列（${c.a} 日線＜${c.b} 日線＜${c.c} 日線）`];
+        }
         const x = this.gt(a, b), y = this.gt(b, d);
         return [(i) => x(i) && y(i), keys, `均線多頭排列（${c.a} 日線＞${c.b} 日線＞${c.c} 日線）`];
       }
@@ -259,7 +263,7 @@ function params(kind, raw, table) {
     out[p.key] = v;
   }
   if (out.type === "ma_golden" && !(out.fast < out.slow)) fail("均線金叉的短均線天數要小於長均線");
-  if (out.type === "ma_stack" && !(out.a < out.b && out.b < out.c)) fail("均線多頭的天數要由短到長（短＜中＜長）");
+  if (out.type === "ma_stack" && !(out.a < out.b && out.b < out.c)) fail("均線排列的天數要由短到長（短＜中＜長）");
   return out;
 }
 function condList(kind, raw, table) {
@@ -365,6 +369,11 @@ const once = (sp) => !!sp.tune && sp.key.startsWith("drawdown"); // 同一段回
 function withRule(sp, E) { // 規則說明，同 replay.Spec.rule
   const z = new Float64Array(2).fill(1), lab = new Lab({t: ["", ""], o: z, h: z, l: z, c: z, v: z}, E), say = (c) => lab.rule(c)[2];
   const ex = sp.exit.map(say), how = "盤中碰到就當天賣";
+  if (sp.side === "short") { // 放空，同 replay.Spec.rule
+    ex.push(`停損：股價比放空價漲 ${num(round(sp.stop_loss * 100, 4))}%（盤中碰到就當天回補）`);
+    sp.rule = {entry: sp.entry.map(say).join("，且"), exit: ex.join("，或")};
+    return sp;
+  }
   if (sp.key === "bounce") ex.unshift(`盤中${E.bounce.reason}就賣（用前一天收盤算好的 ${E.bounce.ma} 日線）`);
   if (sp.stop_loss) ex.push(`停損 ${num(round(sp.stop_loss * 100, 4))}%（${how}）`);
   if (sp.trailing) ex.push(`從持有期間最高價回落 ${num(round(sp.trailing * 100, 4))}%（${how}）`);
@@ -461,6 +470,55 @@ function backtest(d, a, b, en, ex, K, capital, stopLoss, trailing, stopFill, rea
   }
   return {trades, equity, a, b, exposure: held / n};
 }
+// 放空，同 replay.run_short（只給「均線空頭放空」用）：股價跌是賺；停損＝盤中最高價碰到放空價 ×（1＋停損比例）就當天回補
+const shortCost = (K, v, borrow) => feeOf(K, v) + v * K.sell_tax_rate + v * borrow;
+function backtestShort(d, a, b, en, ex, K, capital, stopLoss, borrow, reason) {
+  const {o, h, c} = d, n = b - a, equity = new Float64Array(n), trades = [];
+  let cash = capital, shares = 0, cur = null, pending = "", why = "", held = 0;
+  const cover = (i, px, r) => {
+    const cost = feeOf(K, px * shares);
+    cash += (cur.inPx - px) * shares - cost;
+    Object.assign(cur, {out: i, outPx: px, outCost: cost, reason: r});
+    trades.push(cur);
+    shares = 0;
+    cur = null;
+  };
+  for (let i = 0; i < n; i++) {
+    const j = a + i;
+    if (pending === "buy" && shares === 0) {
+      const px = o[j];
+      let q = Math.floor(cash / (px * (1 + K.fee_rate * K.fee_discount)));
+      while (q > 0 && q * px + shortCost(K, q * px, borrow) > cash) q--;
+      if (q > 0) {
+        const cost = shortCost(K, q * px, borrow);
+        cash -= cost;
+        shares = q;
+        cur = {in: i, inPx: px, shares: q, inCost: cost, open: false};
+      }
+    } else if (pending === "sell" && shares > 0) cover(i, o[j], why || "策略出場");
+    pending = why = "";
+    if (shares > 0 && stopLoss > 0) {
+      const px = cur.inPx * (1 + stopLoss);
+      if (h[j] >= px) cover(i, Math.max(o[j], px), "停損");
+    }
+    if (shares > 0 && ex(j)) { pending = "sell"; why = reason(j); }
+    else if (shares === 0 && en(j)) pending = "buy";
+    if (shares > 0) held++;
+    equity[i] = shares > 0 ? cash + (cur.inPx - c[j]) * shares : cash;
+  }
+  if (shares > 0) {
+    const cost = feeOf(K, c[b - 1] * shares);
+    Object.assign(cur, {out: n - 1, outPx: c[b - 1], outCost: cost, reason: "期末未平倉（以收盤價計）", open: true});
+    trades.push(cur);
+    equity[n - 1] = cash + (cur.inPx - c[b - 1]) * shares - cost;
+  }
+  for (const t of trades) {
+    t.short = true;
+    t.pnl = (t.inPx - t.outPx) * t.shares - t.inCost - t.outCost;
+    t.ret = t.pnl / (t.inPx * t.shares + t.inCost);
+  }
+  return {trades, equity, a, b, exposure: held / n};
+}
 // 高點回落、爆量大跌：進場後要先站上 60 日線再跌破才賣；高點回落另外限制同一段回落只買一次。逐日換成這一段區間實際有效的訊號，規則同 replay.gated
 function gated(a, b, s) {
   if (!s.spec.tune) return s;
@@ -508,8 +566,10 @@ function gatedBounce(a, b, s) {
   return {...s, exit, floor, target, exitConds: [{...s.exitConds[0], flags: broke}, {...s.exitConds[1], flags: full}, ...more]};
 }
 const simulate = (d, a, b, raw, K, cap) => simulateGated(d, a, b, gated(a, b, raw), K, cap);
-const simulateGated = (d, a, b, s, K, cap) => backtest(d, a, b, (j) => s.entry[j], (j) => s.exit[j], K, cap, s.spec.stop_loss, s.spec.trailing, s.spec.stop_fill,
-  (j) => s.exitConds.filter((c) => c.flags[j]).map((c) => c.label).join("；") || "策略出場", s.target, s.rtol, s.bounceReason);
+const exitWhy = (s) => (j) => s.exitConds.filter((c) => c.flags[j]).map((c) => c.label).join("；") || "策略出場";
+const simulateGated = (d, a, b, s, K, cap) => s.spec.side === "short"
+  ? backtestShort(d, a, b, (j) => s.entry[j], (j) => s.exit[j], K, cap, s.spec.stop_loss, K.borrow || 0, exitWhy(s))
+  : backtest(d, a, b, (j) => s.entry[j], (j) => s.exit[j], K, cap, s.spec.stop_loss, s.spec.trailing, s.spec.stop_fill, exitWhy(s), s.target, s.rtol, s.bounceReason);
 const buyHold = (d, a, b, K, cap) => backtest(d, a, b, (j) => j === a, () => false, K, cap, 0, 0, "intraday", () => "");
 
 function underwater(eq, t, a) { // 最長套牢，規則同 replay.longest_underwater
@@ -541,8 +601,10 @@ function metricsOf(r, d, cap, meta) {
 function tradeRows(r, d, K, stopFill, targetReason) {
   return r.trades.map((t) => {
     const stop = t.reason === "停損" || t.reason === "移動停損", hit = t.reason === targetReason, intraday = hit || (stop && stopFill === "intraday"), v = t.outPx * t.shares;
-    return {in: t.in, sig_in: t.in - 1, in_px: t.inPx, shares: t.shares, in_fee: round(t.inCost, 4),
-      out: t.out, sig_out: t.open || intraday ? t.out : t.out - 1, out_px: t.outPx, out_fee: round(feeOf(K, v), 4), tax: round(v * K.sell_tax_rate, 4),
+    // 放空：進場（借券賣出）時繳證交稅和借券費，回補只收手續費；同 replay.trade_rows
+    const buy = t.inPx * t.shares, tax = (t.short ? buy : v) * K.sell_tax_rate, inFee = t.short ? feeOf(K, buy) : t.inCost;
+    return {in: t.in, sig_in: t.in - 1, in_px: t.inPx, shares: t.shares, in_fee: round(inFee, 4), ...(t.short ? {borrow: round(t.inCost - inFee - tax, 4)} : {}),
+      out: t.out, sig_out: t.open || intraday ? t.out : t.out - 1, out_px: t.outPx, out_fee: round(feeOf(K, v), 4), tax: round(tax, 4),
       reason: t.reason, stop, intraday, open: t.open, gap: intraday && t.out > t.in && t.outPx === d.o[r.a + t.out], pnl: round(t.pnl, 2), ret: round(t.ret, 6), ...(hit ? {target: true} : {})};
   });
 }
@@ -552,6 +614,13 @@ function dailyState(d, a, n, s, trades) { // 規則同 replay.daily_state
     const last = t.open || t.intraday ? t.out : t.out - 1;
     let peak = t.in_px;
     for (let i = t.in; i <= last; i++) {
+      if (sp.side === "short") { // 放空：停損在放空價上方，盤中最高價碰到就回補
+        const px = sp.stop_loss > 0 ? t.in_px * (1 + sp.stop_loss) : null;
+        stop[i] = px === null ? null : round(px, 4);
+        if (px !== null && d.h[a + i] >= px) hit[i] = 1;
+        held[i] = t.open || i < t.out ? 1 : 0;
+        continue;
+      }
       let px = sp.stop_loss > 0 ? t.in_px * (1 - sp.stop_loss) : null;
       if (sp.trailing > 0) { const tr = peak * (1 - sp.trailing); if (px === null || tr > px) px = tr; }
       stop[i] = px === null ? null : round(px, 4);
@@ -641,7 +710,7 @@ function prepareSymbol(full, st, specs, period, meta, use) { // 算訊號、決�
   if (lab.series.dd) notes.push(`歷史高點從 ${d.t[0]} 起的收盤價算起，更早的高點不在資料裡`);
   notes.push(...advancedNotes(adv, use.dropped, lab, a));
   const cols = sides(adv).map((c) => lab.series[advKey(c)]);
-  return {d, lab, sigs, a, n, notes, resultNotes, cap: capitalFor(meta, st.market), K: st.costs,
+  return {d, lab, sigs, a, n, notes, resultNotes, cap: capitalFor(meta, st.market), K: {...st.costs, borrow: E.short_borrow[st.market] || 0},
     ready: (i) => sigs.every((s) => s.ready[i]) && cols.every((x) => x[i] === x[i])};
 }
 function runSymbol(full, st, specs, period, meta, use) {
@@ -667,6 +736,11 @@ function runSymbol(full, st, specs, period, meta, use) {
 const list = (a, s, e, nd) => { const o = new Array(e - s); for (let i = s; i < e; i++) o[i - s] = Number.isFinite(a[i]) ? round(a[i], nd) : null; return o; };
 const flags = (f, a, n) => { let s = ""; for (let i = a; i < a + n; i++) s += f[i] ? "1" : "0"; return s; };
 const advPart = (asked, use) => asked ? {advanced: {...advLabels(use.adv), dropped: use.dropped}} : {};
+function regimeOf(lab, E) { // 最後一個已收盤日的盤勢，同 replay.regime_of／ma_state.regime
+  const i = lab.n - 1, v = E.regime_mas.map((m) => lab.ma(m)[i]), r = E.price_rtol, gt = (x, y) => x - y > Math.abs(y) * r, lt = (x, y) => y - x > Math.abs(y) * r;
+  const state = v.some((x) => x !== x) ? "" : gt(v[0], v[1]) && gt(v[1], v[2]) ? "bull" : lt(v[0], v[1]) && lt(v[1], v[2]) ? "bear" : "range";
+  return {state, date: lab.d.t[i], ma: v.map((x) => Number.isFinite(x) ? round(x, 4) : null)};
+}
 function flatSignal(s, lab) { // 假設現在空手，規則同 replay.flat_signal；s 是 gated 之前的訊號
   const i = lab.n - 1, known = (c) => c.flags[i] || c.uses.every((k) => lab.series[k][i] === lab.series[k][i]);
   if (!s.ready[i]) return null;
@@ -675,7 +749,7 @@ function flatSignal(s, lab) { // 假設現在空手，規則同 replay.flat_sign
   return (s.filterLogic === "all" ? s.filters.some((c) => known(c) && !c.flags[i]) : s.filters.every(known)) ? false : null;
 }
 function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 docs/replay.md
-  const r = runSymbol(full, st, specs, period, meta, use), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market), K = st.costs;
+  const r = runSymbol(full, st, specs, period, meta, use), {d, a, n, lab, K} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market);
   const mkMeta = marketMeta(meta, st.market);
   const ctx = Math.min(E.context_bars, a), s0 = a - ctx;
   const chartMa = Array.isArray(E.chart_ma) && E.chart_ma.includes(10) ? E.chart_ma : [5, 10, 20, 60].concat(Array.isArray(E.chart_ma) ? E.chart_ma : []);
@@ -689,6 +763,7 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
       if (locked.length) r.resultNotes.push(`「${sp.name}」有 ${locked.length} 筆在整天只有一個價的上漲日買進（${locked.slice(0, 5).join("、")}${locked.length > 5 ? "…" : ""}），可能是漲停鎖死，實際不一定買得到`);
     }
     return {key: sp.key, name: sp.name, logic: sp.logic, note: sp.note, rule: sp.rule, stop_fill: sp.stop_fill, stop_loss: sp.stop_loss, trailing: sp.trailing,
+      ...(sp.side === "short" ? {side: "short"} : {}),
       entry: s.entryConds.map(cond), exit: s.exitConds.map(cond), trades, equity: eq(res), ...dailyState(d, a, n, s, trades), now: flatSignal(raw, lab),
       ...(s.filters.length ? {filter: {logic: s.filterLogic, base: count(s.base, a), pass: count(s.entry, a), conds: s.filters.map(cond)}} : {}),
       ...(s.target ? {target: list(s.target, a, N, 4), floor: list(s.floor, a, N, 4)} : {}),
@@ -698,8 +773,9 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
   for (const k of Object.keys(lab.series)) series[k] = list(lab.series[k], s0, N, 4);
   return {format: 1, kind: "single", symbol: st.symbol, ticker: st.ticker, name: st.name, market: st.market, currency: mkMeta.currency,
     start: d.t[a], end: d.t[N - 1], latest: full.t[full.t.length - 1], split_date: d.t[a + r.mid], capital: cap,
-    costs: {fee_rate: K.fee_rate * K.fee_discount, min_fee: K.min_fee, sell_tax_rate: K.sell_tax_rate, is_etf: K.is_etf},
-    notes: r.notes, result_notes: r.resultNotes,
+    costs: {fee_rate: K.fee_rate * K.fee_discount, min_fee: K.min_fee, sell_tax_rate: K.sell_tax_rate, is_etf: K.is_etf,
+      ...(specs.some((s) => s.side === "short") ? {borrow_rate: K.borrow} : {})},
+    regime: regimeOf(lab, E), notes: r.notes, result_notes: r.resultNotes,
     bars: {tf: "1d", tz: mkMeta.tz, context: ctx, t: d.t.slice(s0), o: list(d.o, s0, N, 4), h: list(d.h, s0, N, 4),
       l: list(d.l, s0, N, 4), c: list(d.c, s0, N, 4), v: list(d.v, s0, N, 0), quotes: null},
     series, strategies, buy_hold: {equity: eq(r.bh.full), trades: tradeRows(r.bh.full, d, K, "intraday")}, metrics: r.metrics, ...advPart(asked, use)};
@@ -737,7 +813,7 @@ async function buildBatch(stocks, load, specs, period, meta, progress, asked, lo
     progress(`${k + 1}/${stocks.length}：${st.symbol} ${st.name}`.trimEnd());
     try {
       const full = await load(st), use = await usableAdvanced(asked, st, meta, loadExtra), t0 = Date.now(), r = runSymbol(full, st, specs, period, meta, use);
-      rows.push({symbol: st.symbol, name: st.name, ticker: st.ticker, start: r.d.t[r.a], end: r.d.t[r.a + r.n - 1],
+      rows.push({symbol: st.symbol, name: st.name, ticker: st.ticker, start: r.d.t[r.a], end: r.d.t[r.a + r.n - 1], regime: regimeOf(r.lab, meta.engine),
         notes: r.notes.concat(r.resultNotes, st.note ? [st.note] : []), metrics: r.metrics, ms: Date.now() - t0});
     } catch (e) { errors.push({symbol: st.symbol, name: st.name, error: friendly(e, st.symbol)}); } // 單檔失敗不影響其他檔
   }
@@ -751,7 +827,7 @@ async function buildBatch(stocks, load, specs, period, meta, progress, asked, lo
         n: ms.length, beat: ms.filter((m, i) => m.total_return > hold[i].total_return).length};
     }), buy_hold: {avg_return: avg(hold, "total_return"), median_return: med(hold), avg_drawdown: avg(hold, "max_drawdown")}};
   }
-  return {format: 1, kind: "batch", total: stocks.length, rows, errors, strategies: specs.map((s) => ({key: s.key, name: s.name, rule: s.rule, note: s.note})), summary,
+  return {format: 1, kind: "batch", total: stocks.length, rows, errors, strategies: specs.map((s) => ({key: s.key, name: s.name, rule: s.rule, note: s.note, ...(s.side === "short" ? {side: "short"} : {})})), summary,
     ...advPart(asked, {adv: asked, dropped: []})};
 }
 
