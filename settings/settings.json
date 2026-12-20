@@ -1,16 +1,16 @@
 {
  "where": "cloud",
- "at": "2026-12-20T19:57:07+08:00",
+ "at": "2026-12-21T00:40:42+08:00",
  "sources": [
   {
    "key": "twse",
    "name": "證交所",
-   "requests": 112,
-   "ok": 112,
+   "requests": 10,
+   "ok": 10,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-20T19:56:47+08:00",
+   "last_at": "2026-12-21T00:40:03+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -18,12 +18,12 @@
   {
    "key": "tpex",
    "name": "櫃買中心",
-   "requests": 7,
-   "ok": 6,
-   "fail": 1,
+   "requests": 1,
+   "ok": 1,
+   "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-20T15:52:59+08:00",
+   "last_at": "2026-12-21T00:40:03+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -31,12 +31,12 @@
   {
    "key": "taifex",
    "name": "期交所",
-   "requests": 215,
-   "ok": 214,
-   "fail": 1,
+   "requests": 5,
+   "ok": 5,
+   "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-20T19:56:34+08:00",
+   "last_at": "2026-12-21T00:39:47+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -44,8 +44,8 @@
   {
    "key": "tip",
    "name": "臺灣指數公司",
-   "requests": 1,
-   "ok": 1,
+   "requests": 0,
+   "ok": 0,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
@@ -77,90 +77,18 @@
  },
  "list": {
   "label": "台灣 50＋中型 100",
-  "effective": "2026-09-21",
-  "announced": "2026-09-04",
-  "as_of": "2026-09-30",
+  "effective": "2026-12-21",
+  "announced": "2026-12-04",
+  "as_of": null,
   "fetched": "2026-12-20",
   "count": 150,
   "sources": [
    {
-    "name": "富時羅素 FTSE TWSE Taiwan 50 成分股與權重（資料日 2026-09-30）",
-    "url": "https://research.ftserussell.com/analytics/factsheets/Home/DownloadConstituentsWeights/?indexdetails=TW50"
-   },
-   {
-    "name": "富時羅素 FTSE TWSE Taiwan Mid-Cap 100 成分股與權重（資料日 2026-09-30）",
-    "url": "https://research.ftserussell.com/analytics/factsheets/Home/DownloadConstituentsWeights/?indexdetails=TW100"
-   },
-   {
-    "name": "臺灣指數公司公告 2026-09-04",
-    "url": "https://taiwanindex.com.tw/news/450"
-   },
-   {
-    "name": "核對用：MoneyDJ 元大台灣50 持股明細（2026-11-30）",
-    "url": "https://www.moneydj.com/ETF/X/Basic/Basic0007a.xdjhtm?etfid=0050.TW"
-   },
-   {
-    "name": "核對用：MoneyDJ 元大中型100 持股明細（2026-11-30）",
-    "url": "https://www.moneydj.com/ETF/X/Basic/Basic0007a.xdjhtm?etfid=0051.TW"
+    "name": "臺灣指數公司公告 2026-12-04（證交所與富時合編指數定期審核結果）",
+    "url": "https://taiwanindex.com.tw/news/469"
    }
   ],
-  "next": {
-   "effective": "2026-12-21",
-   "changes": {
-    "tw50": {
-     "add": [
-      [
-       "1301",
-       "台塑"
-      ]
-     ],
-     "remove": [
-      [
-       "2449",
-       "京元電子"
-      ]
-     ]
-    },
-    "mid100": {
-     "add": [
-      [
-       "2466",
-       "冠西電"
-      ],
-      [
-       "3406",
-       "玉晶光"
-      ],
-      [
-       "2449",
-       "京元電子"
-      ],
-      [
-       "2855",
-       "統一證"
-      ]
-     ],
-     "remove": [
-      [
-       "2467",
-       "志聖"
-      ],
-      [
-       "1301",
-       "台塑"
-      ],
-      [
-       "7610",
-       "聯友金屬-創"
-      ],
-      [
-       "6949",
-       "沛爾*-創"
-      ]
-     ]
-    }
-   }
-  },
+  "next": null,
   "checked_at": "2026-12-20T15:53:38+08:00",
   "notes": [],
   "bias": "這是目前的成分股名單。用它回測過去會有倖存者偏差：後來變大的公司才會在名單裡，被剔除或下市的不在，結果通常偏好。"

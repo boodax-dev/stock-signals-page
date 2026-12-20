@@ -430,6 +430,10 @@
      "step": 1,
      "choices": [
       [
+       "30",
+       "30%"
+      ],
+      [
        "40",
        "40%"
       ],
@@ -1293,68 +1297,12 @@
  ],
  "pool_info": {
   "label": "台灣 50＋中型 100",
-  "effective": "2026-09-21",
-  "announced": "2026-09-04",
-  "as_of": "2026-09-30",
+  "effective": "2026-12-21",
+  "announced": "2026-12-04",
+  "as_of": null,
   "fetched": "2026-12-20",
   "count": 150,
-  "next": {
-   "effective": "2026-12-21",
-   "changes": {
-    "tw50": {
-     "add": [
-      [
-       "1301",
-       "台塑"
-      ]
-     ],
-     "remove": [
-      [
-       "2449",
-       "京元電子"
-      ]
-     ]
-    },
-    "mid100": {
-     "add": [
-      [
-       "2466",
-       "冠西電"
-      ],
-      [
-       "3406",
-       "玉晶光"
-      ],
-      [
-       "2449",
-       "京元電子"
-      ],
-      [
-       "2855",
-       "統一證"
-      ]
-     ],
-     "remove": [
-      [
-       "2467",
-       "志聖"
-      ],
-      [
-       "1301",
-       "台塑"
-      ],
-      [
-       "7610",
-       "聯友金屬-創"
-      ],
-      [
-       "6949",
-       "沛爾*-創"
-      ]
-     ]
-    }
-   }
-  },
+  "next": null,
   "checked_at": "2026-12-20T15:53:38+08:00",
   "notes": [],
   "bias": "這是目前的成分股名單。用它回測過去會有倖存者偏差：後來變大的公司才會在名單裡，被剔除或下市的不在，結果通常偏好。"
@@ -2668,31 +2616,6 @@
    "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
   },
   {
-   "symbol": "2449",
-   "name": "京元電子",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2449.TW",
-   "file": "2449.json",
-   "v": "e2f8058ded",
-   "first": "2018-01-02",
-   "last": "2026-12-18",
-   "bars": 2180,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
-  },
-  {
    "symbol": "7769",
    "name": "鴻勁",
    "group": "pool",
@@ -2818,6 +2741,31 @@
    "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
   },
   {
+   "symbol": "1301",
+   "name": "台塑",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1301.TW",
+   "file": "1301.json",
+   "v": "4fc3ba475f",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2181,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
+  },
+  {
    "symbol": "2379",
    "name": "瑞昱",
    "group": "pool",
@@ -2903,31 +2851,6 @@
    "ticker": "3034.TW",
    "file": "3034.json",
    "v": "ca2c2929ea",
-   "first": "2018-01-02",
-   "last": "2026-12-18",
-   "bars": 2181,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
-  },
-  {
-   "symbol": "1301",
-   "name": "台塑",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1301.TW",
-   "file": "1301.json",
-   "v": "4fc3ba475f",
    "first": "2018-01-02",
    "last": "2026-12-18",
    "bars": 2181,
@@ -5068,31 +4991,6 @@
    "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
   },
   {
-   "symbol": "7610",
-   "name": "聯友金屬-創",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "7610.TW",
-   "file": "7610.json",
-   "v": "59dca9cb0a",
-   "first": "2025-09-09",
-   "last": "2026-12-18",
-   "bars": 310,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
-  },
-  {
    "symbol": "6526",
    "name": "達發",
    "group": "pool",
@@ -5118,31 +5016,6 @@
    "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
   },
   {
-   "symbol": "6949",
-   "name": "沛爾-創",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6949.TW",
-   "file": "6949.json",
-   "v": "c01138db7c",
-   "first": "2024-03-08",
-   "last": "2026-12-18",
-   "bars": 666,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
-  },
-  {
    "symbol": "2646",
    "name": "星宇航空",
    "group": "pool",
@@ -5156,31 +5029,6 @@
    "first": "2024-10-25",
    "last": "2026-12-18",
    "bars": 523,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
-  },
-  {
-   "symbol": "2467",
-   "name": "志聖",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2467.TW",
-   "file": "2467.json",
-   "v": "cf63cc6fd9",
-   "first": "2018-01-02",
-   "last": "2026-12-18",
-   "bars": 2181,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5306,6 +5154,106 @@
    "first": "2018-01-02",
    "last": "2026-12-18",
    "bars": 2174,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
+  },
+  {
+   "symbol": "2466",
+   "name": "冠西電",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2466.TW",
+   "file": "2466.json",
+   "v": "09573eb738",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2181,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
+  },
+  {
+   "symbol": "3406",
+   "name": "玉晶光",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3406.TW",
+   "file": "3406.json",
+   "v": "d6bad360b2",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2181,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
+  },
+  {
+   "symbol": "2449",
+   "name": "京元電子",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2449.TW",
+   "file": "2449.json",
+   "v": "e2f8058ded",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2180,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-18"
+  },
+  {
+   "symbol": "2855",
+   "name": "統一證",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2855.TW",
+   "file": "2855.json",
+   "v": "9fb48b4d6c",
+   "first": "2018-01-02",
+   "last": "2026-12-18",
+   "bars": 2181,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6783,17 +6731,16 @@
     "5880",
     "2395",
     "2603",
-    "2449",
     "7769",
     "8046",
     "4904",
     "3045",
     "6505",
+    "1301",
     "2379",
     "3661",
     "3481",
     "3034",
-    "1301",
     "1326",
     "2313",
     "3044",
@@ -6879,16 +6826,17 @@
     "6789",
     "3030",
     "8210",
-    "7610",
     "6526",
-    "6949",
     "2646",
-    "2467",
     "2838",
     "6781",
     "9910",
     "2645",
-    "3532"
+    "3532",
+    "2466",
+    "3406",
+    "2449",
+    "2855"
    ]
   },
   {
@@ -7795,9 +7743,9 @@
     "first": "2020-01-02",
     "last": "2026-12-18"
    },
-   "2467": {
-    "file": "chips-2467.json",
-    "v": "a2abf42b83",
+   "2466": {
+    "file": "chips-2466.json",
+    "v": "6fc3d2e734",
     "first": "2020-01-02",
     "last": "2026-12-18"
    },
@@ -7888,6 +7836,12 @@
    "2838": {
     "file": "chips-2838.json",
     "v": "189d84691c",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2855": {
+    "file": "chips-2855.json",
+    "v": "f14d4f38d5",
     "first": "2020-01-02",
     "last": "2026-12-18"
    },
@@ -8050,6 +8004,12 @@
    "3231": {
     "file": "chips-3231.json",
     "v": "c66a32351a",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3406": {
+    "file": "chips-3406.json",
+    "v": "4f6955349f",
     "first": "2020-01-02",
     "last": "2026-12-18"
    },
@@ -8285,18 +8245,6 @@
     "file": "chips-6919.json",
     "v": "df09d8436f",
     "first": "2024-10-04",
-    "last": "2026-12-18"
-   },
-   "6949": {
-    "file": "chips-6949.json",
-    "v": "63840f5fe7",
-    "first": "2024-03-08",
-    "last": "2026-12-18"
-   },
-   "7610": {
-    "file": "chips-7610.json",
-    "v": "d780b21fdd",
-    "first": "2025-09-09",
     "last": "2026-12-18"
    },
    "7750": {

@@ -355,7 +355,9 @@ function tuneRule(p, v) { // 文字和 replay.Spec.rule 相同
   const deep = `收盤距歷史最高收盤跌 ${v.pct}% 以上（正2 用 ${v.lev}%）`;
   return {entry: deep + (v.mult == null ? "" : `，且成交量達前 20 日均量 ${v.mult} 倍`) + `。${p.tail}`, exit: p.rule.exit};
 }
+const LEV30_NOTE = "正2 選 30%：00631L 歷史上跌這麼深只有約 8 波，次數少，還不能算證實。不能套到其他正2；遇到長空頭可能大賠。"; // 只有「高點回落」有 30% 這個選項
 function tuneNow(m, symbol, v) { // 目前套用哪一種門檻
+  if (v.lev === "30" && (!symbol || isLev2(m, symbol))) return `${tuneNow(m, symbol, {...v, lev: 30})}。${LEV30_NOTE}`;
   if (v.lev == null) return `所有股票都用這組數字${symbol && isLev2(m, symbol) ? `。${symbol} 是正2，每天漲跌約 2 倍，比較容易達標` : ""}`;
   if (!symbol) return `還沒選股票。一般股票用 ${v.pct}%，正2 用 ${v.lev}%`;
   return isLev2(m, symbol) ? `目前套用：正2 門檻 ${v.lev}%（${symbol} 在 2 倍做多名單裡）`
