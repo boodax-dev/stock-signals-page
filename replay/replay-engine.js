@@ -120,6 +120,10 @@ class Lab {
       else if (k === "k" || k === "d") Object.assign(S, kd(d.h, d.l, d.c, E.kd.period, E.kd.smooth));
       else if (k === "rsi") S.rsi = rsi(d.c, E.rsi.period);
       else if (k === "volr") S.volr = volumeRatio(d.v, 20);
+      else if (k === "dd") { // 距歷史最高收盤的跌幅 %：只看到當天為止
+        let top = -Infinity;
+        S.dd = d.c.map((x) => { if (x > top) top = x; return (x / top - 1) * 100; });
+      } else if (k === "chg") S.chg = d.c.map((x, i) => i ? (x / d.c[i - 1] - 1) * 100 : NaN); // 比前一日收盤的漲跌 %
       else if (k === "bias20" || k === "bias60") { const m = this.ma(+k.slice(4)); S[k] = d.c.map((x, i) => (x / m[i] - 1) * 100); }
     }
     return S[k];
@@ -159,7 +163,7 @@ class Lab {
         const m = this.ma(c.n), low = this.lt(C, m);
         return [(i) => i > 0 && m[i - 1] === m[i - 1] && low(i) && !low(i - 1), ["ma" + c.n], `收盤由上往下跌破 ${c.n} 日線`];
       }
-      case "oversold": { const k = "bias" + c.ma, s = this.get(k); return [(i) => s[i] <= -c.pct, [k], `${c.ma} 日線乖離率 -${num(c.pct)}% 以下`]; }
+      case "oversold": { const k = "bias" + c.ma, s = this.get(k); return [(i) => s[i] <= -c.pct, [k], `${c.ma} 日線乖離率 -${num(c.pct)}% 以下${c.tag || ""}`]; }
       case "hot": {
         const k = "bias" + c.ma, s = this.get(k), text = `${c.ma} 日線乖離率 +${num(c.pct)}% 以上`;
         if (!c.mult) return [(i) => s[i] >= c.pct, [k], text];
@@ -202,6 +206,30 @@ class Lab {
         const r = this.get("volr");
         return [(i) => r[i] >= c.mult, ["volr"], `成交量達前 20 日均量 ${num(c.mult)} 倍`];
       }
+      case "drawdown": {
+        const s = this.get("dd"), at = -c.pct + this.E.price_rtol * 100;
+        return [(i) => s[i] <= at, ["dd"], `收盤距歷史最高收盤跌 ${num(c.pct)}% 以上${c.tag || ""}`];
+      }
+      case "surge": {
+        const r = this.get("volr");
+        return [(i) => r[i] >= c.mult && Number.isFinite(r[i]), ["volr"], `成交量達前 20 日均量 ${num(c.mult)} 倍`];
+      }
+      case "plunge": {
+        const s = this.get("chg"), r = this.get("volr"), at = -c.drop + this.E.price_rtol * 100;
+        return [(i) => s[i] <= at && r[i] >= c.mult && Number.isFinite(r[i]), ["chg", "volr"],
+          `收盤比前一日跌 ${num(c.drop)}% 以上且成交量達前 20 日均量 ${num(c.mult)} 倍`];
+      }
+      case "surge2": { // 當天或前一天爆量
+        const r = this.get("volr"), hit = (i) => r[i] >= c.mult && Number.isFinite(r[i]);
+        return [(i) => hit(i) || (i > 0 && hit(i - 1)), ["volr"], `當天或前一天成交量達前 20 日均量 ${num(c.mult)} 倍`];
+      }
+      case "turn": {
+        const {o, h, l} = this.d, up = this.gt(C, o);
+        return [(i) => up(i) && C[i] >= (h[i] + l[i]) / 2, [], this.E.bounce.turn];
+      }
+      case "floor": return [() => false, [], this.E.bounce.floor]; // 要看進場日，由 gatedBounce 逐日判斷
+      case "held": return [() => false, [], `持有滿 ${c.days} 個交易日`];
+      case "ma_round": return [this.lt(C, this.ma(c.n)), ["ma" + c.n], `收盤跌破 ${c.n} 日線（進場後要先站上過）`];
     }
     return fail(`不認得的條件：${c.type}`);
   }
@@ -282,6 +310,15 @@ function parseEntryPoints(raw, batch, meta) { // 換不同進場點測試：{sta
   if (!isObj(raw) || batch) fail("換不同進場點測試只能用在單一股票");
   return parsePeriod({kind: "custom", start: raw.start, end: raw.end}, meta, "9999-12-31");
 }
+function tuned(it, meta) { // 內建策略的可調數字（只有跌深進場那一組有）；沒帶就用預設
+  const raw = it.params, P = meta.presets.find((p) => p.key === it.preset) || {}, T = P.tune;
+  if (raw === undefined || raw === null) return {};
+  if (!T) fail("這套內建策略沒有可以調整的數字");
+  if (!isObj(raw) || own(raw, "type")) fail("內建策略的數字格式不正確");
+  const got = params("內建策略", {...raw, type: it.preset}, [{type: it.preset, label: P.name, params: T}]);
+  delete got.type;
+  return {params: got};
+}
 function parseRequest(raw, meta, today) {
   if (!isObj(raw) || (own(raw, "batch") && typeof raw.batch !== "boolean")) fail("輸入格式不正確");
   const batch = own(raw, "batch") ? raw.batch : false;
@@ -299,7 +336,7 @@ function parseRequest(raw, meta, today) {
     let o, id;
     if (own(it, "preset")) {
       if (typeof it.preset !== "string" || !meta.engine.presets.some((x) => x.key === it.preset)) fail("不認得的內建策略");
-      o = {preset: it.preset};
+      o = {preset: it.preset, ...tuned(it, meta)};
       id = "p:" + it.preset;
     } else {
       if (it.logic !== "all" && it.logic !== "any") fail("進場條件要選「全部成立」或「任一成立」");
@@ -318,14 +355,33 @@ function customSpec(it, k, E) {
   const stop = (t) => { const c = it.exit.find((x) => x.type === t); return c ? c.pct / 100 : 0; };
   const sp = {key: "custom" + k, name: it.name, logic: it.logic, note: "", entry: it.entry, exit: it.exit.filter((c) => !STOP_TYPES.includes(c.type)),
     stop_loss: stop("stop_loss"), trailing: stop("trailing"), stop_fill: "intraday"};
+  return withRule(sp, E);
+}
+const once = (sp) => !!sp.tune && sp.key.startsWith("drawdown"); // 同一段回落只買一次（只有高點回落），同 replay.Spec.once
+function withRule(sp, E) { // 規則說明，同 replay.Spec.rule
   const z = new Float64Array(2).fill(1), lab = new Lab({t: ["", ""], o: z, h: z, l: z, c: z, v: z}, E), say = (c) => lab.rule(c)[2];
   const ex = sp.exit.map(say), how = "盤中碰到就當天賣";
+  if (sp.key === "bounce") ex.unshift(`盤中${E.bounce.reason}就賣（用前一天收盤算好的 ${E.bounce.ma} 日線）`);
   if (sp.stop_loss) ex.push(`停損 ${num(round(sp.stop_loss * 100, 4))}%（${how}）`);
   if (sp.trailing) ex.push(`從持有期間最高價回落 ${num(round(sp.trailing * 100, 4))}%（${how}）`);
-  sp.rule = {entry: sp.entry.map(say).join(sp.logic === "all" ? "，且" : "，或"), exit: ex.join("，或")};
+  sp.rule = {entry: sp.entry.map(say).join(sp.logic === "all" ? "，且" : "，或") + (sp.tune ? `。${E.tails[sp.key]}` : ""),
+    exit: ex.join("，或") + (sp.tune ? "。不設停損" : "")};
   return sp;
 }
-const buildSpecs = (req, E) => req.strategies.map((it, k) => it.preset ? E.presets.find((x) => x.key === it.preset) : customSpec(it, k, E));
+function presetSpec(it, E) { // 跌深進場那一組有調過數字時換掉，其餘照 meta
+  const p = E.presets.find((x) => x.key === it.preset), v = it.params;
+  if (!v) return p;
+  const lev = {pct: v.pct, tag: `（正2 用 ${num(+v.lev)}%）`}, swap = {drawdown: lev, oversold: lev, surge: {mult: v.mult}, surge2: {mult: v.mult}, plunge: v, held: {days: v.days}};
+  const put = (c) => ({...c, ...swap[c.type]});
+  return withRule({...p, tune: v, entry: p.entry.map(put), exit: p.exit.map(put)}, E);
+}
+const buildSpecs = (req, E) => req.strategies.map((it, k) => it.preset ? presetSpec(it, E) : customSpec(it, k, E));
+function forTicker(sp, ticker, meta) { // 依標的換成一般股票或正2 的門檻，同 replay.Spec.for_ticker
+  if (!sp.tune || !("lev" in sp.tune)) return sp;
+  const lev = meta.lev2.includes(baseCode(ticker));
+  const first = {...sp.entry[0], pct: lev ? +sp.tune.lev : sp.tune.pct, tag: lev ? "（正2 門檻）" : "（一般股票門檻）"};
+  return withRule({...sp, entry: [first, ...sp.entry.slice(1)]}, meta.engine);
+}
 
 // ---------------------------------------------------------------- 訊號與回測（backtest.run_backtest 的移植）
 function signals(d, spec, lab, adv) {
@@ -333,7 +389,9 @@ function signals(d, spec, lab, adv) {
   const used = [...new Set(en.concat(ex).flatMap((c) => c.uses))].map((k) => lab.series[k]);
   const base = test(lab.n, (i) => all ? en.every((c) => c.flags[i]) : en.some((c) => c.flags[i]));
   const filters = adv ? adv.entry.map((c) => lab.adv(c)) : [], more = adv ? adv.exit.map((c) => lab.adv(c)) : [], out = ex.concat(more), each = adv && adv.logic === "all";
-  return {spec, entryConds: en, exitConds: out, filters, filterLogic: adv ? adv.logic : "all", base, advExits: more.length,
+  const bounce = !!spec.tune && spec.key === "bounce";
+  return {spec, trend: !spec.tune ? null : bounce ? lab.ma(lab.E.bounce.ma) : lab.ma(spec.exit[0].n), bars: lab.d, close: lab.d.c, rtol: lab.E.price_rtol, once: lab.E.once, bounceReason: lab.E.bounce.reason,
+    entryConds: en, exitConds: out, filters, filterLogic: adv ? adv.logic : "all", base, advExits: more.length,
     entry: filters.length ? test(lab.n, (i) => base[i] && (each ? filters.every((c) => c.flags[i]) : filters.some((c) => c.flags[i]))) : base,
     exit: test(lab.n, (i) => out.some((c) => c.flags[i])),
     ready: test(lab.n, (i) => used.every((a) => a[i] === a[i]))}; // 用到的指標都有值（暖身完成）
@@ -342,7 +400,8 @@ const feeOf = (K, v) => v <= 0 ? 0 : Math.max(K.min_fee, v * K.fee_rate * K.fee_
 const sellCost = (K, v) => feeOf(K, v) + v * K.sell_tax_rate;
 
 // 跑資料序號 a 到 b-1 這一段。en／ex／reason 收資料序號；成交與資金用區間內序號
-function backtest(d, a, b, en, ex, K, capital, stopLoss, trailing, stopFill, reason) {
+// target：每天開盤前就知道的賣出價（搶反彈用，可省略）
+function backtest(d, a, b, en, ex, K, capital, stopLoss, trailing, stopFill, reason, target, rtol, targetReason) {
   const {o, h, l, c} = d, n = b - a, equity = new Float64Array(n), trades = [], late = stopFill === "next_open";
   let cash = capital, shares = 0, cur = null, peak = 0, pending = "", why = "", held = 0;
   const sell = (i, px, r) => {
@@ -375,7 +434,9 @@ function backtest(d, a, b, en, ex, K, capital, stopLoss, trailing, stopFill, rea
       let px = null, name = "";
       if (stopLoss > 0) { px = cur.inPx * (1 - stopLoss); name = "停損"; }
       if (trailing > 0) { const t = peak * (1 - trailing); if (px === null || t > px) { px = t; name = "移動停損"; } }
-      if (px !== null && l[j] <= px) { if (late) stopPending = name; else sell(i, Math.min(o[j], px), name); } else peak = Math.max(peak, h[j]);
+      if (px !== null && l[j] <= px) { if (late) stopPending = name; else sell(i, Math.min(o[j], px), name); }
+      else if (target && h[j] >= target[j] * (1 - rtol)) sell(i, Math.max(o[j], target[j]), targetReason);
+      else peak = Math.max(peak, h[j]);
     }
     // 3) 收盤判斷訊號，隔天開盤執行
     if (shares > 0 && stopPending) { pending = "sell"; why = stopPending; }
@@ -396,8 +457,55 @@ function backtest(d, a, b, en, ex, K, capital, stopLoss, trailing, stopFill, rea
   }
   return {trades, equity, a, b, exposure: held / n};
 }
-const simulate = (d, a, b, s, K, cap) => backtest(d, a, b, (j) => s.entry[j], (j) => s.exit[j], K, cap, s.spec.stop_loss, s.spec.trailing, s.spec.stop_fill,
-  (j) => s.exitConds.filter((c) => c.flags[j]).map((c) => c.label).join("；") || "策略出場");
+// 高點回落、爆量大跌：進場後要先站上 60 日線再跌破才賣；高點回落另外限制同一段回落只買一次。逐日換成這一段區間實際有效的訊號，規則同 replay.gated
+function gated(a, b, s) {
+  if (!s.spec.tune) return s;
+  if (s.spec.key === "bounce") return gatedBounce(a, b, s);
+  const single = once(s.spec), N = s.entry.length, fresh = new Uint8Array(N).fill(1), leave = new Uint8Array(N), exit = new Uint8Array(N);
+  const below = s.entryConds[0].flags, low = s.exitConds[0].flags, more = s.exitConds.slice(1), C = s.close, M = s.trend;
+  let held = false, used = false, seen = false, pending = "";
+  for (let i = a; i < b; i++) {
+    if (pending) { held = pending === "b"; seen = false; pending = ""; }
+    used = single && !!below[i] && (used || held);
+    fresh[i] = used ? 0 : 1;
+    const other = more.some((c) => c.flags[i]);
+    if (held) {
+      seen = seen || C[i] - M[i] > Math.abs(M[i]) * s.rtol;
+      leave[i] = low[i] && seen ? 1 : 0;
+      if (leave[i] || other) pending = "s";
+    } else if (s.entry[i] && fresh[i]) pending = "b";
+    exit[i] = leave[i] || other ? 1 : 0;
+  }
+  const both = (x) => x.map((v, i) => v & fresh[i]);
+  return {...s, entry: both(s.entry), base: both(s.base), exit, entryConds: single ? s.entryConds.concat({flags: fresh, uses: [], label: s.once.label}) : s.entryConds,
+    exitConds: [{...s.exitConds[0], flags: leave}, ...more]};
+}
+// 搶反彈的出場，規則同 replay._gated_bounce；trend 是當天的 20 日線，賣價用前一天的
+function gatedBounce(a, b, s) {
+  const N = s.entry.length, {h, l, c} = s.bars, more = s.exitConds.slice(2), tol = s.rtol, days = s.spec.tune.days;
+  const broke = new Uint8Array(N), full = new Uint8Array(N), exit = new Uint8Array(N), floor = nans(N), target = nans(N);
+  let held = false, pending = "", at = 0;
+  for (let i = a; i < b; i++) {
+    if (pending === "b") { held = true; at = i; } else if (pending === "s") held = false;
+    pending = "";
+    if (held) {
+      target[i] = s.trend[i - 1];
+      floor[i] = at > 1 ? Math.min(l[at - 1], l[at - 2]) : NaN;
+      if (h[i] >= target[i] * (1 - tol)) held = false;
+    }
+    const other = more.some((x) => x.flags[i]);
+    if (held) {
+      broke[i] = floor[i] - c[i] > Math.abs(floor[i]) * tol ? 1 : 0;
+      full[i] = i - at + 1 >= days ? 1 : 0;
+      if (broke[i] || full[i] || other) pending = "s";
+    } else if (s.entry[i]) pending = "b";
+    exit[i] = broke[i] || full[i] || other ? 1 : 0;
+  }
+  return {...s, exit, floor, target, exitConds: [{...s.exitConds[0], flags: broke}, {...s.exitConds[1], flags: full}, ...more]};
+}
+const simulate = (d, a, b, raw, K, cap) => simulateGated(d, a, b, gated(a, b, raw), K, cap);
+const simulateGated = (d, a, b, s, K, cap) => backtest(d, a, b, (j) => s.entry[j], (j) => s.exit[j], K, cap, s.spec.stop_loss, s.spec.trailing, s.spec.stop_fill,
+  (j) => s.exitConds.filter((c) => c.flags[j]).map((c) => c.label).join("；") || "策略出場", s.target, s.rtol, s.bounceReason);
 const buyHold = (d, a, b, K, cap) => backtest(d, a, b, (j) => j === a, () => false, K, cap, 0, 0, "intraday", () => "");
 
 function underwater(eq, t, a) { // 最長套牢，規則同 replay.longest_underwater
@@ -426,12 +534,12 @@ function metricsOf(r, d, cap, meta) {
     trades: T.length, open_trades: T.filter((t) => t.open).length, win_rate: T.length ? f6(wins.length / T.length) : null, payoff, payoff_note: why,
     underwater: underwater(eq, d.t, r.a), total_costs: round(fsum(T.map((t) => t.inCost + t.outCost)), 2), exposure: f6(r.exposure), few_trades: T.length < meta.few_trades};
 }
-function tradeRows(r, d, K, stopFill) {
+function tradeRows(r, d, K, stopFill, targetReason) {
   return r.trades.map((t) => {
-    const stop = t.reason === "停損" || t.reason === "移動停損", intraday = stop && stopFill === "intraday", v = t.outPx * t.shares;
+    const stop = t.reason === "停損" || t.reason === "移動停損", hit = t.reason === targetReason, intraday = hit || (stop && stopFill === "intraday"), v = t.outPx * t.shares;
     return {in: t.in, sig_in: t.in - 1, in_px: t.inPx, shares: t.shares, in_fee: round(t.inCost, 4),
       out: t.out, sig_out: t.open || intraday ? t.out : t.out - 1, out_px: t.outPx, out_fee: round(feeOf(K, v), 4), tax: round(v * K.sell_tax_rate, 4),
-      reason: t.reason, stop, intraday, open: t.open, gap: intraday && t.out > t.in && t.outPx === d.o[r.a + t.out], pnl: round(t.pnl, 2), ret: round(t.ret, 6)};
+      reason: t.reason, stop, intraday, open: t.open, gap: intraday && t.out > t.in && t.outPx === d.o[r.a + t.out], pnl: round(t.pnl, 2), ret: round(t.ret, 6), ...(hit ? {target: true} : {})};
   });
 }
 function dailyState(d, a, n, s, trades) { // 規則同 replay.daily_state
@@ -501,7 +609,7 @@ function prepareSymbol(full, st, specs, period, meta, use) { // 算訊號、決�
   const want = own(E.periods, period.kind) ? isoDay(dayNo(d.t[N - 1]) - round(365.25 * E.periods[period.kind], 0)) : period.start;
   const lab = new Lab(d, E), adv = use.adv;
   for (const x of use.extras) lab.addExtra(x, meta.advanced.max_lag);
-  const sigs = specs.map((s) => signals(d, s, lab, adv));
+  const sigs = specs.map((s) => signals(d, forTicker(s, st.ticker, meta), lab, adv));
   let r0 = 0;
   while (r0 < N && d.t[r0] < want) r0++;
   let a = r0;
@@ -526,6 +634,7 @@ function prepareSymbol(full, st, specs, period, meta, use) { // 算訊號、決�
   }
   if (base0 !== r0 && !listed) notes.push(`均線暖身資料不足，實際從 ${d.t[base0]} 開始，所有策略和買進持有都從這天起算`);
   if (a !== base0) notes.push(`${names()}的資料到 ${d.t[a]} 才算得出來，所以實際從這天開始，所有策略和買進持有都一樣`);
+  if (lab.series.dd) notes.push(`歷史高點從 ${d.t[0]} 起的收盤價算起，更早的高點不在資料裡`);
   notes.push(...advancedNotes(adv, use.dropped, lab, a));
   const cols = sides(adv).map((c) => lab.series[advKey(c)]);
   return {d, lab, sigs, a, n, notes, resultNotes, cap: capitalFor(meta, st.market), K: st.costs,
@@ -562,11 +671,16 @@ function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 
   chartMa.forEach((m) => lab.ma(m));
   const eq = (x) => Array.from(x.equity, (v) => round(v / cap - 1, 6)), cond = (c) => ({label: c.label, uses: c.uses, flags: flags(c.flags, a, n)});
   const count = (f, from) => f.subarray(from).reduce((x, v) => x + v, 0);
-  const strategies = r.sigs.map((s, k) => {
-    const sp = s.spec, res = r.results.full[k], trades = tradeRows(res, d, K, sp.stop_fill);
+  const strategies = r.sigs.map((raw, k) => {
+    const s = gated(a, N, raw), sp = s.spec, res = r.results.full[k], trades = tradeRows(res, d, K, sp.stop_fill, E.bounce.reason);
+    if (s.target) { // 買進那天整天只有一個價、而且比前一天收盤高：多半是漲停鎖死，同 replay.locked_buys
+      const locked = trades.map((t) => a + t.in).filter((i) => d.h[i] === d.l[i] && i > a && d.o[i] > d.c[i - 1]).map((i) => d.t[i]);
+      if (locked.length) r.resultNotes.push(`「${sp.name}」有 ${locked.length} 筆在整天只有一個價的上漲日買進（${locked.slice(0, 5).join("、")}${locked.length > 5 ? "…" : ""}），可能是漲停鎖死，實際不一定買得到`);
+    }
     return {key: sp.key, name: sp.name, logic: sp.logic, note: sp.note, rule: sp.rule, stop_fill: sp.stop_fill, stop_loss: sp.stop_loss, trailing: sp.trailing,
       entry: s.entryConds.map(cond), exit: s.exitConds.map(cond), trades, equity: eq(res), ...dailyState(d, a, n, s, trades),
       ...(s.filters.length ? {filter: {logic: s.filterLogic, base: count(s.base, a), pass: count(s.entry, a), conds: s.filters.map(cond)}} : {}),
+      ...(s.target ? {target: list(s.target, a, N, 4), floor: list(s.floor, a, N, 4)} : {}),
       ...(s.advExits ? {adv_exits: s.advExits} : {})};
   });
   const series = {};
