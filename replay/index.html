@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <title>策略回放</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="replay.css?v=8d952998d1">
+<link rel="stylesheet" href="replay.css?v=161d52089a">
 </head>
 <body>
 <header class="top">
@@ -48,6 +48,15 @@
       <p class="hint" id="customNote" hidden></p>
       <div id="editor" class="editor" hidden></div>
     </div>
+    <div class="block adv" id="adv">
+      <div class="row">
+        <button type="button" class="btn advbtn" id="advToggle" aria-expanded="false" aria-controls="advBody">進階選項<span id="advCount"></span></button>
+        <button type="button" class="btn" id="advClear" hidden>全部清除</button>
+      </div>
+      <p class="hint" id="advSum"></p>
+      <p class="warnbox" id="advWarn" role="status" hidden></p>
+      <div id="advBody" class="editor" hidden></div>
+    </div>
     <div class="go">
       <button type="submit" class="btn primary" id="run">開始回放</button>
       <button type="button" class="btn" id="batch">整份觀察清單一起測</button>
@@ -61,6 +70,7 @@
       <li>每套策略都用同樣的本金、一次買滿，空手時不計利息。<span id="costNote"></span></li>
       <li>股價是還原權息價，早年的價格會和當時看盤看到的不同。均線用區間開始前的資料先算好；資料不夠時，會寫出實際從哪天開始。</li>
       <li>前半段和後半段按交易日數對切，兩段都從空手、同樣本金重新開始。這只是切時間，如果看過後半段的結果再回頭改參數，後半段就不再是沒看過的考題。</li>
+      <li>進階選項只用隔天開盤前已經公布的數字：當天收盤價，以及當天晚上公布的融資、外資和投信資料。缺資料的日子當作不知道，不會當成 0。</li>
       <li>期末還沒賣的，用最後一天收盤價估算並扣掉賣出成本，也算一筆交易。</li>
       <li>只有歷史重播，不會下單。過去的績效不代表以後也會這樣。</li>
     </ul>
@@ -104,7 +114,7 @@
 <section id="result" hidden aria-label="結果"></section>
 </main>
 <footer class="about" id="about" hidden></footer>
-<script src="replay-cloud.js?v=8d952998d1"></script>
-<script src="replay.js?v=8d952998d1"></script>
+<script src="replay-cloud.js?v=161d52089a"></script>
+<script src="replay.js?v=161d52089a"></script>
 </body>
 </html>

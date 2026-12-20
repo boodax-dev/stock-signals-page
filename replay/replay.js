@@ -30,9 +30,54 @@ function dayDiff(a, b) {
   return Math.round((toMs(b) - toMs(a)) / 864e5);
 }
 function pctNum(r) { return String(Math.round(r * 1e6) / 1e4); }
+// 進階選項的數值寫法與白話說明；用字和 replay.adv_text 相同
+const signed = (v) => (v > 0 ? "+" : "") + fmt(v, 2) + "%";
+const runText = (v) => v ? `連${v > 0 ? "買" : "賣"} ${fmt(Math.abs(v), 0)} 日` : "當天沒有買賣超";
+const netText = (v) => v ? `${v > 0 ? "買" : "賣"}超 ${fmt(Math.abs(v), 2)}%` : "買賣超 0%";
+const known = (f) => (v) => v == null ? "沒有資料" : f(v);
+const ADV_VALUE = {bias20: known((v) => "乖離率 " + signed(v)), bias60: known((v) => "乖離率 " + signed(v)), margin: known((v) => `維持率 ${fmt(v, 2)}%`),
+  frun: known(runText), trun: known(runText), fpct: known(netText), tpct: known(netText)};
+const ADV_TEXT = {
+  bias_low: (c) => `${c.ma} 日線乖離率 -${c.pct}% 以下`, bias_cap: (c) => `${c.ma} 日線乖離率不高於 +${c.pct}%`, bias_high: (c) => `${c.ma} 日線乖離率 +${c.pct}% 以上`,
+  margin: (c) => `大盤融資維持率${c.mode === "below" ? "低於" : "不低於"} ${c.value}%`,
+  foreign_run: (c) => `外資連${c.side === "buy" ? "買" : "賣"} ${c.n} 日以上`, trust_run: (c) => `投信連${c.side === "buy" ? "買" : "賣"} ${c.n} 日以上`,
+  foreign_pct: (c) => `外資 20 日累計${c.side === "buy" ? "買" : "賣"}超達成交量 ${c.pct}% 以上`, trust_pct: (c) => `投信 20 日累計${c.side === "buy" ? "買" : "賣"}超達成交量 ${c.pct}% 以上`,
+};
+// 策略進場時，收盤一定在哪幾條均線之上（任一成立的策略要每個條件都要求才算）
+function aboveMas(s) {
+  const each = s.entry.map((c) => c.type === "above_ma" ? [+c.n] : c.type === "ma_stack" && c.mode !== "arranged" ? [+c.a, +c.b, +c.c] : []);
+  return s.logic === "any" ? each.reduce((x, y) => x.filter((n) => y.includes(n))) : each.flat();
+}
+// 一定不會有交易的組合。strategies：[{name, logic, entry}]；回傳 [{name, why}]
+function advConflicts(strategies, adv) {
+  const list = adv && adv.entry || [], out = [];
+  if (!list.length) return out;
+  const all = adv.logic !== "any";
+  for (const who of all ? ["foreign", "trust"] : []) {
+    const run = list.find((c) => c.type === who + "_run"), net = list.find((c) => c.type === who + "_pct");
+    if (run && net && run.n >= 20 && run.side !== net.side) return strategies.map((s) => ({name: s.name, why: `「${ADV_TEXT[run.type](run)}」和「${ADV_TEXT[net.type](net)}」不可能同時成立`}));
+  }
+  for (const s of strategies) {
+    const above = aboveMas(s), bad = list.filter((c) => (c.type === "bias_low" || (c.type === "bias_cap" && c.pct === 0)) && above.includes(+c.ma));
+    if (all ? bad.length : bad.length === list.length) out.push({name: s.name, why: `進場要求收盤站上 ${bad[0].ma} 日線，又要求「${ADV_TEXT[bad[0].type](bad[0])}」`});
+  }
+  return out;
+}
+// 這檔股票能不能用這一項：回傳不能用的原因，能用就是空字串。symbol 空白（還沒選）時不擋
+function advReason(type, symbol, market, A) {
+  if (!symbol || type.startsWith("bias")) return "";
+  if (market !== "tw") return `只限台股，${symbol} 不適用`;
+  if (type === "margin") return A.margin ? "" : "目前沒有融資維持率資料";
+  return A.chips[symbol.replace(/\.TWO?$/, "")] ? "" : `沒有 ${symbol} 的外資、投信資料（目前收錄 ${Object.keys(A.chips).length} 檔台股）`;
+}
+function marketOfText(m, text) {
+  const q = String(text || "").trim().toUpperCase(), s = findStocksIn(m, q).find((x) => isExactStock(x, q));
+  if (s) return {symbol: s.ticker || s.symbol, market: s.market};
+  return {symbol: q, market: /^\d{4,6}[A-Z]?(\.TWO?)?$/.test(q) ? "tw" : q.endsWith(".T") ? "jp" : /\.K[SQ]$/.test(q) ? "kr" : "us"};
+}
 function buyReasonOf(s, t) {
   if (t.sig_in >= 0 && Array.isArray(s.entry)) {
-    const hit = s.entry.filter((c) => c.flags && c.flags[t.sig_in] === "1").map((c) => c.label);
+    const hit = s.entry.concat(s.filter ? s.filter.conds : []).filter((c) => c.flags && c.flags[t.sig_in] === "1").map((c) => c.label);
     if (hit.length) return hit.join("、");
   }
   return s.rule && s.rule.entry ? s.rule.entry : "策略進場";
@@ -53,6 +98,7 @@ function showNums(vals, nd) { // 取整後看起來一樣、實際不同時多�
   return vals.map(f(n));
 }
 function condNumbers(d, c, b, ok) { // b＝K 棒序號
+  if (ADV_VALUE[c.uses[0]]) return `${c.label}：${ADV_VALUE[c.uses[0]](d.series[c.uses[0]][b])}`;
   const S = d.series, close = d.bars.c[b], ma = c.uses.every((u) => /^ma\d+$/.test(u));
   const one = /^收盤(站上|跌破) (\d+) 日線$/.exec(c.label);
   if (one) {
@@ -68,11 +114,13 @@ function condNumbers(d, c, b, ok) { // b＝K 棒序號
 }
 function tradeEvidence(d, s, t, side) {
   const C = d.bars.context, B = d.bars, conds = side === "buy" ? s.entry : s.exit;
-  const list = (i) => conds.map((c) => { const ok = c.flags[i] === "1"; return {ok, label: c.label, text: condNumbers(d, c, C + i, ok)}; });
+  const list = (i, from = conds) => from.map((c) => { const ok = c.flags[i] === "1"; return {ok, label: c.label, text: condNumbers(d, c, C + i, ok)}; });
   const any = (items, act) => { const hit = items.filter((x) => x.ok).map((x) => x.label); return items.length > 1 ? `任一成立就${act}，這次觸發：${hit.join("、")}` : ""; };
   if (side === "buy") {
-    const items = list(t.sig_in);
-    return {date: B.t[C + t.sig_in], head: items.length < 2 ? "" : s.logic === "all" ? "全部成立才買" : any(items, "買"), items};
+    const items = list(t.sig_in), f = s.filter;
+    const head = [items.length < 2 ? "" : s.logic === "all" ? "全部成立才買" : any(items, "買"),
+      f ? `進階篩選${f.conds.length < 2 ? "也要成立" : f.logic === "all" ? "也要全部成立" : "也要有一項成立"}` : ""].filter(Boolean).join("；");
+    return {date: B.t[C + t.sig_in], head, items: f ? items.concat(list(t.sig_in, f.conds).map((x) => ({...x, text: `篩選：${x.text}`}))) : items};
   }
   const i = t.sig_out, b = C + i, stop = s.stop ? s.stop[i] : null;
   if (t.intraday) {
@@ -237,7 +285,7 @@ function customPeriodError(start, end, min, today, stock) {
 }
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
-    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
+    catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
   return;
 }
 
@@ -271,6 +319,7 @@ const backend = window.ReplayBackend || {
 
 // ================================================================ 設定
 let markMode = "split"; // 圖上畫哪些標記，見 MARK_MODES
+let adv = {logic: "all", entry: [], exit: []}, advOpen = false, advErr = ""; // 進階選項：勾選的條件，存在瀏覽器
 let meta = null, customs = [], chosen = ["p:hold3", "p:paper"], period = "5y", editing = null, busy = false;
 const LS = "stock-replay.v1";
 function load() {
@@ -279,11 +328,15 @@ function load() {
     if (Array.isArray(s.customs)) customs = s.customs.filter((c) => c && typeof c.name === "string" && Array.isArray(c.entry) && Array.isArray(c.exit)).slice(0, 30);
     if (Array.isArray(s.chosen)) chosen = s.chosen.filter((x) => typeof x === "string").slice(0, 5);
     markMode = savedMarkMode(s);
+    if (s.adv && Array.isArray(s.adv.entry) && Array.isArray(s.adv.exit)) {
+      const ok = (kind) => s.adv[kind].filter((c) => c && meta.advanced[kind].some((t) => t.type === c.type && t.params.every((p) => p.choices.length ? p.choices.some(([k]) => k === c[p.key]) : c[p.key] >= p.min && c[p.key] <= p.max)));
+      adv = {logic: s.adv.logic === "any" ? "any" : "all", entry: ok("entry"), exit: ok("exit")};
+    }
     if (typeof s.symbol === "string") $("#sym").value = s.symbol.slice(0, 20);
   } catch (e) { /* 無痕模式或資料壞掉：用預設值 */ }
 }
 function save() {
-  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, markMode, symbol: $("#sym").value.trim()})); } catch (e) { /* 存不進去就算了 */ }
+  try { localStorage.setItem(LS, JSON.stringify({customs, chosen, markMode, symbol: $("#sym").value.trim(), adv})); } catch (e) { /* 存不進去就算了 */ }
 }
 const msg = (t, err) => { const m = $("#msg"); m.textContent = t || ""; m.className = "msg" + (err ? " err" : ""); };
 
@@ -315,6 +368,7 @@ function renderPicks() {
     <p><b>買：</b>${esc(a.rule.entry)}</p><p><b>賣：</b>${esc(a.rule.exit)}</p>${a.note ? `<p>${esc(a.note)}</p>` : ""}
     ${a.custom ? `<span class="acts"><button type="button" class="btn sm" data-e="${esc(a.name)}">修改</button><button type="button" class="btn sm" data-d="${esc(a.name)}">刪除</button></span>` : ""}</label>`).join("");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
+  advState();
 }
 $("#picks").addEventListener("change", (ev) => {
   const id = ev.target.value;
@@ -323,6 +377,7 @@ $("#picks").addEventListener("change", (ev) => {
   else chosen.push(id);
   msg("");
   $("#count").textContent = `已選 ${chosen.length}／${meta.max_strategies}`;
+  advState();
   save();
 });
 $("#picks").addEventListener("click", (ev) => {
@@ -365,19 +420,25 @@ function openEditor(c) {
   e.scrollIntoView({block: "nearest"});
   $("#eName").focus({preventScroll: true});
 }
+function readCond(row, t) { // 讀一列條件的欄位
+  const o = {type: t.type};
+  let err = "";
+  t.params.forEach((p) => {
+    const el = $(`[data-p="${p.key}"]`, row);
+    if (p.choices.length) { o[p.key] = el.value; return; }
+    const n = el.value === "" ? NaN : Number(el.value);
+    if (!(n >= p.min && n <= p.max) || (p.step === 1 && !Number.isInteger(n))) err = err || `「${t.label}」的「${p.label}」要填 ${p.min} 到 ${p.max}${p.step === 1 ? " 的整數" : ""}`;
+    o[p.key] = n;
+  });
+  return {o, err};
+}
 function readEditor() {
   const c = {name: $("#eName").value.trim().replace(/\s+/g, " "), logic: $('#eLogic [aria-pressed="true"]').dataset.l, entry: [], exit: []};
   let err = "";
   $("#editor").querySelectorAll(".cond").forEach((row) => {
     if (!$("input[type=checkbox]", row).checked) return;
-    const t = meta[row.dataset.kind].find((x) => x.type === row.dataset.type), o = {type: t.type};
-    t.params.forEach((p) => {
-      const el = $(`[data-p="${p.key}"]`, row);
-      if (p.choices.length) { o[p.key] = el.value; return; }
-      const n = el.value === "" ? NaN : Number(el.value);
-      if (!(n >= p.min && n <= p.max) || (p.step === 1 && !Number.isInteger(n))) err = err || `「${t.label}」的「${p.label}」要填 ${p.min} 到 ${p.max}${p.step === 1 ? " 的整數" : ""}`;
-      o[p.key] = n;
-    });
+    const t = meta[row.dataset.kind].find((x) => x.type === row.dataset.type), r = readCond(row, t), o = r.o;
+    err = err || r.err;
     if (t.type === "ma_golden" && o.fast >= o.slow) err = err || "均線金叉的短均線天數要小於長均線";
     if (t.type === "ma_stack" && !(o.a < o.b && o.b < o.c)) err = err || "均線多頭的天數要由短到長";
     c[row.dataset.kind].push(o);
@@ -414,6 +475,81 @@ $("#editor").addEventListener("click", (ev) => {
   renderPicks(); save();
 });
 $("#newCustom").onclick = () => openEditor(null);
+
+// ---------------------------------------------------------------- 進階選項
+const ADV_GROUPS = [["乖離率（收盤離均線多遠）", (t) => t.startsWith("bias")], ["大盤融資維持率（只限台股）", (t) => t === "margin"], ["外資、投信（只限台股）", (t) => /^(foreign|trust)_/.test(t)]];
+const advCount = (a) => a.entry.length + a.exit.length;
+const picked = () => chosen.map((id) => id.startsWith("p:") ? meta.presets.find((p) => p.key === id.slice(2)) : customs.find((c) => c.name === id.slice(2))).filter(Boolean);
+function renderAdv() {
+  const A = meta.advanced;
+  const group = (kind, [title, has], g) => {
+    const rows = A[kind].filter((t) => has(t.type));
+    return `<div class="advgrp"><h4>${title}</h4>${rows.map((t, j) => condRows([t], kind, adv[kind])
+      + (j + 1 < rows.length && A.hints[t.type] === A.hints[rows[j + 1].type] ? "" : `<p class="hint">${esc(A.hints[t.type])}</p>`)).join("")}<p class="hint na" data-na="${g}" hidden></p></div>`;
+  };
+  $("#advBody").innerHTML = `<p class="hint" id="advWho"></p>
+    <div class="advcols"><div><h3>進場篩選：策略要買，這裡也要成立才買</h3>
+      <div class="seg sm" id="advLogic" role="group" aria-label="勾選多項時"><button type="button" data-l="all" aria-pressed="${adv.logic !== "any"}">全部成立</button><button type="button" data-l="any" aria-pressed="${adv.logic === "any"}">任一成立</button></div>
+      ${ADV_GROUPS.map((g, i) => group("entry", g, i)).join("")}</div>
+    <div><h3>加上出場：任一項成立，隔天開盤就賣</h3><p class="hint">原本的出場和停損照舊。</p>${ADV_GROUPS.map((g, i) => group("exit", g, i)).join("")}</div></div>
+    <p class="hint">條件加得越多，越容易只是剛好在過去有效，以後不一定有用。</p>
+    <p class="hint" id="advData"></p>`;
+  advState();
+}
+function advState() { // 更新勾選數、套用對象、不適用的原因、互相矛盾的提示
+  if (!meta || !$("#advWho")) return;
+  const A = meta.advanced, {symbol, market} = marketOfText(meta, $("#sym").value), n = advCount(adv), names = picked().map((s) => s.name);
+  const why = (t) => advReason(t, symbol, market, A), na = adv.entry.concat(adv.exit).filter((c) => why(c.type)).length;
+  $("#advCount").textContent = n ? `已勾 ${n} 項` : "沒有勾選";
+  $("#advToggle").classList.toggle("on", n > 0);
+  $("#advClear").hidden = !n;
+  const say = (k) => adv[k].map((c) => ADV_TEXT[c.type](c)).join(k === "entry" && adv.logic !== "any" ? "，且" : "，或");
+  $("#advSum").textContent = n ? [adv.entry.length ? `進場另外要：${say("entry")}` : "", adv.exit.length ? `出場另外加：${say("exit")}` : "", na ? `其中 ${na} 項這檔股票用不到，不會套用` : ""].filter(Boolean).join("。") + "。"
+    : "可以加上乖離率、大盤融資維持率、外資和投信的條件。沒勾就不影響結果。";
+  $("#advWho").textContent = `套用到已選的${names.length ? ` ${names.length} 套策略：${names.join("、")}` : "策略（目前還沒選）"}。買進持有不受影響。`;
+  document.querySelectorAll("#advBody .cond").forEach((r) => { $("input[type=checkbox]", r).disabled = !!why(r.dataset.type); });
+  document.querySelectorAll("#advBody [data-na]").forEach((p) => {
+    const t = ["bias_low", "margin", "foreign_run"][p.dataset.na], w = why(t);
+    p.textContent = w; p.hidden = !w;
+  });
+  const c = symbol && A.chips[symbol.replace(/\.TWO?$/, "")], m = A.margin;
+  $("#advData").textContent = [m ? `融資維持率的資料從 ${m.first} 到 ${m.last}` : "", c ? `${symbol} 的外資、投信資料從 ${c.first} 到 ${c.last}` : "", "資料開始之前的日子不會拿來回測，實際從哪天開始會寫在結果裡"].filter(Boolean).join("。") + "。";
+  const use = {logic: adv.logic, entry: adv.entry.filter((x) => !why(x.type))}, bad = advErr ? [] : advConflicts(picked(), use);
+  $("#advWarn").textContent = advErr || conflictText(bad);
+  $("#advWarn").hidden = !$("#advWarn").textContent;
+}
+const conflictText = (bad) => bad.length ? `這個組合不會有交易。${bad.map((x) => `${x.name}：${x.why}`).join("；")}。` : "";
+function readAdv() {
+  const next = {logic: $('#advLogic [aria-pressed="true"]').dataset.l, entry: [], exit: []};
+  advErr = "";
+  document.querySelectorAll("#advBody .cond").forEach((row) => {
+    if (!$("input[type=checkbox]", row).checked) return;
+    const r = readCond(row, meta.advanced[row.dataset.kind].find((x) => x.type === row.dataset.type));
+    if (r.err) advErr = advErr || r.err; else next[row.dataset.kind].push(r.o);
+  });
+  adv = next;
+  clearErr(); advState(); save();
+}
+$("#advBody").addEventListener("input", readAdv);
+$("#advBody").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.tagName === "INPUT") ev.preventDefault(); });
+$("#advBody").addEventListener("click", (ev) => { const b = ev.target.closest("#advLogic button"); if (b) { press($("#advLogic"), b); readAdv(); } });
+function openAdv(on) { advOpen = on; $("#advBody").hidden = !on; $("#advToggle").setAttribute("aria-expanded", String(on)); }
+$("#advToggle").onclick = () => openAdv(!advOpen);
+$("#advClear").onclick = () => { adv = {logic: "all", entry: [], exit: []}; advErr = ""; clearErr(); renderAdv(); save(); $("#advToggle").focus(); };
+// 結果頁：寫出加了什麼、篩掉多少、哪些沒套用
+function advBox(d) {
+  const a = d.advanced;
+  if (!a) return "";
+  const out = [], single = d.kind === "single";
+  if (a.entry.length) out.push(`進場另外要：${a.entry.join(a.logic === "all" ? "，且" : "，或")}`);
+  if (a.exit.length) out.push(`出場另外加：${a.exit.join("，或")}`);
+  const cut = single ? d.strategies.filter((s) => s.filter) : [], zero = cut.filter((s) => !s.filter.pass);
+  const bad = conflictText(d.conflicts || []) || (zero.length ? `${zero.map((s) => s.name).join("、")}：篩選後沒有任何買進訊號，所以這段期間沒有交易。` : "");
+  return `<div class="advres"><h3>進階選項</h3><p>${out.length ? esc(out.join("。")) + "。買進持有不受影響。" : "勾選的項目這檔都用不到，結果和沒勾一樣。"}</p>
+    ${cut.length ? `<p>買進訊號的天數：${cut.map((s) => esc(`${s.name} ${s.filter.base} 天，篩選後剩 ${s.filter.pass} 天`)).join("；")}。</p>` : ""}
+    ${single ? d.notes.map((n) => `<p class="hint">${esc(n)}。</p>`).join("") : ""}
+    <p class="hint">條件加得越多，越容易只是剛好在過去有效，以後不一定有用。</p></div>${bad ? `<p class="warnbox">${esc(bad)}</p>` : ""}`;
+}
 
 $("#period").onclick = (ev) => {
   const b = ev.target.closest("button");
@@ -492,6 +628,7 @@ function renderChips() {
   $("#allStocks").hidden = !hasMore || (!!q && !exact);
   markChip();
   showDates();
+  advState();
 }
 function showDates() {
   const list = catalogStocks(meta), q = $("#sym").value.trim(), hit = findStocks(q), s = hit.length === 1 ? hit[0] : null, p = $("#symNote");
@@ -543,6 +680,7 @@ function request(batch) {
   const r = {batch, period: period === "custom" ? {kind: period, start: $("#d1").value, end: $("#d2").value} : {kind: period},
     strategies: chosen.map((id) => id.startsWith("p:") ? {preset: id.slice(2)} : customs.find((c) => c.name === id.slice(2)))};
   if (!batch) r.symbol = $("#sym").value.trim();
+  if (advCount(adv)) r.advanced = adv;
   return r;
 }
 async function run(batch, symbol) {
@@ -566,6 +704,7 @@ async function run(batch, symbol) {
     const e = customPeriodError($("#d1").value, $("#d2").value, meta.min_date, $("#d1").max, st);
     if (e) { msg(e.text, true); $(e.id).focus(); return; }
   }
+  if (advErr) { openAdv(true); msg(`進階選項：${advErr}`, true); $("#advWarn").scrollIntoView({block: "center"}); return; }
   save();
   busy = true;
   stop();
@@ -577,6 +716,10 @@ async function run(batch, symbol) {
     const r = await backend.run(request(batch), (stage) => msg(`計算中：${stage}`));
     if (!r.ok) return fail(r.error);
     msg(`計算完成，花了 ${r.sec} 秒`);
+    if (r.data.advanced) {
+      const kept = new Set(r.data.advanced.entry);
+      r.data.conflicts = advConflicts(picked(), {logic: adv.logic, entry: adv.entry.filter((c) => kept.has(ADV_TEXT[c.type](c)))});
+    }
     if (batch) showBatch(r.data); else startPlayer(r.data);
   } finally {
     busy = false;
@@ -1248,7 +1391,7 @@ function syncInspect(shouldScroll) {
   tip.classList.toggle("more", !isPinned && body.scrollHeight > body.clientHeight + 1);
   applyLogHighlight(info, shouldScroll);
 }
-const VALUE = {k: (v) => "K " + fmt(v, 1), d: (v) => "D " + fmt(v, 1), rsi: (v) => "RSI " + fmt(v, 1), dif: (v) => "DIF " + fmt(v, 2), dea: (v) => "DEA " + fmt(v, 2), volr: (v) => "量 " + fmt(v, 1) + " 倍"};
+const VALUE = {...ADV_VALUE, k: (v) => "K " + fmt(v, 1), d: (v) => "D " + fmt(v, 1), rsi: (v) => "RSI " + fmt(v, 1), dif: (v) => "DIF " + fmt(v, 2), dea: (v) => "DEA " + fmt(v, 2), volr: (v) => "量 " + fmt(v, 1) + " 倍"};
 const uses = (c) => c.uses.map((u) => { const v = D.series[u][C + cur]; return VALUE[u] ? VALUE[u](v) : `${u.slice(2)} 日線 ${price(v)}`; }).join("、");
 let sayKey = "";
 const sayMore = () => { const t = $("#sayText"); $(".say").classList.toggle("more", t.scrollHeight - t.scrollTop - t.clientHeight > 4); }; // 說明放不下時提示可以捲
@@ -1291,10 +1434,12 @@ function paintSay() {
       out.push(`賣出條件還沒出現，繼續抱。接下來看${w.join("，或")}。`);
     }
   } else {
-    const yes = s.entry.filter((c) => c.flags[i] === "1").length;
+    const yes = s.entry.filter((c) => c.flags[i] === "1").length, ready = s.logic === "all" ? yes === s.entry.length : yes > 0;
     if (s.pend[i] === "b") out.push(`<b>${s.logic === "all" ? "買進條件都成立" : "有買進條件成立"}，${next}買進。</b>`);
-    else out.push(`空手等待。${s.entry.length === 1 ? "買進條件還沒出現。" : s.logic === "all" ? `${s.entry.length} 個條件要同時成立，現在有 ${yes} 個。` : `${s.entry.length} 個條件只要一個成立就買，現在都沒有。`}`);
-    conds = s.entry.map((c) => { const y = c.flags[i] === "1"; return `<span class="c${y ? " y" : ""}">${y ? "✓" : "✗"} ${esc(c.label)}（${uses(c)}）</span>`; }).join("");
+    else out.push(`空手等待。${s.filter && ready ? "策略的買進條件成立，但進階篩選沒過。" : s.entry.length === 1 ? "買進條件還沒出現。" : s.logic === "all" ? `${s.entry.length} 個條件要同時成立，現在有 ${yes} 個。` : `${s.entry.length} 個條件只要一個成立就買，現在都沒有。`}`);
+    const F = s.filter, pass = F && F.conds.filter((c) => c.flags[i] === "1").length;
+    if (F && s.pend[i] !== "b") out.push(`進階篩選 ${F.conds.length} 項${F.conds.length > 1 ? F.logic === "all" ? "要全部成立" : "要有一項成立" : ""}，現在有 ${pass} 項成立。`);
+    conds = s.entry.concat(F ? F.conds : []).map((c) => { const y = c.flags[i] === "1"; return `<span class="c${y ? " y" : ""}">${y ? "✓" : "✗"} ${esc(c.label)}（${uses(c)}）</span>`; }).join("");
   }
   const oth = D.strategies.map((o, k) => {
     if (k === focus) return "";
@@ -1345,6 +1490,7 @@ function renderResult() {
   $("#result").innerHTML = `<h2>${esc([D.name, D.ticker].filter(Boolean).join(" "))} 結果</h2>
     <p class="verdict">${esc(verdict(M.strategies, M.buy_hold, names))}</p>
     ${few.length ? `<p class="warnbox">樣本不足：${esc(few.join("、"))}。少於 ${meta.few_trades} 筆交易，輸贏可能只是運氣，不能當成策略有效或無效的證據。</p>` : ""}
+    ${advBox(D)}
     ${D.result_notes.map((n) => `<p class="warnbox">${esc(n)}</p>`).join("")}
     <div class="rhead">${partSeg()}<p class="hint">${M.buy_hold.start} 到 ${M.buy_hold.end}。${cost}，買進持有也照扣。</p></div>
     <table class="res"><thead><tr><th scope="col">策略</th>${COLS.map(([l]) => `<th scope="col">${l}</th>`).join("")}</tr></thead><tbody>${metricRows(M, names)}</tbody></table>
@@ -1371,6 +1517,7 @@ function renderBatch() {
   const best = S.strategies.filter((s) => s.avg_return > S.buy_hold.avg_return).length;
   $("#result").innerHTML = `<h2>觀察清單 ${d.total} 檔一起測</h2>
     <p class="verdict">${best ? `${names.length} 套裡有 ${best} 套的平均報酬贏過買進持有。` : `${names.length === 1 ? "這套策略" : `${names.length} 套策略`}的平均報酬都輸給買進持有。`}</p>
+    ${advBox(d)}
     ${d.errors.length ? `<p class="warnbox">${d.errors.length} 檔沒算出來：${d.errors.map((e) => esc(`${e.symbol} ${e.error}`)).join("；")}</p>` : ""}
     <div class="rhead">${partSeg()}<p class="hint">每檔各自用同樣本金計算，平均是 ${n} 檔的簡單平均，容易被漲最多的一檔拉高，請連中位數一起看。各檔上市時間不同，期間不一定一樣長。</p></div>
     <table class="res"><thead><tr><th scope="col">策略</th><th scope="col">平均總報酬</th><th scope="col">中位數</th><th scope="col">贏過買進持有</th><th scope="col">平均最大回撤</th><th scope="col">交易總數</th></tr></thead><tbody>
@@ -1417,6 +1564,7 @@ new ResizeObserver(() => { if (D && !$("#player").hidden) { layoutQuote(); drawM
     + (caps.kr ? `、韓股 ${fmt(caps.kr, 0)} KRW` : "") + "。";
   $("#costNote").textContent = `台股買賣各收手續費 ${p(t.fee_rate * t.fee_discount)}、最低 ${t.min_fee} 元，賣出另收證交稅 ${p(t.sell_tax_rate)}，ETF ${p(t.etf_sell_tax_rate)}。外股（美股 USD／日股 JPY／韓股 KRW）統一以手續費 ${p(u.fee_rate * u.fee_discount)}、稅費 ${p(u.sell_tax_rate)} 估算（未計實際券商費、換匯與當地稅費）。${capText}買進持有也照扣。`;
   renderPicks();
+  renderAdv();
   if (window.innerWidth < 700) setZoom(60);
 })();
 })();

@@ -98,9 +98,20 @@ function kd(hi, lo, c, n, smooth) {
 function volumeRatio(v, n) { const m = sma(v, n); return v.map((x, i) => i ? x / m[i - 1] : NaN); }
 
 // ---------------------------------------------------------------- 條件（白名單；文字和 replay.Lab.cond 相同）
+// 進階選項：文字和 replay.adv_text 相同
+const CHIP_SERIES = {foreign_run: "frun", trust_run: "trun", foreign_pct: "fpct", trust_pct: "tpct"};
+const isBias = (c) => c.type.startsWith("bias");
+const advKey = (c) => isBias(c) ? "bias" + c.ma : c.type === "margin" ? "margin" : CHIP_SERIES[c.type];
+function advText(c) {
+  const t = c.type;
+  if (isBias(c)) return `${c.ma} 日線乖離率` + (t === "bias_low" ? ` -${num(c.pct)}% 以下` : t === "bias_cap" ? `不高於 +${num(c.pct)}%` : ` +${num(c.pct)}% 以上`);
+  if (t === "margin") return `大盤融資維持率${c.mode === "below" ? "低於" : "不低於"} ${num(c.value)}%`;
+  const who = t.startsWith("foreign") ? "外資" : "投信", act = c.side === "buy" ? "買" : "賣";
+  return t.endsWith("_run") ? `${who}連${act} ${c.n} 日以上` : `${who} 20 日累計${act}超達成交量 ${num(c.pct)}% 以上`;
+}
 const test = (n, f) => { const o = new Uint8Array(n); for (let i = 0; i < n; i++) o[i] = f(i) ? 1 : 0; return o; };
 class Lab {
-  constructor(d, E) { this.d = d; this.E = E; this.n = d.t.length; this.series = {}; }
+  constructor(d, E) { this.d = d; this.E = E; this.n = d.t.length; this.series = {}; this.lagged = {}; }
   ma(n) { const k = "ma" + n; return this.series[k] || (this.series[k] = sma(this.d.c, n)); }
   get(k) {
     const S = this.series, d = this.d, E = this.E;
@@ -109,8 +120,27 @@ class Lab {
       else if (k === "k" || k === "d") Object.assign(S, kd(d.h, d.l, d.c, E.kd.period, E.kd.smooth));
       else if (k === "rsi") S.rsi = rsi(d.c, E.rsi.period);
       else if (k === "volr") S.volr = volumeRatio(d.v, 20);
+      else if (k === "bias20" || k === "bias60") { const m = this.ma(+k.slice(4)); S[k] = d.c.map((x, i) => (x / m[i] - 1) * 100); }
     }
     return S[k];
+  }
+  addExtra(x, maxLag) { // 外部資料：每根 K 配上日期 ≤ 當天的最新一筆，太舊就當作不知道（規則同 replay_extra.align）
+    const keys = Object.keys(x.cols), lag = new Uint8Array(this.n);
+    for (const k of keys) { this.series[k] = nans(this.n); this.lagged[k] = lag; }
+    for (let i = 0, j = -1; i < this.n; i++) {
+      const t = this.d.t[i];
+      while (j + 1 < x.t.length && x.t[j + 1] <= t) j++;
+      if (j < 0 || dayNo(t) - dayNo(x.t[j]) > maxLag) continue;
+      lag[i] = x.t[j] === t ? 0 : 1;
+      for (const k of keys) this.series[k][i] = x.cols[k][j];
+    }
+  }
+  adv(c) { // 進階選項的一項條件；不知道（NaN）時一律不成立
+    const k = advKey(c), s = this.get(k), t = c.type;
+    const f = t === "bias_low" ? (i) => s[i] <= -c.pct : t === "bias_cap" ? (i) => s[i] <= c.pct : t === "bias_high" ? (i) => s[i] >= c.pct
+      : t === "margin" ? (c.mode === "below" ? (i) => s[i] < c.value : (i) => s[i] >= c.value)
+        : ((v) => c.side === "buy" ? (i) => s[i] >= v : (i) => s[i] <= -v)(t.endsWith("_run") ? c.n : c.pct);
+    return {flags: test(this.n, f), uses: [k], label: advText(c)};
   }
   // 價格比大小要留一點相對誤差：Yahoo 還原價的尾數每次下載都不同
   gt(a, b) { const r = this.E.price_rtol; return (i) => a[i] - b[i] > Math.abs(b[i]) * r; }
@@ -194,6 +224,14 @@ function condList(kind, raw, table) {
   if (new Set(out.map((c) => c.type)).size !== out.length) fail(`同一種${kind}條件只能選一次`);
   return out;
 }
+function parseAdvanced(raw, A) { // 沒有任何一項就回 null，和沒有這個欄位完全相同
+  if (raw === undefined || raw === null) return null;
+  const logic = isObj(raw) && own(raw, "logic") ? raw.logic : "all";
+  if (!isObj(raw) || Object.keys(raw).some((k) => !["logic", "entry", "exit"].includes(k)) || !["all", "any"].includes(logic)) fail("進階選項格式不正確");
+  const list = (k, kind) => !own(raw, k) || (Array.isArray(raw[k]) && !raw[k].length) ? [] : condList(kind, raw[k], A[k]);
+  const out = {logic, entry: list("entry", "進階進場"), exit: list("exit", "進階出場")};
+  return out.entry.length || out.exit.length ? out : null;
+}
 const SPACES = /[\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/; // Python str.split() 認得的空白
 function cleanName(raw, max) {
   if (typeof raw !== "string") fail("自訂策略要有名稱");
@@ -254,7 +292,8 @@ function parseRequest(raw, meta, today) {
     seen.add(id);
     return o;
   });
-  return {batch, symbol, period, strategies};
+  const advanced = parseAdvanced(raw.advanced, meta.advanced);
+  return {batch, symbol, period, strategies, ...(advanced ? {advanced} : {})};
 }
 function customSpec(it, k, E) {
   const stop = (t) => { const c = it.exit.find((x) => x.type === t); return c ? c.pct / 100 : 0; };
@@ -270,12 +309,14 @@ function customSpec(it, k, E) {
 const buildSpecs = (req, E) => req.strategies.map((it, k) => it.preset ? E.presets.find((x) => x.key === it.preset) : customSpec(it, k, E));
 
 // ---------------------------------------------------------------- 訊號與回測（backtest.run_backtest 的移植）
-function signals(d, spec, lab) {
+function signals(d, spec, lab, adv) {
   const en = spec.entry.map((c) => lab.cond(c)), ex = spec.exit.map((c) => lab.cond(c)), all = spec.logic === "all";
   const used = [...new Set(en.concat(ex).flatMap((c) => c.uses))].map((k) => lab.series[k]);
-  return {spec, entryConds: en, exitConds: ex,
-    entry: test(lab.n, (i) => all ? en.every((c) => c.flags[i]) : en.some((c) => c.flags[i])),
-    exit: test(lab.n, (i) => ex.some((c) => c.flags[i])),
+  const base = test(lab.n, (i) => all ? en.every((c) => c.flags[i]) : en.some((c) => c.flags[i]));
+  const filters = adv ? adv.entry.map((c) => lab.adv(c)) : [], more = adv ? adv.exit.map((c) => lab.adv(c)) : [], out = ex.concat(more), each = adv && adv.logic === "all";
+  return {spec, entryConds: en, exitConds: out, filters, filterLogic: adv ? adv.logic : "all", base, advExits: more.length,
+    entry: filters.length ? test(lab.n, (i) => base[i] && (each ? filters.every((c) => c.flags[i]) : filters.some((c) => c.flags[i]))) : base,
+    exit: test(lab.n, (i) => out.some((c) => c.flags[i])),
     ready: test(lab.n, (i) => used.every((a) => a[i] === a[i]))}; // 用到的指標都有值（暖身完成）
 }
 const feeOf = (K, v) => v <= 0 ? 0 : Math.max(K.min_fee, v * K.fee_rate * K.fee_discount);
@@ -395,8 +436,43 @@ function dailyState(d, a, n, s, trades) { // 規則同 replay.daily_state
   return {pos, pend, stop};
 }
 
+// ---------------------------------------------------------------- 進階選項：這一檔能不能用、缺資料怎麼寫（規則同 replay.usable_advanced、advanced_notes）
+const baseCode = (s) => s.replace(/\.TWO?$/, "");
+const sides = (adv) => adv ? adv.entry.concat(adv.exit) : [];
+async function usableAdvanced(adv, st, meta, loadExtra) {
+  if (!adv) return {adv: null, dropped: [], extras: []};
+  const data = {}, dropped = [], A = meta.advanced, whyNot = async (t) => {
+    if (t.startsWith("bias")) return "";
+    if (st.market !== "tw") return `只限台股，${st.ticker} 是${meta.markets[st.market].name}`;
+    const kind = t === "margin" ? "margin" : "chips", code = baseCode(st.ticker);
+    if (!(kind in data)) data[kind] = (kind === "margin" ? A.margin : A.chips[code]) ? await loadExtra(kind, code) : null;
+    return data[kind] ? "" : kind === "margin" ? "沒有融資維持率資料" : `沒有 ${st.ticker} 的外資／投信資料`;
+  };
+  const keep = {logic: adv.logic, entry: [], exit: []};
+  for (const side of ["entry", "exit"]) {
+    for (const c of adv[side]) { const why = await whyNot(c.type); if (why) dropped.push({side, label: advText(c), reason: why}); else keep[side].push(c); }
+  }
+  return {adv: keep.entry.length || keep.exit.length ? keep : null, dropped, extras: Object.values(data).filter(Boolean)};
+}
+function advancedNotes(adv, dropped, lab, a) {
+  const out = dropped.map((x) => `進階選項沒有套用「${x.label}」：${x.reason}`), used = new Map(), t = lab.d.t;
+  for (const c of sides(adv)) {
+    const k = advKey(c);
+    if (!lab.lagged[k]) continue;
+    const name = k === "margin" ? "大盤融資維持率" : "外資／投信", miss = lab.series[k].subarray(a).reduce((n, v) => n + (v === v ? 0 : 1), 0);
+    if (!used.has(name)) used.set(name, k);
+    if (miss) out.push(`「${advText(c)}」有 ${miss} 天缺資料，那幾天無法判斷，這一項不會讓策略買進或賣出`);
+  }
+  for (const [name, k] of used) {
+    const days = t.filter((_, i) => i >= a && lab.lagged[k][i] && lab.d.v[i] > 0); // 休市、停牌日沒有成交量，不算
+    if (days.length) out.push(`${name}有 ${days.length} 天沒有當天的數字，改用前一次公布的（最近一次是 ${days[days.length - 1]}）`);
+  }
+  return out;
+}
+const advLabels = (adv) => ({logic: adv ? adv.logic : "all", entry: adv ? adv.entry.map(advText) : [], exit: adv ? adv.exit.map(advText) : []});
+
 // ---------------------------------------------------------------- 單檔、整份清單
-function runSymbol(full, st, specs, period, meta) {
+function runSymbol(full, st, specs, period, meta, use) {
   const E = meta.engine;
   let N = full.t.length;
   if (period.end) while (N > 0 && full.t[N - 1] > period.end) N--; // 迄日之後的資料在這裡就丟掉，後面完全看不到
@@ -404,18 +480,29 @@ function runSymbol(full, st, specs, period, meta) {
   const d = {t: full.t.slice(0, N)};
   for (const k of "ohlcv") d[k] = full[k].subarray(0, N);
   const want = own(E.periods, period.kind) ? isoDay(dayNo(d.t[N - 1]) - round(365.25 * E.periods[period.kind], 0)) : period.start;
-  const lab = new Lab(d, E), sigs = specs.map((s) => signals(d, s, lab));
+  const lab = new Lab(d, E), adv = use.adv;
+  for (const x of use.extras) lab.addExtra(x, meta.advanced.max_lag);
+  const sigs = specs.map((s) => signals(d, s, lab, adv));
   let r0 = 0;
   while (r0 < N && d.t[r0] < want) r0++;
   let a = r0;
   while (a < N && !sigs.every((s) => s.ready[a])) a++;
+  const base0 = a, late = [], names = () => `「${late.join("」「")}」`;
+  if (adv && a < N) { // 進階選項的資料比較晚才有：整段往後移，所有策略和買進持有仍從同一天起算
+    const cols = sides(adv).map((c) => lab.series[advKey(c)]);
+    sides(adv).forEach((c, k) => { if (cols[k][base0] !== cols[k][base0]) late.push(advText(c)); });
+    while (a < N && !(sigs.every((s) => s.ready[a]) && cols.every((x) => x[a] === x[a]))) a++;
+    if (N - a < E.min_bars && N - base0 >= E.min_bars) fail(`${st.ticker} 這段期間用不了${names()}，資料太短或還沒開始。請取消這些進階選項，或換個區間`);
+  }
   const n = N - a;
   if (n < E.min_bars) {
     fail(`${st.ticker} 在這段期間可用的資料不到 ${E.min_bars} 個交易日（資料從 ${d.t[0]} 開始，還要先扣掉均線暖身）。請拉長區間，或換成天數較短的均線`);
   }
   const notes = [], resultNotes = [], cap = capitalFor(meta, st.market), K = st.costs, mid = Math.floor(n / 2);
   if (dayNo(d.t[0]) > dayNo(want) + 10) notes.push(`這檔的資料從 ${d.t[0]} 才有`);
-  if (a !== r0) notes.push(`均線暖身資料不足，實際從 ${d.t[a]} 開始，所有策略和買進持有都從這天起算`);
+  if (base0 !== r0) notes.push(`均線暖身資料不足，實際從 ${d.t[base0]} 開始，所有策略和買進持有都從這天起算`);
+  if (a !== base0) notes.push(`${names()}的資料到 ${d.t[a]} 才算得出來，所以實際從這天開始，所有策略和買進持有都一樣`);
+  notes.push(...advancedNotes(adv, use.dropped, lab, a));
   const parts = {full: [a, N], h1: [a, a + mid], h2: [a + mid, N]}, results = {}, bh = {}, metrics = {};
   for (const k of Object.keys(parts)) {
     const [x, y] = parts[k];
@@ -435,16 +522,20 @@ function runSymbol(full, st, specs, period, meta) {
 }
 const list = (a, s, e, nd) => { const o = new Array(e - s); for (let i = s; i < e; i++) o[i - s] = Number.isFinite(a[i]) ? round(a[i], nd) : null; return o; };
 const flags = (f, a, n) => { let s = ""; for (let i = a; i < a + n; i++) s += f[i] ? "1" : "0"; return s; };
-function buildPayload(full, st, specs, period, meta) { // 格式見 docs/replay.md
-  const r = runSymbol(full, st, specs, period, meta), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market), K = st.costs;
+const advPart = (asked, use) => asked ? {advanced: {...advLabels(use.adv), dropped: use.dropped}} : {};
+function buildPayload(full, st, specs, period, meta, asked, use) { // 格式見 docs/replay.md
+  const r = runSymbol(full, st, specs, period, meta, use), {d, a, n, lab} = r, N = a + n, E = meta.engine, cap = capitalFor(meta, st.market), K = st.costs;
   const mkMeta = marketMeta(meta, st.market);
   const ctx = Math.min(E.context_bars, a), s0 = a - ctx;
   E.chart_ma.forEach((m) => lab.ma(m));
   const eq = (x) => Array.from(x.equity, (v) => round(v / cap - 1, 6)), cond = (c) => ({label: c.label, uses: c.uses, flags: flags(c.flags, a, n)});
+  const count = (f, from) => f.subarray(from).reduce((x, v) => x + v, 0);
   const strategies = r.sigs.map((s, k) => {
     const sp = s.spec, res = r.results.full[k], trades = tradeRows(res, d, K, sp.stop_fill);
     return {key: sp.key, name: sp.name, logic: sp.logic, note: sp.note, rule: sp.rule, stop_fill: sp.stop_fill, stop_loss: sp.stop_loss, trailing: sp.trailing,
-      entry: s.entryConds.map(cond), exit: s.exitConds.map(cond), trades, equity: eq(res), ...dailyState(d, a, n, s, trades)};
+      entry: s.entryConds.map(cond), exit: s.exitConds.map(cond), trades, equity: eq(res), ...dailyState(d, a, n, s, trades),
+      ...(s.filters.length ? {filter: {logic: s.filterLogic, base: count(s.base, a), pass: count(s.entry, a), conds: s.filters.map(cond)}} : {}),
+      ...(s.advExits ? {adv_exits: s.advExits} : {})};
   });
   const series = {};
   for (const k of Object.keys(lab.series)) series[k] = list(lab.series[k], s0, N, 4);
@@ -454,16 +545,16 @@ function buildPayload(full, st, specs, period, meta) { // 格式見 docs/replay.
     notes: r.notes, result_notes: r.resultNotes,
     bars: {tf: "1d", tz: mkMeta.tz, context: ctx, t: d.t.slice(s0), o: list(d.o, s0, N, 4), h: list(d.h, s0, N, 4),
       l: list(d.l, s0, N, 4), c: list(d.c, s0, N, 4), v: list(d.v, s0, N, 0), quotes: null},
-    series, strategies, buy_hold: {equity: eq(r.bh.full), trades: tradeRows(r.bh.full, d, K, "intraday")}, metrics: r.metrics};
+    series, strategies, buy_hold: {equity: eq(r.bh.full), trades: tradeRows(r.bh.full, d, K, "intraday")}, metrics: r.metrics, ...advPart(asked, use)};
 }
 const friendly = (e, sym) => e instanceof ReplayError ? e.message : `${sym} 計算時發生錯誤（${e && e.name || "Error"}）`.trim();
-async function buildBatch(stocks, load, specs, period, meta, progress) {
+async function buildBatch(stocks, load, specs, period, meta, progress, asked, loadExtra) {
   const rows = [], errors = [];
   for (let k = 0; k < stocks.length; k++) {
     const st = stocks[k];
     progress(`${k + 1}/${stocks.length}：${st.symbol} ${st.name}`.trimEnd());
     try {
-      const full = await load(st), t0 = Date.now(), r = runSymbol(full, st, specs, period, meta);
+      const full = await load(st), use = await usableAdvanced(asked, st, meta, loadExtra), t0 = Date.now(), r = runSymbol(full, st, specs, period, meta, use);
       rows.push({symbol: st.symbol, name: st.name, ticker: st.ticker, start: r.d.t[r.a], end: r.d.t[r.a + r.n - 1],
         notes: r.notes.concat(r.resultNotes, st.note ? [st.note] : []), metrics: r.metrics, ms: Date.now() - t0});
     } catch (e) { errors.push({symbol: st.symbol, name: st.name, error: friendly(e, st.symbol)}); } // 單檔失敗不影響其他檔
@@ -478,7 +569,8 @@ async function buildBatch(stocks, load, specs, period, meta, progress) {
         n: ms.length, beat: ms.filter((m, i) => m.total_return > hold[i].total_return).length};
     }), buy_hold: {avg_return: avg(hold, "total_return"), median_return: med(hold), avg_drawdown: avg(hold, "max_drawdown")}};
   }
-  return {format: 1, kind: "batch", total: stocks.length, rows, errors, strategies: specs.map((s) => ({key: s.key, name: s.name, rule: s.rule, note: s.note})), summary};
+  return {format: 1, kind: "batch", total: stocks.length, rows, errors, strategies: specs.map((s) => ({key: s.key, name: s.name, rule: s.rule, note: s.note})), summary,
+    ...advPart(asked, {adv: asked, dropped: []})};
 }
 
 function parseBars(j) { // 資料檔（一檔股票一個）→ 欄位陣列
@@ -488,21 +580,28 @@ function parseBars(j) { // 資料檔（一檔股票一個）→ 欄位陣列
   j.rows.forEach((r, i) => { d.t[i] = r[0]; d.o[i] = r[1]; d.h[i] = r[2]; d.l[i] = r[3]; d.c[i] = r[4]; d.v[i] = r[5]; });
   return d;
 }
-async function run(raw, meta, load, today, progress = () => {}) { // load(stock) 回傳 parseBars 的結果，可以是 Promise
+function parseExtra(j) { // 融資維持率、外資／投信：一天一列 [日期, 數值…]，null 是不知道
+  if (!j || j.format !== 1 || !Array.isArray(j.rows) || !j.rows.length) fail("進階選項的資料檔格式不對");
+  const cols = {};
+  j.keys.forEach((k, c) => { cols[k] = Float64Array.from(j.rows, (r) => r[c + 1] === null ? NaN : r[c + 1]); });
+  return {t: j.rows.map((r) => r[0]), cols};
+}
+// load(stock) 回傳 parseBars 的結果、loadExtra("margin"｜"chips", 代號) 回傳 parseExtra 的結果，都可以是 Promise
+async function run(raw, meta, load, today, progress = () => {}, loadExtra = () => null) {
   const req = parseRequest(raw, meta, today), specs = buildSpecs(req, meta.engine);
   let out;
-  if (req.batch) out = await buildBatch(meta.stocks.filter((s) => s.group === "watch"), load, specs, req.period, meta, progress);
+  if (req.batch) out = await buildBatch(meta.stocks.filter((s) => s.group === "watch"), load, specs, req.period, meta, progress, req.advanced, loadExtra);
   else {
     const st = meta.stocks.find((s) => s.symbol === req.symbol);
     progress(`下載 ${st.symbol} 日 K`);
-    const full = await load(st);
+    const full = await load(st), use = await usableAdvanced(req.advanced, st, meta, loadExtra);
     progress(`計算 ${specs.length} 套策略`);
-    out = buildPayload(full, st, specs, req.period, meta);
+    out = buildPayload(full, st, specs, req.period, meta, req.advanced, use);
     if (st.note) out.notes.push(st.note);
   }
   out.period = req.period;
   return out;
 }
-const api = {ReplayError, run, parseRequest, parseBars, friendly, num, round};
+const api = {ReplayError, run, parseRequest, parseBars, parseExtra, friendly, num, round};
 if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ReplayEngine = api;
 })(typeof self !== "undefined" ? self : this);

@@ -7,7 +7,22 @@
    "rule": {
     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
     "exit": "收盤跌破 20 日線，或停損 10%（盤中碰到就當天賣）"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "above_ma",
+     "n": 5
+    },
+    {
+     "type": "above_ma",
+     "n": 20
+    },
+    {
+     "type": "above_ma",
+     "n": 60
+    }
+   ]
   },
   {
    "key": "paper",
@@ -16,7 +31,22 @@
    "rule": {
     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
     "exit": "收盤跌破 20 日線，或停損 10%（盤中碰到，隔天開盤賣）"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "above_ma",
+     "n": 5
+    },
+    {
+     "type": "above_ma",
+     "n": 20
+    },
+    {
+     "type": "above_ma",
+     "n": 60
+    }
+   ]
   },
   {
    "key": "hold3_pure",
@@ -25,7 +55,46 @@
    "rule": {
     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
     "exit": "收盤跌破 20 日線"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "above_ma",
+     "n": 5
+    },
+    {
+     "type": "above_ma",
+     "n": 20
+    },
+    {
+     "type": "above_ma",
+     "n": 60
+    }
+   ]
+  },
+  {
+   "key": "hold3_ma60",
+   "name": "三線進、破 60 日線出",
+   "note": "進場和停損同現行三線，只把出場換成破 60 日線。台股過去改善明顯，美股不明顯；台股 50 檔是現在的成分股，有倖存者偏差。",
+   "rule": {
+    "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+    "exit": "收盤跌破 60 日線，或停損 10%（盤中碰到就當天賣）"
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "above_ma",
+     "n": 5
+    },
+    {
+     "type": "above_ma",
+     "n": 20
+    },
+    {
+     "type": "above_ma",
+     "n": 60
+    }
+   ]
   },
   {
    "key": "ma_cross",
@@ -34,7 +103,15 @@
    "rule": {
     "entry": "5 日線往上穿越 20 日線（金叉）",
     "exit": "5 日線往下跌破 20 日線（死叉），或停損 10%（盤中碰到就當天賣）"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "ma_golden",
+     "fast": 5,
+     "slow": 20
+    }
+   ]
   },
   {
    "key": "macd",
@@ -43,7 +120,14 @@
    "rule": {
     "entry": "MACD 金叉（DIF 在零軸上）",
     "exit": "MACD 死叉，或停損 10%（盤中碰到就當天賣）"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "macd_golden",
+     "zero": "above"
+    }
+   ]
   },
   {
    "key": "kd",
@@ -52,7 +136,14 @@
    "rule": {
     "entry": "KD 低檔金叉（K 低於 30）",
     "exit": "KD 高檔死叉（K 高於 70），或停損 10%（盤中碰到就當天賣）"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "kd_low_golden",
+     "zone": 30
+    }
+   ]
   },
   {
    "key": "rsi",
@@ -61,7 +152,15 @@
    "rule": {
     "entry": "RSI 往上穿越 30",
     "exit": "RSI 高於或等於 70，或停損 10%（盤中碰到就當天賣）"
-   }
+   },
+   "logic": "all",
+   "entry": [
+    {
+     "type": "rsi",
+     "mode": "cross_up",
+     "value": 30
+    }
+   ]
   }
  ],
  "entry": [
@@ -3222,6 +3321,778 @@
    ]
   }
  ],
+ "advanced": {
+  "entry": [
+   {
+    "type": "bias_low",
+    "label": "乖離率：跌深才買",
+    "params": [
+     {
+      "key": "ma",
+      "label": "均線",
+      "default": "20",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "20",
+        "20 日線"
+       ],
+       [
+        "60",
+        "60 日線"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "低於均線至少 %",
+      "default": 25,
+      "min": 0.5,
+      "max": 90,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "bias_cap",
+    "label": "乖離率：不追高",
+    "params": [
+     {
+      "key": "ma",
+      "label": "均線",
+      "default": "20",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "20",
+        "20 日線"
+       ],
+       [
+        "60",
+        "60 日線"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "高於均線最多 %",
+      "default": 10,
+      "min": 0,
+      "max": 200,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "margin",
+    "label": "大盤融資維持率",
+    "params": [
+     {
+      "key": "mode",
+      "label": "方向",
+      "default": "below",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "below",
+        "低於"
+       ],
+       [
+        "not_below",
+        "不低於"
+       ]
+      ]
+     },
+     {
+      "key": "value",
+      "label": "百分比",
+      "default": 140,
+      "min": 100,
+      "max": 300,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "foreign_run",
+    "label": "外資連續買賣超",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "buy",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "buy",
+        "買超"
+       ],
+       [
+        "sell",
+        "賣超"
+       ]
+      ]
+     },
+     {
+      "key": "n",
+      "label": "連續幾日",
+      "default": 3,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "trust_run",
+    "label": "投信連續買賣超",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "buy",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "buy",
+        "買超"
+       ],
+       [
+        "sell",
+        "賣超"
+       ]
+      ]
+     },
+     {
+      "key": "n",
+      "label": "連續幾日",
+      "default": 3,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "foreign_pct",
+    "label": "外資 20 日累計",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "buy",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "buy",
+        "買超"
+       ],
+       [
+        "sell",
+        "賣超"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "佔成交量 %",
+      "default": 5,
+      "min": 0.1,
+      "max": 100,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "trust_pct",
+    "label": "投信 20 日累計",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "buy",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "buy",
+        "買超"
+       ],
+       [
+        "sell",
+        "賣超"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "佔成交量 %",
+      "default": 5,
+      "min": 0.1,
+      "max": 100,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   }
+  ],
+  "exit": [
+   {
+    "type": "bias_high",
+    "label": "乖離率：漲多就賣",
+    "params": [
+     {
+      "key": "ma",
+      "label": "均線",
+      "default": "20",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "20",
+        "20 日線"
+       ],
+       [
+        "60",
+        "60 日線"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "高於均線至少 %",
+      "default": 25,
+      "min": 0.5,
+      "max": 200,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "margin",
+    "label": "大盤融資維持率",
+    "params": [
+     {
+      "key": "mode",
+      "label": "方向",
+      "default": "below",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "below",
+        "低於"
+       ],
+       [
+        "not_below",
+        "不低於"
+       ]
+      ]
+     },
+     {
+      "key": "value",
+      "label": "百分比",
+      "default": 140,
+      "min": 100,
+      "max": 300,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "foreign_run",
+    "label": "外資連續買賣超",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "sell",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "sell",
+        "賣超"
+       ],
+       [
+        "buy",
+        "買超"
+       ]
+      ]
+     },
+     {
+      "key": "n",
+      "label": "連續幾日",
+      "default": 3,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "trust_run",
+    "label": "投信連續買賣超",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "sell",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "sell",
+        "賣超"
+       ],
+       [
+        "buy",
+        "買超"
+       ]
+      ]
+     },
+     {
+      "key": "n",
+      "label": "連續幾日",
+      "default": 3,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "foreign_pct",
+    "label": "外資 20 日累計",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "sell",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "sell",
+        "賣超"
+       ],
+       [
+        "buy",
+        "買超"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "佔成交量 %",
+      "default": 5,
+      "min": 0.1,
+      "max": 100,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   },
+   {
+    "type": "trust_pct",
+    "label": "投信 20 日累計",
+    "params": [
+     {
+      "key": "side",
+      "label": "方向",
+      "default": "sell",
+      "min": 0,
+      "max": 0,
+      "step": 1,
+      "choices": [
+       [
+        "sell",
+        "賣超"
+       ],
+       [
+        "buy",
+        "買超"
+       ]
+      ]
+     },
+     {
+      "key": "pct",
+      "label": "佔成交量 %",
+      "default": 5,
+      "min": 0.1,
+      "max": 100,
+      "step": 0.1,
+      "choices": []
+     }
+    ]
+   }
+  ],
+  "hints": {
+   "bias_low": "過去驗證（台股 50 檔）：比 20 日線低 25% 以上，20 天後 84% 上漲（65 次），但 53% 會先再跌 5%。",
+   "bias_cap": "還沒有單獨驗證過，不知道有沒有幫助。",
+   "bias_high": "還沒有單獨驗證過，不知道有沒有幫助。",
+   "margin": "整個上市大盤的數字，不是個股。2015 年起只有 5 次跌破 140%（20 天後 4 次上漲），次數太少，不能當依據。",
+   "foreign_run": "過去驗證（台股 50 檔，2020 年起）：買賣超對之後 20 天的漲跌沒有穩定的預測力。",
+   "trust_run": "過去驗證（台股 50 檔，2020 年起）：買賣超對之後 20 天的漲跌沒有穩定的預測力。",
+   "foreign_pct": "過去驗證（台股 50 檔，2020 年起）：買賣超對之後 20 天的漲跌沒有穩定的預測力。",
+   "trust_pct": "過去驗證（台股 50 檔，2020 年起）：買賣超對之後 20 天的漲跌沒有穩定的預測力。"
+  },
+  "max_lag": 5,
+  "chips": {
+   "0050": {
+    "file": "chips-0050.json",
+    "v": "6228eacf72",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "00631L": {
+    "file": "chips-00631L.json",
+    "v": "83892da6f9",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "1216": {
+    "file": "chips-1216.json",
+    "v": "6164b0e6ef",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "1303": {
+    "file": "chips-1303.json",
+    "v": "3d7e23af32",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2059": {
+    "file": "chips-2059.json",
+    "v": "262867d647",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2301": {
+    "file": "chips-2301.json",
+    "v": "cfaa9aa802",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2303": {
+    "file": "chips-2303.json",
+    "v": "4a6d3a8467",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2308": {
+    "file": "chips-2308.json",
+    "v": "0f4acd3f4d",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2316": {
+    "file": "chips-2316.json",
+    "v": "5c17199166",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2317": {
+    "file": "chips-2317.json",
+    "v": "530077aa69",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2327": {
+    "file": "chips-2327.json",
+    "v": "a92f83ef83",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2330": {
+    "file": "chips-2330.json",
+    "v": "1e86f03666",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2344": {
+    "file": "chips-2344.json",
+    "v": "68265bf5f3",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2345": {
+    "file": "chips-2345.json",
+    "v": "671babd263",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2357": {
+    "file": "chips-2357.json",
+    "v": "0bef943484",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2360": {
+    "file": "chips-2360.json",
+    "v": "dda0e8266a",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2368": {
+    "file": "chips-2368.json",
+    "v": "a19ad92fec",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2382": {
+    "file": "chips-2382.json",
+    "v": "8e7f00f7be",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2383": {
+    "file": "chips-2383.json",
+    "v": "9987fc070c",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2395": {
+    "file": "chips-2395.json",
+    "v": "1440b10e0e",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2408": {
+    "file": "chips-2408.json",
+    "v": "c82b77b854",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2412": {
+    "file": "chips-2412.json",
+    "v": "eb5b0420fc",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2449": {
+    "file": "chips-2449.json",
+    "v": "1670af413b",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2454": {
+    "file": "chips-2454.json",
+    "v": "97d41dc5cb",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2603": {
+    "file": "chips-2603.json",
+    "v": "d248b16f00",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2880": {
+    "file": "chips-2880.json",
+    "v": "34cb7f5dd2",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2881": {
+    "file": "chips-2881.json",
+    "v": "e535085238",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2882": {
+    "file": "chips-2882.json",
+    "v": "379f9e7919",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2883": {
+    "file": "chips-2883.json",
+    "v": "c61eb1541a",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2884": {
+    "file": "chips-2884.json",
+    "v": "a6617ddba8",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2885": {
+    "file": "chips-2885.json",
+    "v": "62c50ee20d",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2886": {
+    "file": "chips-2886.json",
+    "v": "42bf9856a0",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2887": {
+    "file": "chips-2887.json",
+    "v": "fdcd3ba6d8",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2890": {
+    "file": "chips-2890.json",
+    "v": "c729a94b2f",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2891": {
+    "file": "chips-2891.json",
+    "v": "d8eaaaa5c2",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "2892": {
+    "file": "chips-2892.json",
+    "v": "07c72a1436",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3008": {
+    "file": "chips-3008.json",
+    "v": "accf95d795",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3017": {
+    "file": "chips-3017.json",
+    "v": "9311379da4",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3037": {
+    "file": "chips-3037.json",
+    "v": "2c325bf0ca",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3045": {
+    "file": "chips-3045.json",
+    "v": "46cc584f03",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3231": {
+    "file": "chips-3231.json",
+    "v": "c66a32351a",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3443": {
+    "file": "chips-3443.json",
+    "v": "901fbfc98b",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3653": {
+    "file": "chips-3653.json",
+    "v": "b97b10deef",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3665": {
+    "file": "chips-3665.json",
+    "v": "f9b39fd597",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "3711": {
+    "file": "chips-3711.json",
+    "v": "85d768093e",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "4904": {
+    "file": "chips-4904.json",
+    "v": "c51ff385dc",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "4958": {
+    "file": "chips-4958.json",
+    "v": "df51bf2f72",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "5880": {
+    "file": "chips-5880.json",
+    "v": "d6bcda3f51",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "6446": {
+    "file": "chips-6446.json",
+    "v": "974669f853",
+    "first": "2024-01-26",
+    "last": "2026-12-18"
+   },
+   "6505": {
+    "file": "chips-6505.json",
+    "v": "256ad64f4f",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "6669": {
+    "file": "chips-6669.json",
+    "v": "d332aaa37d",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   },
+   "7769": {
+    "file": "chips-7769.json",
+    "v": "06ef8edf65",
+    "first": "2025-11-27",
+    "last": "2026-12-18"
+   },
+   "8046": {
+    "file": "chips-8046.json",
+    "v": "ae3ac89e6d",
+    "first": "2020-01-02",
+    "last": "2026-12-18"
+   }
+  },
+  "margin": {
+   "file": "margin.json",
+   "v": "702c5439b0",
+   "first": "2018-01-02",
+   "last": "2026-12-18"
+  }
+ },
  "engine": {
   "presets": [
    {
@@ -3320,6 +4191,39 @@
      }
     ],
     "stop_loss": 0.0,
+    "trailing": 0.0,
+    "stop_fill": "intraday"
+   },
+   {
+    "key": "hold3_ma60",
+    "name": "三線進、破 60 日線出",
+    "logic": "all",
+    "note": "進場和停損同現行三線，只把出場換成破 60 日線。台股過去改善明顯，美股不明顯；台股 50 檔是現在的成分股，有倖存者偏差。",
+    "rule": {
+     "entry": "收盤站上 5 日線，且收盤站上 20 日線，且收盤站上 60 日線",
+     "exit": "收盤跌破 60 日線，或停損 10%（盤中碰到就當天賣）"
+    },
+    "entry": [
+     {
+      "type": "above_ma",
+      "n": 5
+     },
+     {
+      "type": "above_ma",
+      "n": 20
+     },
+     {
+      "type": "above_ma",
+      "n": 60
+     }
+    ],
+    "exit": [
+     {
+      "type": "below_ma",
+      "n": 60
+     }
+    ],
+    "stop_loss": 0.1,
     "trailing": 0.0,
     "stop_fill": "intraday"
    },

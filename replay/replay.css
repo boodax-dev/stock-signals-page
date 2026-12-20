@@ -52,8 +52,8 @@ p{margin:0}
 .about{max-width:1334px;margin:0 auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);color:var(--mute);font-size:13px;display:grid;gap:2px}
 .dates{display:flex;gap:8px;align-items:center}
 .count{color:var(--mute);font-weight:400;margin-left:6px}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin:10px 0 12px}
-.pick{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-content:start;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
+.pick{flex:1 1 310px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-content:start;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer}
 .pick:hover{border-color:var(--mute)}
 .pick:has(input:checked){background:var(--raise);border-color:var(--ink)}
 .pick input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ink)}
@@ -73,6 +73,22 @@ p{margin:0}
 .cond .ps select.in{width:auto;max-width:100%}
 .cond:not(:has(input:checked)) .ps{display:none}
 .editor .sum{margin:14px 0;padding:10px 12px;background:var(--bg);border-radius:6px;font-size:14px}
+.advbtn{display:inline-flex;gap:10px;align-items:center}
+.advbtn::before{content:"▸";color:var(--mute)}
+.advbtn[aria-expanded=true]::before{content:"▾"}
+.advbtn span{color:var(--mute);font-weight:400}
+.advbtn.on{border-color:var(--ink)}
+.advbtn.on span{color:var(--ink);font-weight:700}
+#advSum,#advWarn{margin-top:8px}
+.advcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:4px 32px}
+.advgrp{padding:10px 0;border-top:1px solid var(--rule)}
+.advgrp h4{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 2px}
+.advgrp .hint{margin:0 0 4px 26px}
+.advgrp .hint.na{color:#ffb4a8}
+.advgrp .cond>label:first-child{min-height:40px}
+.advgrp .cond .ps .in{min-height:40px}
+.advgrp .cond:has(input:disabled)>label{opacity:.5;cursor:default}
+#advLogic,.advcols>div>.hint{margin-bottom:10px}
 .go{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:16px;border-top:1px solid var(--rule)}
 .msg{flex:1 1 260px;color:var(--mute)}
 .msg.err{color:#ffb4a8}
