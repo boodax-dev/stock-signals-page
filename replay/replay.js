@@ -63,6 +63,14 @@ function advConflicts(strategies, adv) {
   }
   return out;
 }
+// 自訂策略自己的條件打架。err＝永遠不會買；hint＝買了隔天就會賣
+function customTrap(c) {
+  const below = c.entry.filter((x) => x.type === "oversold" || x.type === "under_ma").map((x) => +(x.ma || x.n)), above = aboveMas(c);
+  if (c.logic === "any" || !below.length) return {err: "", hint: ""};
+  const n = below.find((x) => above.includes(x)), out = c.exit.find((x) => x.type === "below_ma" && below.includes(+x.n));
+  return {err: n ? `買進條件同時要求在 ${n} 日線上和線下，不會有交易，請取消其中一個` : "",
+    hint: out ? `在 ${out.n} 日線下買進，隔天就會因為「跌破 ${out.n} 日線」賣掉。賣出建議改用「站回 N 日線」或「由上往下跌破 N 日線」。` : ""};
+}
 // 這檔股票能不能用這一項：回傳不能用的原因，能用就是空字串。symbol 空白（還沒選）時不擋
 function advReason(type, symbol, market, A) {
   if (!symbol || type.startsWith("bias")) return "";
@@ -98,12 +106,12 @@ function showNums(vals, nd) { // 取整後看起來一樣、實際不同時多�
   return vals.map(f(n));
 }
 function condNumbers(d, c, b, ok) { // b＝K 棒序號
-  if (ADV_VALUE[c.uses[0]]) return `${c.label}：${ADV_VALUE[c.uses[0]](d.series[c.uses[0]][b])}`;
+  if (ADV_VALUE[c.uses[0]]) return `${c.label}：${c.uses.map((u) => ADV_VALUE[u] ? ADV_VALUE[u](d.series[u][b]) : `${seriesName(u)} ${fmt(d.series[u][b], 2)}`).join("、")}`;
   const S = d.series, close = d.bars.c[b], ma = c.uses.every((u) => /^ma\d+$/.test(u));
-  const one = /^收盤(站上|跌破) (\d+) 日線$/.exec(c.label);
+  const one = /^收盤(站上|跌破|站回|低於|由上往下跌破) (\d+) 日線$/.exec(c.label);
   if (one) {
-    const [x, y] = showNums([close, S[c.uses[0]][b]], null);
-    return `收盤 ${x} ${ok ? "" : "未"}${one[1]} ${one[2]} 日線 ${y}`;
+    const m = S[c.uses[0]], down = one[1] === "由上往下跌破" && b > 0, [x, y, x0, y0] = showNums([close, m[b], ...(down ? [d.bars.c[b - 1], m[b - 1]] : [])], null);
+    return `收盤 ${x} ${ok ? "" : "未"}${one[1]} ${one[2]} 日線 ${y}${down ? `（前一日收盤 ${x0}、均線 ${y0}）` : ""}`;
   }
   const nd = ma ? null : c.uses.some((u) => u === "dif" || u === "dea" || u === "volr") ? 2 : 1, names = c.uses.map(seriesName);
   const withClose = ma && c.label.startsWith("收盤"), cross = /穿越|叉/.test(c.label) && b > 0;
@@ -284,7 +292,7 @@ function customPeriodError(start, end, min, today, stock) {
   return null;
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = {dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
+  module.exports = {customTrap, dayDiff, buyReasonOf, sellReasonOf, inspectBar, matchLogEvent, tradeHighlightSpan, widestQuote,
     catalogStocks, isExactStock, findStocksIn, stocksInCategory, customPeriodError, placeMarks, tradeEvidence, advConflicts, advReason, marketOfText, ADV_TEXT, barsShown, barWidth, zeroRoom, MARK_MODES, savedMarkMode, mergeMarks};
   return;
 }
@@ -349,6 +357,11 @@ const COND = {
   kd_low_golden: (c) => `KD 低檔金叉（K 低於 ${c.zone}）`,
   rsi: (c) => `RSI ${{cross_up: "往上穿越", above: "高於或等於", below: "低於或等於"}[c.mode]} ${c.value}`,
   volume: (c) => `成交量達前 20 日均量 ${c.mult} 倍`,
+  oversold: (c) => `${c.ma} 日線乖離率 -${c.pct}% 以下`,
+  under_ma: (c) => `收盤低於 ${c.n} 日線`,
+  hot: (c) => `${c.ma} 日線乖離率 +${c.pct}% 以上` + (c.mult ? `且成交量達前 20 日均量 ${c.mult} 倍` : ""),
+  back_ma: (c) => `收盤站回 ${c.n} 日線`,
+  lose_ma: (c) => `收盤由上往下跌破 ${c.n} 日線`,
   below_ma: (c) => `收盤跌破 ${c.n} 日線`,
   stop_loss: (c) => `停損 ${c.pct}%（盤中碰到就當天賣）`,
   trailing: (c) => `從持有期間最高價回落 ${c.pct}%（盤中碰到就當天賣）`,
@@ -445,11 +458,12 @@ function readEditor() {
   });
   if (!c.entry.length) err = err || "至少要選一個買進條件";
   if (!c.exit.length) err = err || "至少要選一個賣出條件";
+  err = err || (c.entry.length ? customTrap(c).err : "");
   return {c, err};
 }
 function editorSum() {
   const {c, err} = readEditor(), r = customRule(c);
-  $("#eSum").innerHTML = `<b>買：</b>${esc(r.entry || "還沒選")}。收盤判斷，隔天開盤買。<br><b>賣：</b>${esc(r.exit || "還沒選")}。`;
+  $("#eSum").innerHTML = `<b>買：</b>${esc(r.entry || "還沒選")}。收盤判斷，隔天開盤買。<br><b>賣：</b>${esc(r.exit || "還沒選")}。` + (c.entry.length && customTrap(c).hint ? `<br>注意：${esc(customTrap(c).hint)}` : "");
   $("#eMsg").textContent = err;
   $("#eMsg").className = "msg" + (err ? " err" : "");
 }

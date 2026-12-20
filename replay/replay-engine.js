@@ -153,6 +153,19 @@ class Lab {
     switch (c.type) {
       case "above_ma": return [this.gt(C, this.ma(c.n)), ["ma" + c.n], `收盤站上 ${c.n} 日線`];
       case "below_ma": return [this.lt(C, this.ma(c.n)), ["ma" + c.n], `收盤跌破 ${c.n} 日線`];
+      case "under_ma": return [this.lt(C, this.ma(c.n)), ["ma" + c.n], `收盤低於 ${c.n} 日線`];
+      case "back_ma": return [this.gt(C, this.ma(c.n)), ["ma" + c.n], `收盤站回 ${c.n} 日線`];
+      case "lose_ma": {
+        const m = this.ma(c.n), low = this.lt(C, m);
+        return [(i) => i > 0 && m[i - 1] === m[i - 1] && low(i) && !low(i - 1), ["ma" + c.n], `收盤由上往下跌破 ${c.n} 日線`];
+      }
+      case "oversold": { const k = "bias" + c.ma, s = this.get(k); return [(i) => s[i] <= -c.pct, [k], `${c.ma} 日線乖離率 -${num(c.pct)}% 以下`]; }
+      case "hot": {
+        const k = "bias" + c.ma, s = this.get(k), text = `${c.ma} 日線乖離率 +${num(c.pct)}% 以上`;
+        if (!c.mult) return [(i) => s[i] >= c.pct, [k], text];
+        const v = this.get("volr");
+        return [(i) => s[i] >= c.pct && v[i] >= c.mult, [k, "volr"], `${text}且成交量達前 20 日均量 ${num(c.mult)} 倍`];
+      }
       case "ma_stack": {
         const ks = [c.a, c.b, c.c], [a, b, d] = ks.map((n) => this.ma(n)), keys = ks.map((n) => "ma" + n);
         if (c.mode === "close_above") {
