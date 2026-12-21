@@ -1,16 +1,16 @@
 {
  "where": "cloud",
- "at": "2026-12-21T05:33:35+08:00",
+ "at": "2026-12-21T16:16:01+08:00",
  "sources": [
   {
    "key": "twse",
    "name": "證交所",
-   "requests": 30,
-   "ok": 30,
+   "requests": 44,
+   "ok": 44,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-21T05:33:01+08:00",
+   "last_at": "2026-12-21T16:15:13+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -18,12 +18,12 @@
   {
    "key": "tpex",
    "name": "櫃買中心",
-   "requests": 3,
-   "ok": 3,
+   "requests": 4,
+   "ok": 4,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-21T05:33:02+08:00",
+   "last_at": "2026-12-21T16:15:14+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -31,12 +31,12 @@
   {
    "key": "taifex",
    "name": "期交所",
-   "requests": 15,
-   "ok": 15,
+   "requests": 20,
+   "ok": 20,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-21T05:32:43+08:00",
+   "last_at": "2026-12-21T16:14:32+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -44,12 +44,12 @@
   {
    "key": "tip",
    "name": "臺灣指數公司",
-   "requests": 0,
-   "ok": 0,
+   "requests": 1,
+   "ok": 1,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-20T15:53:38+08:00",
+   "last_at": "2026-12-21T16:16:00+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -69,7 +69,7 @@
   }
  ],
  "data": {
-  "to": "2026-12-18",
+  "to": "2026-12-21",
   "official": 150,
   "total": 150,
   "compared": "2026-12-20",
@@ -89,7 +89,7 @@
    }
   ],
   "next": null,
-  "checked_at": "2026-12-20T15:53:38+08:00",
+  "checked_at": "2026-12-21T16:16:00+08:00",
   "notes": [],
   "bias": "這是目前的成分股名單。用它回測過去會有倖存者偏差：後來變大的公司才會在名單裡，被剔除或下市的不在，結果通常偏好。"
  }
