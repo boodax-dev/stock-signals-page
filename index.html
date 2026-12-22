@@ -521,7 +521,7 @@ nav.tabs #tabs.p90group>button.p90off,#p90 [hidden],#tpaper.p90focus>section:not
 #p90 .p90mode:empty{display:none}#p90 .p90mode{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
 #p90 .p90mode button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 #p90 h1{margin:0 0 8px;font-size:clamp(25px,4vw,36px)}
-#p90 .p90row{display:grid;grid-template-columns:minmax(130px,1.5fr) 1fr 1fr 1fr;align-items:center;border-bottom:1px solid var(--rule);text-align:right;padding:9px 5px;font-variant-numeric:tabular-nums;gap:5px}
+#p90 .p90row{display:grid;grid-template-columns:1.45fr 1.3fr 1fr 1fr 1fr;align-items:center;border-bottom:1px solid var(--rule);text-align:right;padding:9px 5px;font-variant-numeric:tabular-nums;gap:5px}
 #p90 .p90row>*:first-child{text-align:left}
 #p90 .p90row:first-child{color:var(--mute);font-size:14px;border-bottom:1px solid var(--ink)}
 #p90 .p90row.p90sel{background:color-mix(in srgb,var(--up) 9%,transparent);box-shadow:inset 3px 0 var(--up)}
@@ -538,19 +538,39 @@ nav.tabs #tabs.p90group>button.p90off,#p90 [hidden],#tpaper.p90focus>section:not
 @media(max-width:900px){
 #p90nav{width:100%;margin-bottom:2px}#p90nav button{flex:1 1 auto;font-size:14px;padding:5px}
 nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-break:normal;min-width:0}
-#p90 .p90row{grid-template-columns:1.3fr 1fr 1fr 1fr;gap:3px;font-size:14px;padding:6px 1px}
+#p90 .p90row{grid-template-columns:1.15fr 1.35fr 1fr 1fr 1fr;gap:3px;font-size:14px;padding:6px 1px}
 #p90 .p90row:first-child{font-size:12px}#p90 .p90mode button{font-size:14px;padding:7px 10px}
 #p90 .p90row button{font-size:13px;padding:4px 4px 4px 7px}#p90 small{font-size:11px}}
+#p90 .p90row>span{min-width:0;overflow-wrap:anywhere}
+#p90 .p90row .p90sum{font-weight:650}
+#p90 .p90row .p90sum small{font-weight:500}
+#p90 .p90row .p90date{margin-top:1px}
+#p90 .p90row .p90rate{font-variant-numeric:tabular-nums}
+#p90 .p90row .p90rate small{white-space:nowrap}
+#p90 .p90row [role=columnheader]{line-height:1.35}
+#p90 #p90view .p90stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-block:12px;border-block:1px solid var(--rule);margin-top:12px;font-variant-numeric:tabular-nums}
+#p90 #p90view .p90stats small{font-size:13px}
+#p90 .p90mobileDay{display:none}
+@media(max-width:630px){
+#p90 .p90mobileDay{display:block;line-height:1.35;white-space:normal!important}
+#p90 .p90row{grid-template-columns:1.04fr 1.24fr 1fr 1fr;gap:3px;font-size:13px;padding:7px 1px}
+#p90 .p90row button{font-size:13px;line-height:1.35;padding-left:6px}
+#p90 .p90row>span:nth-child(4){display:none}
+#p90 .p90row .p90sum{font-size:13px}
+#p90 #p90view .p90stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#p90 .p90row:first-child{font-size:12px}
+}
+@media(max-width:355px){#p90 .p90row .p90sum,#p90 .p90row button,#p90 .p90row{font-size:12px}}
 </style>
 <section class="band" id="p90"><div class="wrap">
 <div class="p90mode" role="group" aria-label="模擬帳本檢視"><button type="button" id="p90show" aria-pressed="false">三個月比較</button><button type="button" id="p90books" aria-pressed="true">台美股帳本</button></div>
 <div id="p90body" hidden>
 <h1>三個月模擬比較</h1>
-<div class="meta">2026/12/23 — 2027/03/22　·　台股<br>八條策略各自從相同本金起跑，僅模擬，不下單。</div>
+<div class="meta">2026/12/23 — 2027/03/22　·　台股<br>每套以虛擬新台幣 100 萬元起算，僅模擬，不下單。</div>
 <div id="p90status" role="status">等候首次更新</div>
 <div id="p90table" role="table" aria-label="八條策略日終淨值比較"></div>
-<p class="note">點策略名稱看規則。回撤從期初或之後的淨值高點算起，持倉按收盤價計入。缺資料留白。</p>
-<h2>策略細節</h2>
+<p class="note">點策略看當日損益與獲利日占比。累計損益含交易成本與未賣出部位的收盤損益，金額四捨五入到元。</p>
+<details class="note"><summary>交易勝率和獲利日怎麼算？</summary><p>交易勝率是扣費後賺錢的完整交易筆數除以全部結清筆數。分批出場等全數賣完才算一筆，損益兩平也計入分母。持有和八二配置不以整筆進出為目標，改列獲利日占比。</p><p>獲利日占比是日終淨值上升的天數除以有資料的交易日數，含空倉和持平日。首日與期初本金比。最大回撤從期初或之後的日終淨值高點算起。</p></details><h2>策略細節</h2>
 <div class="p90tools"><div class="p90mode" id="p90pick" role="group" aria-label="策略類別"><button type="button">三線</button><button type="button">ETF</button><button type="button">多空練習</button></div>
 <select id="p90etf" aria-label="ETF 策略" hidden></select></div>
 <div id="p90view" aria-live="polite"></div>
@@ -1553,6 +1573,22 @@ function setup90(){
  const select=el('p90etf');
  titles.slice(1,7).forEach((s,i)=>select.add(new Option(s,i+1)));
  const pct=n=>n==null?'—':(n>0?'+':'')+(100*n).toFixed(2)+'%';
+ const money=v=>{
+   if(v==null)return '—';
+   const n=Math.round(Math.abs(v)*1e6+1e-7);
+   return (n===0?'':v>0?'+':'−')+n.toLocaleString('en-US');
+ };
+ const rate=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
+ const showRate=(a,b)=>rate(a,b)+'<small>'+a+' / '+b+'</small>';
+ function stats(row,i){
+   const data=row?.curve||[],n=data.length, value=data.at(-1)?.[1], prev=data.at(-2)?.[1]??0;
+   const up=data.filter((p,j)=>p[1]>(data[j-1]?.[1]??0)).length;
+   const daily=n?showRate(up,n):'—';
+   const passive=[1,2,6].includes(i);
+   const counts=row?.rounds;
+   let trading=!n?'—':passive?'不適用':!counts?'待核對':counts[1]?showRate(...counts):'—<small>尚無結清</small>';
+   return {passive,trading,daily,dayRate:rate(up,n),total:money(value),today:money(n?value-prev:null)};
+ }
  function detail(i){
    current=i;const isETF=i>0&&i<7;if(isETF)etf=i;
    select.hidden=!isETF;select.value=etf;
@@ -1564,13 +1600,19 @@ function setup90(){
      const y=v=>hi===lo?60:110-100*(v-lo)/(hi-lo);
      graph='<svg viewBox="0 0 600 120" role="img" aria-label="累計報酬率曲線"><path d="M0 '+y(0)+' H600" stroke="var(--mute)" stroke-dasharray="5 4"/><polyline fill="none" stroke="var(--up)" stroke-width="3" points="'+ys.map((v,k)=>k*600/data.length+','+y(v)).join(' ')+'"/></svg>';
    }
-   el('p90view').innerHTML='<b>'+titles[i]+'　'+(data.length?data.length+' 個交易日　'+pct(data.at(-1)[1]):'尚無績效')+'</b>'+graph+'<p>'+rules[i]+'</p>'+(isETF?'<p class="note">正二指 00631L。六套各自比較，按比例股數計算，含交易成本和滑價，未套用三線組停機規則。</p>':'');
+   const metrics=stats(snapshot?.rows[i],i);
+   const cards='<div class="p90stats">'+[['當日損益（元）',metrics.today],['累計損益（元）',metrics.total],['交易勝率',metrics.trading],['獲利日占比',metrics.daily]].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>';
+   el('p90view').innerHTML='<b>'+titles[i]+'　'+(data.length?data.length+' 個交易日　'+pct(data.at(-1)[1]):'尚無績效')+'</b>'+cards+graph+'<p>'+rules[i]+'</p>'+(isETF?'<p class="note">正二指 00631L。六套各自比較，按比例股數計算，含交易成本和滑價，未套用三線組停機規則。</p>':'');
  }
  function draw(){
-   let h='<div role="row" class="p90row">'+['策略','資料日','總報酬','最大回撤'].map(t=>'<span role="columnheader">'+t+'</span>').join('')+'</div>';
+   let h='<div role="row" class="p90row">'+['策略','損益（元）','交易勝率','獲利日占比','最大回撤'].map(t=>'<span role="columnheader">'+t+'</span>').join('')+'</div>';
    titles.forEach((title,i)=>{
      const row=snapshot?.rows[i], last=row?.curve.at(-1), val=last?.[1];
-     h+='<div role="row" class="p90row"><span role="cell"><button type="button">'+title+(row?.halt?'<small>暫停新倉</small>':'')+'</button></span><span role="cell">'+(last?last[0].slice(5).replace('-','/'):'—')+'</span><span role="cell" class="'+(val>0?'p90plus':val<0?'p90neg':'')+'">'+pct(val)+'</span><span role="cell">'+pct(row?.dd)+'</span></div>';
+     const info=stats(row,i);
+     const date=last?last[0].slice(5).replace('-','/'):'';
+     const status=row?.halt?'<small>暫停新倉</small>':'';
+     const label=info.trading+(info.passive&&last?'<small class="p90mobileDay">獲利日<br>'+info.dayRate+'</small>':'');
+     h+='<div role="row" class="p90row"><span role="cell"><button type="button">'+title+'<small class="p90date">'+date+'</small>'+status+'</button></span><span role="cell" class="p90sum '+(val>0?'p90plus':val<0?'p90neg':'')+'">'+info.total+(last?'<small>'+pct(val)+'</small>':'')+'</span><span role="cell" class="p90rate">'+label+'</span><span role="cell" class="p90rate">'+info.daily+'</span><span role="cell">'+pct(row?.dd)+'</span></div>';
    });
    el('p90table').innerHTML=h;
    [...el('p90table').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{detail(i);el('p90pick').scrollIntoView({block:'center'})});detail(current);
@@ -1583,6 +1625,7 @@ function setup90(){
      if(!r.ok)throw Error();
      const d=JSON.parse((await r.text()).trim().replace(/^<pre>|<\/pre>$/g,''));
      if(!/^\d{4}-\d\d-\d\d$/.test(d.asof)||d.rows.length!==8||!d.rows.every(row=>Array.isArray(row.curve)&&row.curve.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1]))&&(row.curve.length?Number.isFinite(row.dd):row.dd===null)))throw Error();
+     if(!d.rows.every(row=>row.rounds==null||(Array.isArray(row.rounds)&&row.rounds.length===2&&row.rounds.every(n=>Number.isSafeInteger(n)&&n>=0)&&row.rounds[0]<=row.rounds[1])))throw Error();
      snapshot=d;draw();
      const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
      let text=d.asof<'2026-12-23'?'等待首個交易日資料，預定 12/24 早上更新。':'資料核對至 '+d.asof.replaceAll('-','/')+'。';
