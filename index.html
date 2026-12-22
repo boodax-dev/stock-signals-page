@@ -568,10 +568,10 @@ nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-br
 <h1>三個月模擬比較</h1>
 <div class="meta">2026/12/23 — 2027/03/22　·　台股<br>每套以虛擬新台幣 100 萬元起算，僅模擬，不下單。</div>
 <div id="p90status" role="status">等候首次更新</div>
-<div id="p90table" role="table" aria-label="八條策略日終淨值比較"></div>
+<div id="p90table" role="table" aria-label="十套策略日終淨值比較"></div>
 <p class="note">點策略看當日損益與獲利日占比。累計損益含交易成本與未賣出部位的收盤損益，金額四捨五入到元。</p>
 <details class="note"><summary>交易勝率和獲利日怎麼算？</summary><p>交易勝率是扣費後賺錢的完整交易筆數除以全部結清筆數。分批出場等全數賣完才算一筆，損益兩平也計入分母。持有和八二配置不以整筆進出為目標，改列獲利日占比。</p><p>獲利日占比是日終淨值上升的天數除以有資料的交易日數，含空倉和持平日。首日與期初本金比。最大回撤從期初或之後的日終淨值高點算起。</p></details><h2>策略細節</h2>
-<div class="p90tools"><div class="p90mode" id="p90pick" role="group" aria-label="策略類別"><button type="button">三線</button><button type="button">ETF</button><button type="button">多空練習</button></div>
+<div class="p90tools"><div class="p90mode" id="p90pick" role="group" aria-label="策略類別"><button type="button">三線</button><button type="button">ETF</button><button type="button">多空練習</button><button type="button">勁 2 倍量</button><button type="button">老王＋勁</button></div>
 <select id="p90etf" aria-label="ETF 策略" hidden></select></div>
 <div id="p90view" aria-live="polite"></div>
 <p class="note">每個交易日次日上午更新。模擬有成交、成本與行情假設，短期結果不代表未來績效。</p>
@@ -605,6 +605,41 @@ nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-br
 
 <div id="tbt" hidden>
 <section class="band"><div class="wrap"><h1>策略回測</h1>
+<details id="jing294"><summary>勁與老王混合版　·　歷史回測</summary>
+<div class="j294top"><label>觀察期間 <select id="j294years"><option value="2025">近一年</option><option value="2021">近五年</option></select></label>
+<label>策略 <select id="j294models"><option value="DE">並排比較</option><option value="D">勁 2 倍量</option><option value="E">老王進場＋勁出場</option></select></label></div>
+<p id="j294dates" class="note"></p><div id="j294grid" aria-live="polite"></div>
+<p class="note">兩套共用出場規則。持有後近 5 個交易日內曾出現 2 倍量及黑 K，順序不限。訊號成立且有獲利時先減半一次，訊號成立或減半後收破 5 日線全出。收盤虧損達買價 10% 優先全出。收盤判斷、次開模擬，跳空可能擴大損失。兩組各自用 100 萬元分成 38 份，空倉起跑，不承接回測持股。模擬零股，雙邊手續費各 0.1425%（最低 20 元），賣稅 0.3%，不計滑價。固定股票池有篩選偏差，條件為量化假設，未含主觀選股與加碼。此處為歷史回測，當期進度請看「模擬與風險」的三個月比較。</p></details>
+<style>
+#jing294{margin:14px 0;padding:12px 15px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink)}
+#jing294 summary{cursor:pointer;font-size:16px;font-weight:650;padding:4px 0}
+#jing294 select{font:inherit;border-radius:7px;padding:6px;border:1px solid var(--rule);color:var(--ink);background:var(--panel);max-width:100%}
+#jing294 .j294top{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+#j294grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+#j294grid article{border:1px solid var(--rule);border-radius:10px;padding:12px;min-width:0}
+#j294grid article p{margin:8px 0;font-size:14px;line-height:1.65}
+#j294grid article summary{font-size:14px;color:var(--mute)}
+#j294grid .j294stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-variant-numeric:tabular-nums;gap:10px;border-block:1px solid var(--rule);padding:10px 0}
+#j294grid small{display:block;font-size:13px;color:var(--mute)}
+#j294grid strong{font-size:17px}
+#p90 #p90pick{flex-wrap:wrap;max-width:100%}
+@media(max-width:540px){#p90 #p90pick{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#p90 #p90pick button{padding:6px 2px;font-size:13px}#p90 #p90pick button:last-child{grid-column:span 2}}
+</style>
+<script>
+(function(){
+ const results={"2025":{"D":{"total":0.1644513472859901,"dd":-0.02777254797925588,"n":123,"w":64,"last":["2395 研華"],"held":["1216 統一","1303 南亞","2059 川湖","2301 光寶科","2303 聯電","2308 台達電","2330 台積電","2344 華邦電","2345 智邦","2357 華碩","2382 廣達","2383 台光電","2395 研華","2408 南亞科","2412 中華電","2454 聯發科","2880 華南金","2881 富邦金","2882 國泰金","2883 凱基金","2885 元大金","2886 兆豐金","2890 永豐金","2891 中信金","2892 第一金","3008 大立光","3017 奇鋐","3045 台灣大","3231 緯創","3443 創意","3653 健策","4904 遠傳","4958 臻鼎-KY","5880 合庫金","6505 台塑化","6669 緯穎","8046 南電"]},"E":{"total":0.3544192610128565,"dd":-0.14070059376350974,"n":276,"w":152,"last":["1216 統一","2345 智邦","2395 研華","2412 中華電","3045 台灣大"],"held":["1216 統一","1303 南亞","2059 川湖","2301 光寶科","2303 聯電","2308 台達電","2330 台積電","2344 華邦電","2345 智邦","2357 華碩","2382 廣達","2383 台光電","2395 研華","2408 南亞科","2412 中華電","2454 聯發科","2880 華南金","2881 富邦金","2882 國泰金","2883 凱基金","2885 元大金","2886 兆豐金","2890 永豐金","2891 中信金","2892 第一金","3008 大立光","3017 奇鋐","3045 台灣大","3231 緯創","3443 創意","3653 健策","3711 日月光投控","4904 遠傳","4958 臻鼎-KY","5880 合庫金","6505 台塑化","6669 緯穎","8046 南電"]}},"2021":{"D":{"total":0.17562485685825502,"dd":-0.07108617783714932,"n":599,"w":297,"last":["2395 研華"],"held":["1216 統一","1303 南亞","2059 川湖","2301 光寶科","2303 聯電","2308 台達電","2330 台積電","2344 華邦電","2345 智邦","2357 華碩","2382 廣達","2383 台光電","2395 研華","2408 南亞科","2412 中華電","2454 聯發科","2880 華南金","2881 富邦金","2882 國泰金","2883 凱基金","2885 元大金","2886 兆豐金","2890 永豐金","2891 中信金","2892 第一金","3008 大立光","3017 奇鋐","3045 台灣大","3231 緯創","3443 創意","3653 健策","3711 日月光投控","4904 遠傳","4958 臻鼎-KY","5880 合庫金","6505 台塑化","6669 緯穎","8046 南電"]},"E":{"total":1.1351908876794012,"dd":-0.16630684624019887,"n":1412,"w":744,"last":["1216 統一","2345 智邦","2395 研華","2412 中華電","3045 台灣大"],"held":["1216 統一","1303 南亞","2059 川湖","2301 光寶科","2303 聯電","2308 台達電","2330 台積電","2344 華邦電","2345 智邦","2357 華碩","2382 廣達","2383 台光電","2395 研華","2408 南亞科","2412 中華電","2454 聯發科","2880 華南金","2881 富邦金","2882 國泰金","2883 凱基金","2885 元大金","2886 兆豐金","2890 永豐金","2891 中信金","2892 第一金","3008 大立光","3017 奇鋐","3045 台灣大","3231 緯創","3443 創意","3653 健策","3711 日月光投控","4904 遠傳","4958 臻鼎-KY","5880 合庫金","6505 台塑化","6669 緯穎","8046 南電"]}}}, names=["勁 2 倍量","老王進場＋勁出場"], rules=["收盤突破前 20 日最高收盤價，且成交量至少為前 20 日均量的兩倍。","收盤首次同時站上 5、10、20、60 日均線。"],sel=document.getElementById('j294years'),m=document.getElementById('j294models');
+ const pct=x=>(x*100).toFixed(2)+'%';
+ function update(){
+  document.getElementById('j294dates').textContent=sel.value+'/12/23 至 2026/12/22　·　38 檔台股，各組虛擬本金 100 萬元。勝率只計已結清交易。';
+  document.getElementById('j294grid').innerHTML=Array.from(m.value).map(tag=>{
+   const v=results[sel.value][tag],i=tag==='D'?0:1;
+   const stats=[['累計報酬',pct(v.total)],['最大回撤',pct(v.dd)],['勝率',pct(v.w/v.n)],['獲利／結清',v.w+' / '+v.n]];
+   return '<article><strong>'+names[i]+'</strong><p>'+rules[i]+'</p><div class="j294stats">'+stats.map(x=>'<span><small>'+x[0]+'</small><b>'+x[1]+'</b></span>').join('')+'</div><p><b>12/22 回測持股　'+v.last.length+' 檔</b><br>'+v.last.join('、')+'</p><details><summary>期間持有過的 '+v.held.length+' 檔</summary><p>'+v.held.join('、')+'</p></details></article>';
+  }).join('');
+ }
+ sel.onchange=m.onchange=update;update()
+})();
+</script>
 <div id="wang" aria-label="老王策略"></div>
 <div id="standard"><p class="note">勾選老王策略即可查看固定規則和配對勝率。其他策略請開啟「策略回放」。</p></div>
 </div></section>
@@ -1568,8 +1603,8 @@ function setup90(){
  buttons.forEach(b=>b.addEventListener('click',()=>{pick(cat(b));if(b===comparisonTab)mode(!openLedger);
    else if(b!==ledger){ledger.setAttribute('aria-pressed',false);if(location.hash==='#paper90'||(location.hash==='#backtest'&&b.dataset.t!=='tbt'))history.replaceState(null,'',location.pathname+location.search)}}));
  pick(cat(buttons.find(b=>b!==ledger&&b.getAttribute('aria-pressed')==='true')||tab('t8')));
- const titles=['台股三線','0050 持有','正二持有','正二 20 日','正二 60 日','正二分批','八二配置','多空練習'];
- const rules=['站上 5、20、60 日線進場，跌破 20 日線或觸及一成停損，次日開盤模擬出場。單檔上限兩成，單日損失達 3% 暫停新倉。','期初買進 0050，持有並將股息再投入。','期初買進 00631L 並持有。','依 00631L 收盤價與 20 日線的相對位置，次日開盤進出。','依 00631L 收盤價與 60 日線的相對位置，次日開盤進出。','站上 5、10、20、60 日均線進場，仍高於買入價時首次收破 5 日線減半，收破 10 日線優先全出。','0050 占 80%，00631L 占 20%，每季首個可交易日調整。','以開盤前半小時的高低為界，五分 K 收盤上破做多、下破做空，下一棒開盤進場。單檔每日最多一次，上限兩成，停損 1%、停利 2%，最晚 13:10 出清。日損 3% 或盤中回撤 10% 停開新倉。這是獨立練習，未套用小王子課程。放空、零股和撮合採假設，缺棒跳過。'];
+ const titles=['台股三線','0050 持有','正二持有','正二 20 日','正二 60 日','正二分批','八二配置','多空練習','勁 2 倍量','老王＋勁'];
+ const rules=['站上 5、20、60 日線進場，跌破 20 日線或觸及一成停損，次日開盤模擬出場。單檔上限兩成，單日損失達 3% 暫停新倉。','期初買進 0050，持有並將股息再投入。','期初買進 00631L 並持有。','依 00631L 收盤價與 20 日線的相對位置，次日開盤進出。','依 00631L 收盤價與 60 日線的相對位置，次日開盤進出。','站上 5、10、20、60 日均線進場，仍高於買入價時首次收破 5 日線減半，收破 10 日線優先全出。','0050 占 80%，00631L 占 20%，每季首個可交易日調整。','以開盤前半小時的高低為界，五分 K 收盤上破做多、下破做空，下一棒開盤進場。單檔每日最多一次，上限兩成，停損 1%、停利 2%，最晚 13:10 出清。日損 3% 或盤中回撤 10% 停開新倉。這是獨立練習，未套用小王子課程。放空、零股和撮合採假設，缺棒跳過。',"勁 2 倍量。收盤突破前 20 日最高收盤價，且成交量至少為前 20 日均量的兩倍。持有後近 5 個交易日內曾出現 2 倍量及黑 K，順序不限。訊號成立且有獲利時先減半一次，訊號成立或減半後收破 5 日線全出。收盤虧損達買價 10% 優先全出。收盤判斷、次開模擬，跳空可能擴大損失。兩組各自用 100 萬元分成 38 份，空倉起跑，不承接回測持股。模擬零股，雙邊手續費各 0.1425%（最低 20 元），賣稅 0.3%，不計滑價。","老王進場＋勁出場。收盤首次同時站上 5、10、20、60 日均線。持有後近 5 個交易日內曾出現 2 倍量及黑 K，順序不限。訊號成立且有獲利時先減半一次，訊號成立或減半後收破 5 日線全出。收盤虧損達買價 10% 優先全出。收盤判斷、次開模擬，跳空可能擴大損失。兩組各自用 100 萬元分成 38 份，空倉起跑，不承接回測持股。模擬零股，雙邊手續費各 0.1425%（最低 20 元），賣稅 0.3%，不計滑價。"];
  const select=el('p90etf');
  titles.slice(1,7).forEach((s,i)=>select.add(new Option(s,i+1)));
  const pct=n=>n==null?'—':(n>0?'+':'')+(100*n).toFixed(2)+'%';
@@ -1592,9 +1627,9 @@ function setup90(){
  function detail(i){
    current=i;const isETF=i>0&&i<7;if(isETF)etf=i;
    select.hidden=!isETF;select.value=etf;
-   [...el('p90pick').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===(isETF?1:i?2:0)));
+   [...el('p90pick').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===(isETF?1:i>=7?i-5:0)));
    [...el('p90table').querySelectorAll('button')].forEach((b,n)=>{b.parentElement.parentElement.classList.toggle('p90sel',i===n);b.setAttribute('aria-pressed',i===n)});
-   const data=snapshot?.rows[i].curve||[], ys=[0,...data.map(p=>p[1])], hi=Math.max(...ys), lo=Math.min(...ys);
+   const data=snapshot?.rows[i]?.curve||[], ys=[0,...data.map(p=>p[1])], hi=Math.max(...ys), lo=Math.min(...ys);
    let graph='';
    if(data.length>1){
      const y=v=>hi===lo?60:110-100*(v-lo)/(hi-lo);
@@ -1624,12 +1659,13 @@ function setup90(){
      const r=await fetch((local?'paper90.html':'paper90.json')+'?t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
      if(!r.ok)throw Error();
      const d=JSON.parse((await r.text()).trim().replace(/^<pre>|<\/pre>$/g,''));
-     if(!/^\d{4}-\d\d-\d\d$/.test(d.asof)||d.rows.length!==8||!d.rows.every(row=>Array.isArray(row.curve)&&row.curve.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1]))&&(row.curve.length?Number.isFinite(row.dd):row.dd===null)))throw Error();
+     if(!/^\d{4}-\d\d-\d\d$/.test(d.asof)||![8,10].includes(d.rows.length)||!d.rows.every(row=>Array.isArray(row.curve)&&row.curve.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1]))&&(row.curve.length?Number.isFinite(row.dd):row.dd===null)))throw Error();
      if(!d.rows.every(row=>row.rounds==null||(Array.isArray(row.rounds)&&row.rounds.length===2&&row.rounds.every(n=>Number.isSafeInteger(n)&&n>=0)&&row.rounds[0]<=row.rounds[1])))throw Error();
      snapshot=d;draw();
      const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
      let text=d.asof<'2026-12-23'?'等待首個交易日資料，預定 12/24 早上更新。':'資料核對至 '+d.asof.replaceAll('-','/')+'。';
      if(d.asof<'2027-03-22'&&Date.parse(today)-Date.parse(d.asof)>86400000)text+=' 更新延遲。';
+     if(d.rows.length===8)text+=' 勁與混合版等待新版資料。';
      if(d.gaps)text+=' 部分組別資料待核對。';
      if(d.skipped)text+=' 多空組缺資料，已跳過 '+d.skipped+' 檔次。';
      el('p90status').textContent=text;
@@ -1637,7 +1673,7 @@ function setup90(){
    finally{clearTimeout(timer);busy=false;last=Date.now()}
  }
  ledger.onclick=()=>{openLedger=true;try{comparisonTab.click()}finally{openLedger=false}};
- [...el('p90pick').children].forEach((b,n)=>b.onclick=()=>detail([0,etf,7][n]));select.onchange=()=>detail(+select.value);
+ [...el('p90pick').children].forEach((b,n)=>b.onclick=()=>detail([0,etf,7,8,9][n]));select.onchange=()=>detail(+select.value);
  function jump(){if(location.hash==='#paper90'){tab('tpaper').click()}else if(location.hash==='#backtest'){tab('tbt')?.click()}}
  draw();mode(true);jump();window.addEventListener('hashchange',jump);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!root.hidden&&comparison)refresh()});
