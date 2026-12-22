@@ -1,16 +1,16 @@
 {
  "where": "cloud",
- "at": "2026-12-22T15:56:37+08:00",
+ "at": "2026-12-23T00:30:54+08:00",
  "sources": [
   {
    "key": "twse",
    "name": "證交所",
-   "requests": 16,
-   "ok": 16,
+   "requests": 14,
+   "ok": 14,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-22T15:55:24+08:00",
+   "last_at": "2026-12-23T00:30:05+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -18,12 +18,12 @@
   {
    "key": "tpex",
    "name": "櫃買中心",
-   "requests": 4,
+   "requests": 3,
    "ok": 3,
-   "fail": 1,
+   "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-22T15:55:48+08:00",
+   "last_at": "2026-12-23T00:30:16+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -36,7 +36,7 @@
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-22T15:54:40+08:00",
+   "last_at": "2026-12-23T00:29:21+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -44,8 +44,8 @@
   {
    "key": "tip",
    "name": "臺灣指數公司",
-   "requests": 1,
-   "ok": 1,
+   "requests": 0,
+   "ok": 0,
    "fail": 0,
    "backfill": 0,
    "cap": 600,

@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <title>策略回放</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="replay.css?v=7ba4be1bb4">
+<link rel="stylesheet" href="replay.css?v=da60781e49">
 </head>
 <body>
 <header class="top">
@@ -18,6 +18,8 @@
 
 <main>
 <section id="setup" aria-label="設定">
+  <div class="block" id="wang"></div>
+  <div id="standard">
   <form id="form" autocomplete="off" novalidate>
     <div class="block">
       <h2><label for="sym">股票</label></h2>
@@ -84,6 +86,7 @@
     <p>圖上的數字是第幾套策略：實心圓是買進、空心圓是賣出；圖下方選「整合買賣」會把同一天各策略的號碼併成一個「買」或「賣」；選「加訊號日」會多畫訊號日（收盤出現訊號，隔天才成交）的小菱形，實心是買進訊號、空心是賣出訊號。點有買賣的 K 線，會列出各項條件在訊號日的數值和是否達標。</p>
     <p>鍵盤：空白鍵播放或暫停，← → 前後一天（加 Shift 是 10 天），1 到 4 換速度，Home 回開頭，C 切換 K 線和收盤線。</p>
   </details>
+  </div>
 </section>
 
 <section id="player" hidden aria-label="回放">
@@ -123,7 +126,8 @@
 <section id="result" hidden aria-label="結果"></section>
 </main>
 <footer class="about" id="about" hidden></footer>
-<script src="replay-cloud.js?v=7ba4be1bb4"></script>
-<script src="replay.js?v=7ba4be1bb4"></script>
+<script src="wang.js?v=da60781e49"></script>
+<script src="replay-cloud.js?v=da60781e49"></script>
+<script src="replay.js?v=da60781e49"></script>
 </body>
 </html>
