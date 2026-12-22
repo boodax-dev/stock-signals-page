@@ -1546,8 +1546,8 @@ function setup90(){
  tabs.parentElement.before(nav);
  tabs.classList.add("p90group");
  buttons.forEach(b=>b.addEventListener('click',()=>{pick(cat(b));if(b===comparisonTab)mode(!openLedger);
-   else if(b!==ledger){ledger.setAttribute('aria-pressed',false);if(location.hash==='#paper90')history.replaceState(null,'',location.pathname+location.search)}}));
- pick(cat(buttons.find(b=>b.getAttribute('aria-pressed')==='true')||tab('t8')));
+   else if(b!==ledger){ledger.setAttribute('aria-pressed',false);if(location.hash==='#paper90'||(location.hash==='#backtest'&&b.dataset.t!=='tbt'))history.replaceState(null,'',location.pathname+location.search)}}));
+ pick(cat(buttons.find(b=>b!==ledger&&b.getAttribute('aria-pressed')==='true')||tab('t8')));
  const titles=['台股三線','0050 持有','正二持有','正二 20 日','正二 60 日','正二分批','八二配置','多空練習'];
  const rules=['站上 5、20、60 日線進場，跌破 20 日線或觸及一成停損，次日開盤模擬出場。單檔上限兩成，單日損失達 3% 暫停新倉。','期初買進 0050，持有並將股息再投入。','期初買進 00631L 並持有。','依 00631L 收盤價與 20 日線的相對位置，次日開盤進出。','依 00631L 收盤價與 60 日線的相對位置，次日開盤進出。','站上 5、10、20、60 日均線進場，仍高於買入價時首次收破 5 日線減半，收破 10 日線優先全出。','0050 占 80%，00631L 占 20%，每季首個可交易日調整。','以開盤前半小時的高低為界，五分 K 收盤上破做多、下破做空，下一棒開盤進場。單檔每日最多一次，上限兩成，停損 1%、停利 2%，最晚 13:10 出清。日損 3% 或盤中回撤 10% 停開新倉。這是獨立練習，未套用小王子課程。放空、零股和撮合採假設，缺棒跳過。'];
  const select=el('p90etf');
@@ -1595,7 +1595,7 @@ function setup90(){
  }
  ledger.onclick=()=>{openLedger=true;try{comparisonTab.click()}finally{openLedger=false}};
  [...el('p90pick').children].forEach((b,n)=>b.onclick=()=>detail([0,etf,7][n]));select.onchange=()=>detail(+select.value);
- function jump(){if(location.hash==='#paper90'){tab('tpaper').click()}}
+ function jump(){if(location.hash==='#paper90'){tab('tpaper').click()}else if(location.hash==='#backtest'){tab('tbt')?.click()}}
  draw();mode(true);jump();window.addEventListener('hashchange',jump);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!root.hidden&&comparison)refresh()});
  setInterval(()=>{if(!document.hidden&&!root.hidden&&comparison&&Date.now()-last>=300000)refresh()},30000);
