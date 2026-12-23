@@ -279,6 +279,109 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
     <!--/HEAD--></div>
     <div class="count" id="count"></div>
   </div>
+<!-- Taiwan premarket -->
+<style>
+#pm33{--tone:var(--mute);margin-top:18px;border:1px solid var(--rule);border-left:4px solid var(--tone);border-radius:12px;padding:14px 18px 0;background:color-mix(in srgb,var(--tone) 5%,var(--panel));font-size:15px;font-variant-numeric:tabular-nums}
+#pm33[data-bias="偏多"]{--tone:var(--dn)}
+#pm33[data-bias="偏空"]{--tone:var(--up)}
+#pm33 .pmrow{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
+#pm33 h2{margin:0;font-size:18px}
+#pm33 strong{color:var(--tone);font-size:22px;line-height:1.25}
+#pm33 small{color:var(--mute);font-size:13px}
+#pm33 button{margin-left:auto;min-height:40px;padding:6px 10px;font-size:14px}
+#pm33 p{margin:5px 0 10px;overflow-wrap:anywhere}
+#pm33>p{text-wrap:balance}
+#pm33 summary{border-top:1px solid var(--rule);cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
+#pm33 .pmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+#pm33 .pmgrid a{display:grid;gap:4px;background:var(--panel);padding:12px;border:1px solid var(--rule);border-radius:8px;color:var(--ink);text-decoration:none}
+#pm33 .pmgrid b{font-size:19px}
+#pm33 .pmgrid span{text-decoration:underline;text-underline-offset:3px}
+#pm33 .pmgrid[hidden]{display:none}
+@media(max-width:700px){
+ #pm33{padding:10px 12px 0;font-size:14px}
+ #pm33 .pmrow{gap:4px 8px}
+ #pm33 h2{font-size:16px}
+ #pm33 strong{font-size:19px}
+ #pm33 .pmrow small{order:4;width:100%}
+ #pm33 .pmgrid{grid-template-columns:1fr;gap:6px}
+ #pm33 .pmgrid a{grid-template-columns:1fr auto;align-items:center;padding:8px 10px}
+ #pm33 .pmgrid small{grid-column:1/-1}
+}
+</style>
+<section id="pm33" aria-label="台股盤前方向">
+ <div class="pmrow"><h2>台股盤前方向</h2><strong role="status">讀取中</strong><small></small><button type="button" class="btn">重新讀取</button></div>
+ <p></p>
+ <details><summary>判斷理由、數字與來源</summary>
+  <div class="pmgrid" hidden></div>
+  <p>台指期近月兩盤同漲為偏多，同跌為偏空。方向不同、有一盤持平，或外資反向淨部位達 5 萬口，均列中性。</p>
+  <p><small>漲跌幅採期交所各時段公布值，夜盤按交易日歸屬，日盤與外資取前一交易日。點數字可查原表。僅供參考，不改變燈號或交易條件。</small></p>
+ </details>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('pm33'), el=q=>root.querySelector(q);
+ const grid=el('.pmgrid'), btn=el('button'), stamp=el('.pmrow small');
+ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
+ let shown='',last=0;
+ function show(bias,why,time){
+   root.dataset.bias=bias;el('strong').textContent=bias;el('p').textContent=why;stamp.textContent=time;
+ }
+ function clear(why){
+   grid.hidden=true;grid.replaceChildren();
+   show('待確認',why,today()+' · 台北');
+ }
+ function cell(label,value,meta,report,date,session){
+   const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';
+   const q=new URLSearchParams(session==null?{queryType:1}:{queryType:2,marketCode:session,commodity_id:'TX'});
+   q.set('queryDate',date.replaceAll('-','/'));
+   a.href='https://www.taifex.com.tw/cht/3/'+report+'?'+q;
+   for(const [tag,s] of [['span',label+' ↗'],['b',value],['small',meta]]){
+     const n=document.createElement(tag);n.textContent=s;a.append(n);
+   }
+   grid.append(a);
+ }
+ function render(x){
+   if(!x||x.date!==today())return clear('尚無今日完整資料，休市或資料延遲時不沿用舊方向。');
+   const {date,previous,month,night,day,net,checked}=x;
+   if(!/^\d{4}-\d\d-\d\d$/.test(previous)||!(previous<date)||!/^\d{4}(0[1-9]|1[012])$/.test(month)
+      ||!Number.isSafeInteger(net)||!checked?.startsWith(date+'T')||!Number.isFinite(Date.parse(checked))
+      ||![night,day].every(v=>Number.isFinite(v?.pct)&&Number.isFinite(v.close)&&v.close>0))
+     return clear('日盤、夜盤或外資未平倉資料不完整，暫不判斷。');
+   const pct=n=>(n>0?'+':'')+n.toFixed(2)+'%',num=n=>n.toLocaleString('zh-TW');
+   const d=Math.sign(day.pct),n=Math.sign(night.pct),both=n&&n===d;
+   const opposite=both&&net*n<=-50000;
+   const bias=both&&!opposite?(n>0?'偏多':'偏空'):'中性';
+   const position=(net>0?'淨多 ':net<0?'淨空 ':'淨額 ')+num(Math.abs(net))+' 口';
+   const reason=!d||!n?'有盤持平':d!==n?'兩盤分歧':opposite?'外資反向達 5 萬口':n>0?'兩盤同漲':'兩盤同跌';
+   show(bias,'夜盤 '+pct(night.pct)+'、前一日盤 '+pct(day.pct)+'，'+reason+'。外資'+position+'。',date+' · '+checked.slice(11,16)+' 擷取（台北）');
+   grid.replaceChildren();
+   const contract='TX '+month.slice(0,4)+'/'+month.slice(4);
+   cell('台指期夜盤',pct(night.pct),date+' 歸屬 · '+contract+' · '+num(night.close)+' 點','futDailyMarketReport',date,1);
+   cell('前一日盤',pct(day.pct),previous+' · '+contract+' · '+num(day.close)+' 點','futDailyMarketReport',previous,0);
+   cell('外資未平倉',position,previous+' · 臺股期貨全月份','futContractsDate',previous);
+   grid.hidden=false;
+ }
+ async function update(){
+   if(btn.disabled)return;
+   shown=today();last=Date.now();btn.disabled=true;btn.textContent='讀取中';
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+   try{
+     const r=await fetch('https://boodax-dev.github.io/stock-signals-page/premarket.json?t='+last,{cache:'no-store',signal:ctrl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+     if(!r.ok)throw Error();
+     render(await r.json());
+   }catch{clear('讀取盤前資料失敗，請稍後再試。')}
+   finally{clearTimeout(timer);btn.disabled=false;btn.textContent='重新讀取'}
+ }
+ function check(){
+   if(shown!==today()){clear('等待今日資料。');if(!document.hidden)update()}
+   else if(!document.hidden&&grid.hidden&&Date.now()-last>=600000)update();
+ }
+ btn.addEventListener('click',update);
+ document.addEventListener('visibilitychange',check);
+ window.addEventListener('pageshow',check);setInterval(check,60000);update();
+})();
+</script>
+<!-- /Taiwan premarket -->
 </div></section>
 
 <div id="sec-list">
