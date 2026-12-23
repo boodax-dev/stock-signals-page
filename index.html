@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="site-version" content="20261223T075538Z">
+<meta name="site-version" content="20261223T135358Z">
 <title>股票訊號回測報告</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,7 +251,7 @@ nav.tabs #tabs>button{grid-column:span 2;margin:-1px -.5px 0 -1px;border:0 solid
 nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs #tabs:has(>:last-child:nth-child(3n+2))>:nth-last-child(-n+2){grid-column:span 3}
 }
 </style>
-<div class="cloud-bar" id="cloudBar" data-version="20261223T075538Z" data-updated="2026-12-23T15:54+08:00"><div class="wrap">
+<div class="cloud-bar" id="cloudBar" data-version="20261223T135358Z" data-updated="2026-12-23T15:54+08:00"><div class="wrap">
   <div class="cloud-time">資料更新時間 <b>2026-12-23（三）15:54</b> <small>台灣時間</small><span id="cloudFresh"></span></div>
   <div class="cloud-act"><a class="btn primary" id="cloudRun" href="https://github.com/boodax-dev/stock-signals/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer">立即更新</a><small>要登入 GitHub、按 Run workflow，約 6 分鐘後更新</small></div>
 </div></div>
@@ -645,6 +645,111 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
       <p class="note" style="margin:0">回測方向符合直覺（恐慌之後報酬較好、貪婪之後較差），但統計上不顯著，只當背景參考，不當進出場訊號。</p>
     </div>
   </div>
+  <section id="otcPair" style="margin-top:22px">
+    <h3>櫃買指數 <small>TPEx</small> · 相對加權</h3>
+    <p class="meta" style="margin:0 0 8px" data-time></p>
+    <div class="macro">
+      <div><span>櫃買指數</span><b>—</b><small></small></div>
+      <div><span>櫃買減加權（百分點）</span><b>—</b><small></small></div>
+      <div><span>兩市方向</span><b class="two">—</b><small></small></div>
+    </div>
+    <div class="macro">
+      <div><span>5 日均線</span><b>—</b><small></small></div>
+      <div><span>20 日均線</span><b>—</b><small></small></div>
+      <div><span>60 日均線</span><b>—</b><small></small></div>
+    </div>
+    <p hidden data-alert style="border-left:4px solid var(--ink);padding:8px 12px;font-weight:600"></p>
+    <p class="note" style="margin:6px 0">均線採已收盤資料。盤中每分鐘讀取，超過 5 分鐘或兩市相差逾 60 秒暫停比較。櫃買僅間接反映中小型股與內資氣氛，無法據此判定內外資實際淨流向。資料來自櫃買中心、證交所與基本市況報導網站，僅供觀察。</p>
+  </section>
+  <script>
+  (()=>{
+    const root=document.getElementById('otcPair'),rows=/*PAIR*/[["2026-09-23", 413.76, 48157.29], ["2026-09-24", 412.99, 48024.6], ["2026-09-29", 412.25, 47631.96], ["2026-09-30", 417.07, 47940.13], ["2026-10-01", 418.82, 48353.49], ["2026-10-02", 426.93, 48475.74], ["2026-10-05", 432.48, 49712.04], ["2026-10-06", 430.86, 49822.55], ["2026-10-07", 430.46, 49806.37], ["2026-10-08", 426.71, 49313.44], ["2026-10-12", 427.9, 49301.96], ["2026-10-13", 414.31, 48341.31], ["2026-10-14", 420.13, 48625.83], ["2026-10-15", 396.9, 46969.87], ["2026-10-16", 400.26, 47111.26], ["2026-10-19", 394.05, 46822.08], ["2026-10-20", 387.88, 46292.93], ["2026-10-21", 395.42, 46887.77], ["2026-10-22", 381.69, 46041.43], ["2026-10-27", 379.2, 46096.23], ["2026-10-28", 394.61, 47035.58], ["2026-10-29", 387.37, 46368.33], ["2026-10-30", 370.26, 45211.83], ["2026-11-02", 369.24, 44920.14], ["2026-11-03", 345.52, 43307.54], ["2026-11-04", 343.5, 42948.91], ["2026-11-05", 321.47, 41574.72], ["2026-11-06", 304.02, 39701.64], ["2026-11-09", 321.97, 41661.7], ["2026-11-10", 332.97, 42711.92], ["2026-11-11", 344.11, 44257.15], ["2026-11-12", 335.73, 43091.87], ["2026-11-13", 342.41, 43675.12], ["2026-11-16", 319.12, 41040.08], ["2026-11-17", 306.61, 40092.11], ["2026-11-18", 307.55, 40194.91], ["2026-11-19", 285.33, 38426.89], ["2026-11-20", 263.31, 36033.29], ["2026-11-23", 270.9, 36811.89], ["2026-11-24", 293.23, 40122.35], ["2026-11-25", 275.97, 38195.43], ["2026-11-26", 289.84, 39151.81], ["2026-11-27", 285.77, 39308.08], ["2026-11-30", 303.09, 41119.55], ["2026-12-01", 317.46, 41540.04], ["2026-12-02", 310.92, 41252.01], ["2026-12-03", 324.92, 42043.09], ["2026-12-04", 317.9, 40963.46], ["2026-12-07", 300.13, 38886.28], ["2026-12-08", 304.39, 38976.81], ["2026-12-09", 302.13, 38633.29], ["2026-12-10", 310.27, 38880.12], ["2026-12-11", 290.7, 36814.39], ["2026-12-14", 286.98, 37028.17], ["2026-12-15", 280.77, 36102.06], ["2026-12-16", 290.92, 36866.52], ["2026-12-17", 303.62, 38267.23], ["2026-12-18", 300.16, 38437.38], ["2026-12-21", 304.8, 39520.69], ["2026-12-22", 304.01, 38667.49], ["2026-12-23", 289.94, 37271.13]]/*/PAIR*/;
+    const stamp=root.querySelector('[data-time]'),alertBox=root.querySelector('[data-alert]');
+    const cells=root.querySelectorAll('.macro>div');
+    const tw=ms=>new Date(ms+28800000).toISOString(),positive=v=>Number.isFinite(v)&&v>0;
+    const sign=v=>(v>0?'+':'')+v.toFixed(2);
+    const live=ms=>{
+      const d=new Date(ms+28800000).getUTCDay(),h=tw(ms).slice(11,16);
+      return d>0&&d<6&&h>='09:00'&&h<'13:30';
+    };
+    function cell(i,value='—',note=''){
+      cells[i].querySelector('b').textContent=value;
+      cells[i].querySelector('small').textContent=note;
+    }
+    let last=0,busy=false,quotes=[];
+    function draw(now){
+      const day=tw(now).slice(0,10),during=live(now),after=tw(now).slice(11,16)>='14:00';
+      cells.forEach((_,i)=>cell(i));
+      alertBox.hidden=true;alertBox.textContent='';
+      const ok=rows.length===61&&rows.every((r,i)=>Array.isArray(r)&&/^\d{4}-\d\d-\d\d$/.test(r[0])&&positive(r[1])&&positive(r[2])&&(!i||rows[i-1][0]<r[0]));
+      const [date,o,t]=ok?rows.at(-1):[];
+      let price=o,a,b;
+      if(during){
+        const valid=q=>{
+          const ms=Date.parse(q?.at);
+          return q?.status==='ok'&&Number.isFinite(q.prev)&&positive(q.price)&&Number.isFinite(ms)&&
+            q.at.startsWith(day+'T')&&q.at.endsWith('+08:00')&&live(ms)&&now-ms<=300000&&ms-now<=30000;
+        };
+        const [ot,twii]=quotes;
+        if(!valid(ot)){
+          stamp.textContent=quotes.length?'休市、缺漏或行情逾時 · 暫停判斷':'正在確認今日行情…';
+          return;
+        }
+        price=ot.price;a=ot.prev;
+        stamp.textContent='盤中 · '+day+' 櫃買 '+ot.at.slice(11,19)+'（台北）';
+        if(valid(twii)&&Math.abs(Date.parse(ot.at)-Date.parse(twii.at))<=60000){
+          b=twii.prev;stamp.textContent+=' · 加權 '+twii.at.slice(11,19);
+        }else cell(2,'暫停比較','加權缺漏、過期或時間不同步');
+      }else{
+        if(!ok||date>day||(date===day&&!after)){
+          stamp.textContent='非盤中 · 收盤資料不足，暫停判斷';return;
+        }
+        const fresh=date===day;
+        stamp.textContent=(fresh?'今日收盤':'歷史收盤 · 非今日訊號')+' · '+date+' 13:30（台北）';
+        a=(o/rows.at(-2)[1]-1)*100;b=(t/rows.at(-2)[2]-1)*100;
+        const five=(o/rows.at(-6)[1]-1)*100;
+        if(fresh&&t>Math.max(...rows.slice(-21,-1).map(r=>r[2]))&&five<0){
+          alertBox.textContent='注意說明 · '+date+' 加權收盤嚴格高於前 20 個交易日最高收盤，櫃買近 5 個交易日 '+sign(five)+'%。中小型股未同步，請留意持股強弱。這不代表資金撤離，也不是賣出指令。';
+          alertBox.hidden=false;
+        }
+      }
+      cell(0,price.toFixed(2),sign(a)+'% · '+(a>0?'上漲':a<0?'下跌':'平盤'));
+      if(Number.isFinite(b)){
+        cell(1,sign(a-b),'加權 '+sign(b)+'%');
+        const flat=!a||!b;
+        cell(2,flat?(!a&&!b?'兩市平盤':!a?'櫃買平盤':'加權平盤'):a*b>0?(a>0?'同強':'同弱'):a>0?'櫃買漲、加權跌':'櫃買跌、加權漲',
+          flat?'無雙向判斷':a*b<0?'方向背離，留意個股強弱':'兩市同向');
+      }
+      if(!ok||(during&&(date>=day||Date.parse(day)-Date.parse(date)>4*86400000))){
+        stamp.textContent+=' · 均線缺漏或過期';return;
+      }
+      if(during)stamp.textContent+=' · 均線截至 '+date;
+      [5,20,60].forEach((n,i)=>{
+        const ma=rows.slice(-n).reduce((s,r)=>s+Math.round(r[1]*100),0)/(100*n);
+        cell(3+i,ma.toFixed(2),price>ma?'站上':price<ma?'跌破':'持平');
+      });
+    }
+    async function check(){
+      const now=Date.now();
+      if(!live(now)){quotes=[];last=0}
+      draw(now);
+      if(!live(now)||busy||document.hidden||root.closest('[hidden]')||now-last<60000)return;
+      busy=true;last=now;
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),17000);
+      try{
+        quotes=await Promise.all(['otc','trend'].map(async path=>{
+          try{
+            const r=await fetch('https://boodax-tw-direction.studio-orca-f7m29.workers.dev/'+path,
+              {cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+            return r.ok?await r.json():null;
+          }catch{return null}
+        }));
+      }finally{clearTimeout(timer);busy=false;draw(Date.now())}
+    }
+    check();setInterval(check,5000);document.addEventListener('visibilitychange',check);
+    document.getElementById('tabs').addEventListener('click',()=>setTimeout(check,0));
+  })();
+  </script>
   <div class="macro" id="vixKpi" style="margin-top:18px"></div>
   <p class="note" style="margin:0">VIX 是選擇權推算的未來 30 天預期波動，俗稱恐慌指數：20 以下平靜，20–30 琥珀（偏緊張），30 以上紅（恐慌）。只當背景，不當進出場訊號。</p>
   <h3 style="margin-top:22px">大盤融資維持率</h3>
