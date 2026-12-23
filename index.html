@@ -792,10 +792,10 @@ nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-br
 <h1>三個月模擬比較</h1>
 <div class="meta">2026/12/23 — 2027/03/22　·　台股<br>每套以虛擬新台幣 100 萬元起算，僅模擬，不下單。</div>
 <div id="p90status" role="status">等候首次更新</div>
-<div id="p90table" role="table" aria-label="十套策略日終淨值比較"></div>
+<div id="p90table" role="table" aria-label="十六套策略日終淨值比較"></div>
 <p class="note">點策略看當日損益與獲利日占比。累計損益含交易成本與未賣出部位的收盤損益，金額四捨五入到元。</p>
 <details class="note"><summary>交易勝率和獲利日怎麼算？</summary><p>交易勝率是扣費後賺錢的完整交易筆數除以全部結清筆數。分批出場等全數賣完才算一筆，損益兩平也計入分母。持有和八二配置不以整筆進出為目標，改列獲利日占比。</p><p>獲利日占比是日終淨值上升的天數除以有資料的交易日數，含空倉和持平日。首日與期初本金比。最大回撤從期初或之後的日終淨值高點算起。</p></details><h2>策略細節</h2>
-<div class="p90tools"><div class="p90mode" id="p90pick" role="group" aria-label="策略類別"><button type="button">三線</button><button type="button">ETF</button><button type="button">多空練習</button><button type="button">勁 2 倍量</button><button type="button">老王＋勁</button></div>
+<div class="p90tools"><div class="p90mode" id="p90pick" role="group" aria-label="策略類別"><button type="button">三線</button><button type="button">ETF</button><button type="button">多空練習</button><button type="button">勁 2 倍量</button><button type="button">老王＋勁</button><button type="button">做空</button></div>
 <select id="p90etf" aria-label="ETF 策略" hidden></select></div>
 <div id="p90view" aria-live="polite"></div>
 <p class="note">每個交易日次日上午更新。模擬有成交、成本與行情假設，短期結果不代表未來績效。</p>
@@ -847,7 +847,7 @@ nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-br
 #j294grid small{display:block;font-size:13px;color:var(--mute)}
 #j294grid strong{font-size:17px}
 #p90 #p90pick{flex-wrap:wrap;max-width:100%}
-@media(max-width:540px){#p90 #p90pick{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#p90 #p90pick button{padding:6px 2px;font-size:13px}#p90 #p90pick button:last-child{grid-column:span 2}}
+@media(max-width:540px){#p90 #p90pick{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#p90 #p90pick button{padding:6px 2px;font-size:13px}}
 </style>
 <script>
 (function(){
@@ -1830,6 +1830,15 @@ function setup90(){
  const titles=['台股三線','0050 持有','正二持有','正二 20 日','正二 60 日','正二分批','八二配置','多空練習','勁 2 倍量','老王＋勁'];
  const rules=['站上 5、20、60 日線進場，跌破 20 日線或觸及一成停損，次日開盤模擬出場。單檔上限兩成，單日損失達 3% 暫停新倉。','期初買進 0050，持有並將股息再投入。','期初買進 00631L 並持有。','依 00631L 收盤價與 20 日線的相對位置，次日開盤進出。','依 00631L 收盤價與 60 日線的相對位置，次日開盤進出。','站上 5、10、20、60 日均線進場，仍高於買入價時首次收破 5 日線減半，收破 10 日線優先全出。','0050 占 80%，00631L 占 20%，每季首個可交易日調整。','以開盤前半小時的高低為界，五分 K 收盤上破做多、下破做空，下一棒開盤進場。單檔每日最多一次，上限兩成，停損 1%、停利 2%，最晚 13:10 出清。日損 3% 或盤中回撤 10% 停開新倉。這是獨立練習，未套用小王子課程。放空、零股和撮合採假設，缺棒跳過。',"勁 2 倍量。收盤突破前 20 日最高收盤價，且成交量至少為前 20 日均量的兩倍。持有後近 5 個交易日內曾出現 2 倍量及黑 K，順序不限。訊號成立且有獲利時先減半一次，訊號成立或減半後收破 5 日線全出。收盤虧損達買價 10% 優先全出。收盤判斷、次開模擬，跳空可能擴大損失。兩組各自用 100 萬元分成 38 份，空倉起跑，不承接回測持股。模擬零股，雙邊手續費各 0.1425%（最低 20 元），賣稅 0.3%，不計滑價。","老王進場＋勁出場。收盤首次同時站上 5、10、20、60 日均線。持有後近 5 個交易日內曾出現 2 倍量及黑 K，順序不限。訊號成立且有獲利時先減半一次，訊號成立或減半後收破 5 日線全出。收盤虧損達買價 10% 優先全出。收盤判斷、次開模擬，跳空可能擴大損失。兩組各自用 100 萬元分成 38 份，空倉起跑，不承接回測持股。模擬零股，雙邊手續費各 0.1425%（最低 20 元），賣稅 0.3%，不計滑價。"];
  const select=el('p90etf');
+ titles.push('三線放空','正二 20 日空','正二 60 日空','正二分批空','勁 2 倍量空','老王＋勁空');
+ const exitShort='分散為 38 份。持倉後近 5 日內出現 2 倍量和紅 K，且收盤低於放空價，先回補一半。訊號成立或減半後站回 5 日線，或收盤較放空價上漲達 10%，全數回補。';
+ const shortNote='各組獨立 100 萬。12/23 起收盤判斷，次交易日開盤模擬。假設可借券與零股成交，年借券費 3% 按前收逐日計算，雙邊各計手續費 0.1425%（最低 20 元）、滑價 0.05%，賣出稅按股票 0.3%、ETF 0.1% 估算。遇接近跌停的開盤跳空取消放空，接近漲停延後回補。未逐筆驗證券源、放空資格、價格限制、追繳與強制回補。';
+ rules.push('收盤低於 5、20、60 日線放空，站回 20 日線或盤中高點達放空價的 110% 時安排回補。單檔上限兩成，單日淨值跌達 3% 暫停新倉。','00631L 收盤低於 20 日線放空，高於 20 日線全數回補。','00631L 收盤低於 60 日線放空，高於 60 日線全數回補。','00631L 收盤低於 5、10、20、60 日線放空。收盤站回 5 日線且仍低於放空價，回補一半一次。站回 10 日線優先全數回補。','收盤跌破前 20 日最低收盤，成交量達前 20 日均量兩倍時放空。'+exitShort,'收盤首次同時低於 5、10、20、60 日線時放空。'+exitShort);
+ let shortChoice=10;
+ const shorts=document.createElement('select');
+ shorts.id='p90short';shorts.setAttribute('aria-label','做空策略');shorts.hidden=true;select.after(shorts);
+ titles.slice(10).forEach((s,i)=>shorts.add(new Option(s,i+10)));
+ shorts.onchange=()=>detail(+shorts.value);
  titles.slice(1,7).forEach((s,i)=>select.add(new Option(s,i+1)));
  const pct=n=>n==null?'—':(n>0?'+':'')+(100*n).toFixed(2)+'%';
  const money=v=>{
@@ -1850,8 +1859,8 @@ function setup90(){
  }
  function detail(i){
    current=i;const isETF=i>0&&i<7;if(isETF)etf=i;
-   select.hidden=!isETF;select.value=etf;
-   [...el('p90pick').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===(isETF?1:i>=7?i-5:0)));
+   select.hidden=!isETF;select.value=etf;shorts.hidden=i<10;if(i>=10)shorts.value=shortChoice=i;
+   [...el('p90pick').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===(i>=10?5:isETF?1:i>=7?i-5:0)));
    [...el('p90table').querySelectorAll('button')].forEach((b,n)=>{b.parentElement.parentElement.classList.toggle('p90sel',i===n);b.setAttribute('aria-pressed',i===n)});
    const data=snapshot?.rows[i]?.curve||[], ys=[0,...data.map(p=>p[1])], hi=Math.max(...ys), lo=Math.min(...ys);
    let graph='';
@@ -1861,7 +1870,7 @@ function setup90(){
    }
    const metrics=stats(snapshot?.rows[i],i);
    const cards='<div class="p90stats">'+[['當日損益（元）',metrics.today],['累計損益（元）',metrics.total],['交易勝率',metrics.trading],['獲利日占比',metrics.daily]].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>';
-   el('p90view').innerHTML='<b>'+titles[i]+'　'+(data.length?data.length+' 個交易日　'+pct(data.at(-1)[1]):'尚無績效')+'</b>'+cards+graph+'<p>'+rules[i]+'</p>'+(isETF?'<p class="note">正二指 00631L。六套各自比較，按比例股數計算，含交易成本和滑價，未套用三線組停機規則。</p>':'');
+   el('p90view').innerHTML='<b>'+titles[i]+'　'+(data.length?data.length+' 個交易日　'+pct(data.at(-1)[1]):'尚無績效')+'</b>'+cards+graph+'<p>'+rules[i]+'</p>'+(i>=10?'<p class="note">'+shortNote+'</p>':'')+(isETF?'<p class="note">正二指 00631L。六套各自比較，按比例股數計算，含交易成本和滑價，未套用三線組停機規則。</p>':'');
  }
  function draw(){
    let h='<div role="row" class="p90row">'+['策略','損益（元）','交易勝率','獲利日占比','最大回撤'].map(t=>'<span role="columnheader">'+t+'</span>').join('')+'</div>';
@@ -1883,13 +1892,13 @@ function setup90(){
      const r=await fetch((local?'paper90.html':'paper90.json')+'?t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
      if(!r.ok)throw Error();
      const d=JSON.parse((await r.text()).trim().replace(/^<pre>|<\/pre>$/g,''));
-     if(!/^\d{4}-\d\d-\d\d$/.test(d.asof)||![8,10].includes(d.rows.length)||!d.rows.every(row=>Array.isArray(row.curve)&&row.curve.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1]))&&(row.curve.length?Number.isFinite(row.dd):row.dd===null)))throw Error();
+     if(!/^\d{4}-\d\d-\d\d$/.test(d.asof)||![8,10,16].includes(d.rows.length)||!d.rows.every(row=>Array.isArray(row.curve)&&row.curve.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1]))&&(row.curve.length?Number.isFinite(row.dd):row.dd===null)))throw Error();
      if(!d.rows.every(row=>row.rounds==null||(Array.isArray(row.rounds)&&row.rounds.length===2&&row.rounds.every(n=>Number.isSafeInteger(n)&&n>=0)&&row.rounds[0]<=row.rounds[1])))throw Error();
      snapshot=d;draw();
      const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
      let text=d.asof<'2026-12-23'?'等待首個交易日資料，預定 12/24 早上更新。':'資料核對至 '+d.asof.replaceAll('-','/')+'。';
      if(d.asof<'2027-03-22'&&Date.parse(today)-Date.parse(d.asof)>86400000)text+=' 更新延遲。';
-     if(d.rows.length===8)text+=' 勁與混合版等待新版資料。';
+     if(d.rows.length<16)text+=' 做空組等待新版資料。';if(d.rows.length===8)text+=' 勁與混合版等待新版資料。';
      if(d.gaps)text+=' 部分組別資料待核對。';
      if(d.skipped)text+=' 多空組缺資料，已跳過 '+d.skipped+' 檔次。';
      el('p90status').textContent=text;
@@ -1897,7 +1906,7 @@ function setup90(){
    finally{clearTimeout(timer);busy=false;last=Date.now()}
  }
  ledger.onclick=()=>{openLedger=true;try{comparisonTab.click()}finally{openLedger=false}};
- [...el('p90pick').children].forEach((b,n)=>b.onclick=()=>detail([0,etf,7,8,9][n]));select.onchange=()=>detail(+select.value);
+ [...el('p90pick').children].forEach((b,n)=>b.onclick=()=>detail([0,etf,7,8,9,shortChoice][n]));select.onchange=()=>detail(+select.value);
  function jump(){if(location.hash==='#paper90'){tab('tpaper').click()}else if(location.hash==='#backtest'){tab('tbt')?.click()}}
  draw();mode(true);jump();window.addEventListener('hashchange',jump);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!root.hidden&&comparison)refresh()});
