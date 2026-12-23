@@ -290,7 +290,14 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
 #pm33 small{color:var(--mute);font-size:13px}
 #pm33 button{margin-left:auto;min-height:40px;padding:6px 10px;font-size:14px}
 #pm33 p{margin:5px 0 10px;overflow-wrap:anywhere}
-#pm33>p{text-wrap:balance}
+#pm33 .pmtest{border-top:1px solid var(--rule);padding:12px 0}
+#pm33 .pmtest h3{font-size:16px}
+#pm33 .pmtest a{color:inherit}
+#pm33 .pmtest .pmline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;margin:8px 0}
+#pm33 .pmtest .pmbar{height:6px;background:var(--rule);border-radius:4px;overflow:hidden;grid-column:1/-1}
+#pm33 .pmtest .pmbar i{display:block;height:100%;background:var(--up)}
+#pm33 .pmtest .pmbar.alt i{background:var(--mute)}
+#pm33 .pmtest .pmline small{grid-column:1/-1}
 #pm33 summary{border-top:1px solid var(--rule);cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
 #pm33 .pmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
 #pm33 .pmgrid a{display:grid;gap:4px;background:var(--panel);padding:12px;border:1px solid var(--rule);border-radius:8px;color:var(--ink);text-decoration:none}
@@ -311,10 +318,22 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
 <section id="pm33" aria-label="台股盤前方向">
  <div class="pmrow"><h2>台股盤前方向</h2><strong role="status">讀取中</strong><small></small><button type="button" class="btn">重新讀取</button></div>
  <p></p>
- <details><summary>判斷理由、數字與來源</summary>
+ <details><summary>判斷依據、歷史命中率與來源</summary>
   <div class="pmgrid" hidden></div>
-  <p>台指期近月兩盤同漲為偏多，同跌為偏空。方向不同、有一盤持平，或外資反向淨部位達 5 萬口，均列中性。</p>
-  <p><small>漲跌幅採期交所各時段公布值，夜盤按交易日歸屬，日盤與外資取前一交易日。點數字可查原表。僅供參考，不改變燈號或交易條件。</small></p>
+  <p>台指期近月夜盤漲為偏多，跌為偏空，持平為中性。日盤和外資只供對照。判斷的是加權指數收盤相對昨收的方向，不代表開盤後會延續。</p>
+  <p><small>漲跌幅採期交所各時段公布值。夜盤按交易日歸屬，日盤與外資取前一交易日。點數字可查原表。只供參考，不改燈號或交易條件。</small></p>
+  <div class="pmtest">
+   <h3>歷史驗證 · 收盤相對昨收</h3>
+   <small>2026/01/02 至 12/22，共 235 個交易日。僅統計有方向的日子。</small>
+   <div class="pmline"><span>夜盤方向（採用）</span><b>74.6%</b><div class="pmbar"><i style="width:74.6%"></i></div><small>判對 173 / 232 天 · 涵蓋 98.7%</small></div>
+   <div class="pmline"><span>日夜同向＋外資過濾</span><b>80.3%</b><div class="pmbar alt"><i style="width:80.3%"></i></div><small>判對 61 / 76 天 · 涵蓋 32.3%</small></div>
+   <p>夜盤偏多時有 97 / 126 天收漲，偏空時有 76 / 106 天收跌。若改看開盤到收盤，命中率為 <b>65.5%</b>（152 / 232 天）。</p>
+   <details><summary>怎麼選方法？</summary>
+    <p>先用 2025 年的 243 個交易日比較夜盤、前一日盤、日夜同向、同向加外資過濾、昨收與 20 日線、夜盤與均線同向共六種方法。漲跌日分開計分再平均，判對 1 分、判錯 0 分、中性半分。夜盤得分最高（73.6 分），再用 2026 年資料驗證。</p>
+    <p>另一種方法只在日夜同向時給出方向，外資反向淨部位達 5 萬口就轉為中性。驗證期命中率較高，但能給出方向的日子少了 156 天。同期每天都猜漲，判對 129 / 235 天（54.9%）。</p>
+    <small>固定歷史樣本，非交易勝率或未來保證。資料取自 <a href="https://www.taifex.com.tw/cht/3/futDailyMarketView" target="_blank" rel="noopener noreferrer">期交所行情</a>、<a href="https://www.taifex.com.tw/cht/3/futContractsDateView" target="_blank" rel="noopener noreferrer">三大法人</a> 和 <a href="https://www.twse.com.tw/zh/indices/taiex/mi-5min-hist.html" target="_blank" rel="noopener noreferrer">證交所加權指數</a>。</small>
+   </details>
+  </div>
  </details>
 </section>
 <script>
@@ -348,12 +367,12 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
       ||![night,day].every(v=>Number.isFinite(v?.pct)&&Number.isFinite(v.close)&&v.close>0))
      return clear('日盤、夜盤或外資未平倉資料不完整，暫不判斷。');
    const pct=n=>(n>0?'+':'')+n.toFixed(2)+'%',num=n=>n.toLocaleString('zh-TW');
-   const d=Math.sign(day.pct),n=Math.sign(night.pct),both=n&&n===d;
-   const opposite=both&&net*n<=-50000;
-   const bias=both&&!opposite?(n>0?'偏多':'偏空'):'中性';
+   const d=Math.sign(day.pct),n=Math.sign(night.pct);
+   const bias=n>0?'偏多':n<0?'偏空':'中性';
    const position=(net>0?'淨多 ':net<0?'淨空 ':'淨額 ')+num(Math.abs(net))+' 口';
-   const reason=!d||!n?'有盤持平':d!==n?'兩盤分歧':opposite?'外資反向達 5 萬口':n>0?'兩盤同漲':'兩盤同跌';
-   show(bias,'夜盤 '+pct(night.pct)+'、前一日盤 '+pct(day.pct)+'，'+reason+'。外資'+position+'。',date+' · '+checked.slice(11,16)+' 擷取（台北）');
+   const reason=!n?'夜盤持平':!d?'前一日盤持平':d!==n?'日夜盤分歧':n>0?'兩盤同漲':'兩盤同跌';
+   const caution=n*net<=-50000?'，與夜盤反向':'';
+   show(bias,'夜盤 '+pct(night.pct)+'、前一日盤 '+pct(day.pct)+'，'+reason+'。外資'+position+caution+'。',date+' · '+checked.slice(11,16)+' 擷取（台北）');
    grid.replaceChildren();
    const contract='TX '+month.slice(0,4)+'/'+month.slice(4);
    cell('台指期夜盤',pct(night.pct),date+' 歸屬 · '+contract+' · '+num(night.close)+' 點','futDailyMarketReport',date,1);
