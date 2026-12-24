@@ -908,6 +908,17 @@ nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-br
 #p90 #p90view .p90stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-block:12px;border-block:1px solid var(--rule);margin-top:12px;font-variant-numeric:tabular-nums}
 #p90 #p90view .p90stats small{font-size:13px}
 #p90 .p90mobileDay{display:none}
+#p90 .p90row button{text-align:left}#p90 .p90act{color:var(--ink)}
+#p90view .p90day{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+#p90view .p90dayhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#p90view .p90dayhead select{padding:5px 10px;font-size:15px}
+#p90view details{margin-top:8px}#p90view summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+#p90view summary::before{content:'▸';margin-right:7px}#p90view details[open]>summary::before{content:'▾'}
+#p90view h4{margin:10px 0 2px;font-size:15px}
+#p90view .p90deal{display:grid;grid-template-columns:1.5fr .8fr 1.1fr 1fr 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;font-size:15px}
+#p90view .p90deal>*{min-width:0;overflow-wrap:anywhere}#p90view .p90deal small{font-size:12px}
+#p90view .p90deal .p90why{grid-column:1/-1;font-size:14px;color:var(--mute)}
+@media(max-width:540px){#p90view .p90deal{grid-template-columns:1fr 1fr 1fr;font-size:14px}#p90view .p90deal>:first-child{grid-column:span 2}}
 @media(max-width:630px){
 #p90 .p90mobileDay{display:block;line-height:1.35;white-space:normal!important}
 #p90 .p90row{grid-template-columns:1.04fr 1.24fr 1fr 1fr;gap:3px;font-size:13px;padding:7px 1px}
@@ -931,7 +942,7 @@ nav.tabs #tabs.p90group>button{flex:1 1 0;font-size:13px;padding:6px 1px;word-br
 <div class="p90tools"><div class="p90mode" id="p90pick" role="group" aria-label="策略類別"><button type="button">三線</button><button type="button">ETF</button><button type="button">多空練習</button><button type="button">勁 2 倍量</button><button type="button">老王＋勁</button><button type="button">做空</button></div>
 <select id="p90etf" aria-label="ETF 策略" hidden></select></div>
 <div id="p90view" aria-live="polite"></div>
-<p class="note">每個交易日次日上午更新。模擬有成交、成本與行情假設，短期結果不代表未來績效。</p>
+<p class="note">每個交易日傍晚更新，隔天上午再核對。模擬有成交、成本與行情假設，短期結果不代表未來績效。</p>
 </div></div></section>
 <section class="band" style="background:var(--panel)"><div class="wrap">
   <h1>模擬帳本</h1>
@@ -1734,7 +1745,7 @@ function setup90(){
    [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
    buttons.forEach(b=>{b.classList.toggle('p90off',cat(b)!==n);b.style.order=b.dataset.t===dest[n]?'-2':b===ledger?'-1':'0'});
  };
- let current=0, snapshot=null, busy=false, last=0, comparison=true, etf=1;
+ let current=0, snapshot=null, busy=false, last=0, comparison=true, etf=1, deals=null, day='', opened=false;
  const mode=yes=>{
    comparison=yes;root.classList.toggle('p90focus',yes);el('p90body').hidden=!yes;
    comparisonTab.setAttribute('aria-pressed',yes&&!root.hidden);ledger.setAttribute('aria-pressed',!yes&&!root.hidden);
@@ -1783,6 +1794,27 @@ function setup90(){
    let trading=!n?'—':passive?'不適用':!counts?'待核對':counts[1]?showRate(...counts):'—<small>尚無結清</small>';
    return {passive,trading,daily,dayRate:rate(up,n),total:money(value),today:money(n?value-prev:null)};
  }
+ const safe=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const slash=d=>d.replaceAll('-','/');
+ const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
+ const act=(i,d)=>snapshot?.acts?.[i]?.find(x=>x[0]===d);
+ function deal(x,wait){
+   const num=(v,k)=>v==null?'—':v.toLocaleString('en-US',{maximumFractionDigits:k});
+   const cell=(k,v)=>'<span><small>'+k+'</small>'+v+'</span>';
+   const pnl=x.pnl==null?'—':(x.pnl>0?'+':x.pnl<0?'−':'')+num(Math.abs(x.pnl),0);
+   return '<div class="p90deal"><span><small>'+safe(x.stock)+(x.time?'　'+safe(x.time):'')+'</small><b>'+safe(deals.names[x.stock]||x.stock)+'</b></span>'+cell('方向',safe(x.side))+
+     cell('數量（股）',x.qty==null?'開盤時計算':num(x.qty,2))+(wait?cell('成交價','待開盤'):cell('成交價',num(x.price,2))+cell('已結清損益',pnl))+'<span class="p90why">'+safe(x.why)+'</span></div>';
+ }
+ function daily(i){
+   const list=snapshot?.acts?.[i]||[];
+   if(!list.length)return '<div class="p90day"><b>每日交易</b><p>等待交易紀錄更新。</p></div>';
+   const [d,n,w]=list.find(x=>x[0]===day)||list.at(-1), newest=d===list.at(-1)[0], when=d===today()?'今天':slash(d.slice(5));
+   const g=deals?.asof===snapshot.asof?deals.groups[i]?.[d]:null;
+   let h='<div class="p90day"><div class="p90dayhead"><b>每日交易</b><select id="p90day" aria-label="交易日期">'+[...list].reverse().map(x=>'<option value="'+x[0]+'"'+(x[0]===d?' selected':'')+'>'+slash(x[0])+'</option>').join('')+'</select></div>'+
+     '<p>'+when+(n?'有交易，成交 '+n+' 筆':'沒交易')+'。'+(w?(newest?'下個交易日開盤':'當日收盤後')+'待執行 '+w+' 筆。':'沒有待執行。')+'</p>';
+   if(g&&n+w)h+='<details'+(opened?' open':'')+'><summary>展開明細</summary>'+(n?'<h4>成交</h4>'+g.fills.map(x=>deal(x)).join(''):'')+(w?'<h4>'+(newest&&deals.next?slash(deals.next)+' 開盤待執行':'次一交易日開盤待執行')+'</h4>'+g.pend.map(x=>deal(x,1)).join(''):'')+'</details>';
+   return h+'<p class="note">資料日期 '+slash(d)+'。沒交易且空手時，當日損益為 0 是因為沒有成交，不是沒更新。</p></div>';
+ }
  function detail(i){
    current=i;const isETF=i>0&&i<7;if(isETF)etf=i;
    select.hidden=!isETF;select.value=etf;shorts.hidden=i<10;if(i>=10)shorts.value=shortChoice=i;
@@ -1796,7 +1828,10 @@ function setup90(){
    }
    const metrics=stats(snapshot?.rows[i],i);
    const cards='<div class="p90stats">'+[['當日損益（元）',metrics.today],['累計損益（元）',metrics.total],['交易勝率',metrics.trading],['獲利日占比',metrics.daily]].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>';
-   el('p90view').innerHTML='<b>'+titles[i]+'　'+(data.length?data.length+' 個交易日　'+pct(data.at(-1)[1]):'尚無績效')+'</b>'+cards+graph+'<p>'+rules[i]+'</p>'+(i>=10?'<p class="note">'+shortNote+'</p>':'')+(isETF?'<p class="note">正二指 00631L。六套各自比較，按比例股數計算，含交易成本和滑價，未套用三線組停機規則。</p>':'');
+   el('p90view').innerHTML='<b>'+titles[i]+'　'+(data.length?data.length+' 個交易日　'+pct(data.at(-1)[1]):'尚無績效')+'</b>'+cards+graph+daily(i)+'<p>'+rules[i]+'</p>'+(i>=10?'<p class="note">'+shortNote+'</p>':'')+(isETF?'<p class="note">正二指 00631L。六套各自比較，按比例股數計算，含交易成本和滑價，未套用三線組停機規則。</p>':'');
+   const pickDay=el('p90day'), more=el('p90view').querySelector('details');
+   if(pickDay)pickDay.onchange=()=>{day=pickDay.value===snapshot.acts[i].at(-1)[0]?'':pickDay.value;detail(i);el('p90day').focus()};
+   if(more)more.ontoggle=()=>{opened=more.open};
  }
  function draw(){
    let h='<div role="row" class="p90row">'+['策略','損益（元）','交易勝率','獲利日占比','最大回撤'].map(t=>'<span role="columnheader">'+t+'</span>').join('')+'</div>';
@@ -1804,7 +1839,8 @@ function setup90(){
      const row=snapshot?.rows[i], last=row?.curve.at(-1), val=last?.[1];
      const info=stats(row,i);
      const date=last?last[0].slice(5).replace('-','/'):'';
-     const status=row?.halt?'<small>暫停新倉</small>':'';
+     const did=last&&act(i,last[0]);
+     const status=(did?'<small class="p90act">'+(did[1]?'成交 '+did[1]+' 筆':'沒交易')+'</small>'+(did[2]?'<small class="p90act">待開盤 '+did[2]+' 筆</small>':''):'')+(row?.halt?'<small>暫停新倉</small>':'');
      const label=info.trading+(info.passive&&last?'<small class="p90mobileDay">獲利日<br>'+info.dayRate+'</small>':'');
      h+='<div role="row" class="p90row"><span role="cell"><button type="button">'+title+'<small class="p90date">'+date+'</small>'+status+'</button></span><span role="cell" class="p90sum '+(val>0?'p90plus':val<0?'p90neg':'')+'">'+info.total+(last?'<small>'+pct(val)+'</small>':'')+'</span><span role="cell" class="p90rate">'+label+'</span><span role="cell" class="p90rate">'+info.daily+'</span><span role="cell">'+pct(row?.dd)+'</span></div>';
    });
@@ -1820,11 +1856,18 @@ function setup90(){
      const d=JSON.parse((await r.text()).trim().replace(/^<pre>|<\/pre>$/g,''));
      if(!/^\d{4}-\d\d-\d\d$/.test(d.asof)||![8,10,16].includes(d.rows.length)||!d.rows.every(row=>Array.isArray(row.curve)&&row.curve.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isFinite(x[1]))&&(row.curve.length?Number.isFinite(row.dd):row.dd===null)))throw Error();
      if(!d.rows.every(row=>row.rounds==null||(Array.isArray(row.rounds)&&row.rounds.length===2&&row.rounds.every(n=>Number.isSafeInteger(n)&&n>=0)&&row.rounds[0]<=row.rounds[1])))throw Error();
-     snapshot=d;draw();
-     const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
+     if(d.acts&&!(d.acts.length===d.rows.length&&d.acts.every(a=>Array.isArray(a)&&a.every(x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&Number.isSafeInteger(x[1])&&Number.isSafeInteger(x[2])))))throw Error();
+     let more=null;
+     if(local&&d.acts)try{
+       const t=await fetch('paper90-trades.html?t='+Date.now(),{cache:'no-store',signal:ctrl.signal});
+       if(t.ok)more=JSON.parse(new DOMParser().parseFromString(await t.text(),'text/html').querySelector('pre').textContent);
+     }catch{}
+     deals=more;snapshot=d;draw();
+     const now=today();
      let text=d.asof<'2026-12-23'?'等待首個交易日資料，預定 12/24 早上更新。':'資料核對至 '+d.asof.replaceAll('-','/')+'。';
-     if(d.asof<'2027-03-22'&&Date.parse(today)-Date.parse(d.asof)>86400000)text+=' 更新延遲。';
+     if(d.asof<'2027-03-22'&&Date.parse(now)-Date.parse(d.asof)>86400000)text+=' 更新延遲。';
      if(d.rows.length<16)text+=' 做空組等待新版資料。';if(d.rows.length===8)text+=' 勁與混合版等待新版資料。';
+     if(d.held&&d.held[0]>d.asof)text+=' '+(d.held[0]===now?'今天':slash(d.held[0].slice(5))+' ')+(d.held[1]?'資料待核對':'資料未齊')+'，保留上次結果。';
      if(d.gaps)text+=' 部分組別資料待核對。';
      if(d.skipped)text+=' 多空組缺資料，已跳過 '+d.skipped+' 檔次。';
      el('p90status').textContent=text;
