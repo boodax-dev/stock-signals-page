@@ -462,7 +462,7 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
    const t=Date.parse(x.at);
    if(!live(t)||!x.at.startsWith(date+'T')||!x.at.endsWith('+08:00')||t>now+30000||now-t>300000)
      return reset('資料延遲','行情時間不符或已超過 5 分鐘，暫停判斷。');
-   const side=v=>v>=.15?1:v<=-.15?-1:0;
+   const side=v=>v>=.15-1e-9?1:v<=-.15+1e-9?-1:0; // 1e-9: absorb float error at exactly 0.15%
    const g=side(x.prev),o=side(x.open),dir=g===o?g:0;
    quote=t;box.hidden=false;
    box.querySelectorAll('b').forEach((b,i)=>{b.textContent=pct(i?x.open:x.prev)});
