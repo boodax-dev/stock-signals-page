@@ -1482,6 +1482,10 @@
   {
    "symbol": "QQQ",
    "name": ""
+  },
+  {
+   "symbol": "SPY",
+   "name": "State Street SPDR S&P 500 ETF Trust"
   }
  ],
  "costs": {
@@ -1940,6 +1944,35 @@
    "ticker": "QQQ",
    "file": "QQQ.json",
    "v": "a977dcc0d2",
+   "first": "2018-01-02",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-23"
+   },
+   "source": "yahoo",
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
+  },
+  {
+   "symbol": "SPY",
+   "name": "State Street SPDR S&P 500 ETF Trust",
+   "group": "watch",
+   "groups": [
+    "watch"
+   ],
+   "market": "us",
+   "ticker": "SPY",
+   "file": "SPY.json",
+   "v": "405a6fd7cf",
    "first": "2018-01-02",
    "last": "2026-12-23",
    "bars": 2257,
@@ -7858,7 +7891,8 @@
     "NVDL",
     "SNXX",
     "2360",
-    "QQQ"
+    "QQQ",
+    "SPY"
    ]
   },
   {
