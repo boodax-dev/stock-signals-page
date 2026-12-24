@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-24T07:04:15+08:00",
+ "generated_at": "2026-12-25T07:03:40+08:00",
  "last_run_ok": true,
  "rules": {
   "fill_price_text": "訊號日收盤判斷、隔一個交易日開盤價成交",
@@ -14,16 +14,16 @@
    "currency": "TWD",
    "exists": true,
    "start_date": "2026-12-18",
-   "data_date": "2026-12-23",
+   "data_date": "2026-12-24",
    "run_ok": true,
    "initial_cash": 1000000.0,
-   "equity": 994937.54,
+   "equity": 1014047.54,
    "cash": 799742.54,
-   "market_value": 195195.0,
-   "pnl": -5062.46,
-   "return": -0.005062,
+   "market_value": 214305.0,
+   "pnl": 14047.54,
+   "return": 0.014048,
    "realized_pnl": 0.0,
-   "unrealized_pnl": -5062.46,
+   "unrealized_pnl": 14047.54,
    "closed_trades": 0,
    "wins": 0,
    "win_rate": null,
@@ -35,16 +35,16 @@
    "positions": [
     {
      "avg_price": 146.5,
-     "close": 143.0,
-     "close_date": "2026-12-23",
+     "close": 157.0,
+     "close_date": "2026-12-24",
      "entry_date": "2026-12-23",
-     "hold_days": 0,
-     "market_value": 195195.0,
+     "hold_days": 1,
+     "market_value": 214305.0,
      "name": "楠梓電",
      "qty": 1365,
      "symbol": "2316.TW",
-     "unrealized_pct": -0.02528,
-     "unrealized_pnl": -5062.46
+     "unrealized_pct": 0.070147,
+     "unrealized_pnl": 14047.54
     }
    ],
    "fills": [
@@ -67,7 +67,7 @@
    "currency": "USD",
    "exists": true,
    "start_date": "2026-12-18",
-   "data_date": "2026-12-23",
+   "data_date": "2026-12-24",
    "run_ok": true,
    "initial_cash": 100000.0,
    "equity": 100000.0,
@@ -84,7 +84,7 @@
    "halted": false,
    "halt_date": null,
    "halt_reason": "",
-   "pending": 0,
+   "pending": 1,
    "positions": [],
    "fills": []
   }
