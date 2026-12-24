@@ -304,6 +304,11 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
 #pm33 .pmgrid b{font-size:19px}
 #pm33 .pmgrid span{text-decoration:underline;text-underline-offset:3px}
 #pm33 .pmgrid[hidden]{display:none}
+#pm33 .pmquick{margin-top:10px}
+#pm33 .pmquick div{min-width:0;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+#pm33 .pmquick span{text-decoration:none;width:100%}#pm33 .pmquick small{width:100%}
+#pm33 .pmquick i{font-style:normal;font-weight:600}
+#pm33 .pmquick .pmup{color:var(--dn)}#pm33 .pmquick .pmdown{color:var(--up)}
 @media(max-width:700px){
  #pm33{padding:10px 12px 0;font-size:14px}
  #pm33 .pmrow{gap:4px 8px}
@@ -313,10 +318,12 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
  #pm33 .pmgrid{grid-template-columns:1fr;gap:6px}
  #pm33 .pmgrid a{grid-template-columns:1fr auto;align-items:center;padding:8px 10px}
  #pm33 .pmgrid small{grid-column:1/-1}
+ #pm33 .pmquick div{padding:7px 10px}#pm33 .pmquick span{width:auto;flex:1 1 60px}#pm33 .pmquick b{font-size:17px}
 }
 </style>
 <section id="pm33" aria-label="台股盤前方向">
  <div class="pmrow"><h2>台股盤前方向</h2><strong role="status">讀取中</strong><small></small><button type="button" class="btn">重新讀取</button></div>
+ <div class="pmgrid pmquick" hidden></div>
  <p></p>
  <details><summary>判斷依據、歷史命中率與來源</summary>
   <div class="pmgrid" hidden></div>
@@ -339,14 +346,14 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
 <script>
 (()=>{
  const root=document.getElementById('pm33'), el=q=>root.querySelector(q);
- const grid=el('.pmgrid'), btn=el('button'), stamp=el('.pmrow small');
+ const grid=el('details .pmgrid'), quick=el('.pmquick'), btn=el('button'), stamp=el('.pmrow small');
  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
  let shown='',last=0;
  function show(bias,why,time){
    root.dataset.bias=bias;el('strong').textContent=bias;el('p').textContent=why;stamp.textContent=time;
  }
  function clear(why){
-   grid.hidden=true;grid.replaceChildren();
+   grid.hidden=quick.hidden=true;grid.replaceChildren();quick.replaceChildren();
    show('待確認',why,today()+' · 台北');
  }
  function cell(label,value,meta,report,date,session){
@@ -358,6 +365,15 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
      const n=document.createElement(tag);n.textContent=s;a.append(n);
    }
    grid.append(a);
+ }
+ function tile(label,v,unit,when){
+   const box=document.createElement('div'),pct=v&&v.pct.toFixed(2);
+   for(const [tag,s,c] of [['span',label],['b',v?v.close.toLocaleString('zh-TW',unit?{}:{minimumFractionDigits:2,maximumFractionDigits:2})+unit:'資料未到'],['i',v?(v.pct>0?'+':'')+pct+'%':'',+pct>0?'pmup':+pct<0?'pmdown':''],['small',when]]){
+     if(!s)continue;
+     const n=document.createElement(tag);n.textContent=s;if(c)n.className=c;box.append(n);
+   }
+   if(!v)box.dataset.missing='1';
+   quick.append(box);
  }
  function render(x){
    if(!x||x.date!==today())return clear('尚無今日完整資料，休市或資料延遲時不沿用舊方向。');
@@ -373,6 +389,11 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
    const reason=!n?'夜盤持平':!d?'前一日盤持平':d!==n?'日夜盤分歧':n>0?'兩盤同漲':'兩盤同跌';
    const caution=n*net<=-50000?'，與夜盤反向':'';
    show(bias,'夜盤 '+pct(night.pct)+'、前一日盤 '+pct(day.pct)+'，'+reason+'。外資'+position+caution+'。',date+' · '+checked.slice(11,16)+' 擷取（台北）');
+   quick.replaceChildren();
+   tile('台指期夜盤',night,' 點',date+' 交易日');
+   for(const [label,v] of [['加權指數',x.taiex],['櫃買指數',x.tpex]])
+     tile(label,v?.date===previous&&Number.isFinite(v.pct)&&Number.isFinite(v.close)&&v.close>0?v:null,'',previous+' 收盤');
+   quick.hidden=false;
    grid.replaceChildren();
    const contract='TX '+month.slice(0,4)+'/'+month.slice(4);
    cell('台指期夜盤',pct(night.pct),date+' 歸屬 · '+contract+' · '+num(night.close)+' 點','futDailyMarketReport',date,1);
@@ -393,7 +414,7 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
  }
  function check(){
    if(shown!==today()){clear('等待今日資料。');if(!document.hidden)update()}
-   else if(!document.hidden&&grid.hidden&&Date.now()-last>=600000)update();
+   else if(!document.hidden&&(grid.hidden||quick.querySelector('[data-missing]'))&&Date.now()-last>=600000)update();
  }
  btn.addEventListener('click',update);
  document.addEventListener('visibilitychange',check);
