@@ -1474,6 +1474,14 @@
   {
    "symbol": "SNXX",
    "name": "SanDisk 2倍做多"
+  },
+  {
+   "symbol": "2360",
+   "name": "致茂"
+  },
+  {
+   "symbol": "QQQ",
+   "name": ""
   }
  ],
  "costs": {
@@ -1694,7 +1702,7 @@
    "market": "us",
    "ticker": "NVDA",
    "file": "NVDA.json",
-   "v": "d939e8ee46",
+   "v": "c35c780beb",
    "first": "2018-01-02",
    "last": "2026-12-23",
    "bars": 2257,
@@ -1724,7 +1732,7 @@
    "market": "us",
    "ticker": "SNDK",
    "file": "SNDK.json",
-   "v": "15559b3bfe",
+   "v": "996bbde8d8",
    "first": "2025-02-13",
    "last": "2026-12-23",
    "bars": 468,
@@ -1754,7 +1762,7 @@
    "market": "us",
    "ticker": "AAPL",
    "file": "AAPL.json",
-   "v": "b1f786f46e",
+   "v": "dce8b3d21b",
    "first": "2018-01-02",
    "last": "2026-12-23",
    "bars": 2257,
@@ -1842,7 +1850,7 @@
    "market": "us",
    "ticker": "NVDL",
    "file": "NVDL.json",
-   "v": "a3f3787560",
+   "v": "12169e6a09",
    "first": "2022-12-13",
    "last": "2026-12-23",
    "bars": 1011,
@@ -1872,7 +1880,7 @@
    "market": "us",
    "ticker": "SNXX",
    "file": "SNXX.json",
-   "v": "c103a1f6fd",
+   "v": "d4e80f21b2",
    "first": "2026-01-27",
    "last": "2026-12-23",
    "bars": 230,
@@ -1886,6 +1894,65 @@
    },
    "regime": {
     "state": "bear",
+    "date": "2026-12-23"
+   },
+   "source": "yahoo",
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
+  },
+  {
+   "symbol": "2360",
+   "name": "致茂",
+   "group": "watch",
+   "groups": [
+    "watch",
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2360.TW",
+   "file": "2360.json",
+   "v": "dc4d0f69d3",
+   "first": "2018-01-02",
+   "last": "2026-12-24",
+   "bars": 2185,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-24"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-24"
+  },
+  {
+   "symbol": "QQQ",
+   "name": "",
+   "group": "watch",
+   "groups": [
+    "watch"
+   ],
+   "market": "us",
+   "ticker": "QQQ",
+   "file": "QQQ.json",
+   "v": "a977dcc0d2",
+   "first": "2018-01-02",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.0,
+    "fee_discount": 1.0,
+    "min_fee": 0.0,
+    "sell_tax_rate": 0.0,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
     "date": "2026-12-23"
    },
    "source": "yahoo",
@@ -2685,35 +2752,6 @@
    "ticker": "3008.TW",
    "file": "3008.json",
    "v": "bb807d5b72",
-   "first": "2018-01-02",
-   "last": "2026-12-24",
-   "bars": 2185,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-24"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-24"
-  },
-  {
-   "symbol": "2360",
-   "name": "致茂",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2360.TW",
-   "file": "2360.json",
-   "v": "dc4d0f69d3",
    "first": "2018-01-02",
    "last": "2026-12-24",
    "bars": 2185,
@@ -7818,7 +7856,9 @@
     "0050",
     "00631L",
     "NVDL",
-    "SNXX"
+    "SNXX",
+    "2360",
+    "QQQ"
    ]
   },
   {
