@@ -429,32 +429,35 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
 #intra336[data-state=偏空]{--dir:var(--up)}
 #intra336 .irow{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
 #intra336 h2{margin:0;font-size:18px}
-#intra336 .iquote{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;margin:6px 0;font-variant-numeric:tabular-nums}
-#intra336 .iquote b{font-size:23px}
-#intra336 .iquote span{font-weight:600}
+#intra336 .igrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+#intra336 .igrid div{min-width:0;padding:10px 12px;background:var(--panel);border:1px solid var(--rule);border-radius:8px;display:flex;flex-wrap:wrap;align-items:baseline;align-content:flex-start;gap:2px 10px}
+#intra336 .igrid div[hidden]{display:none}
+#intra336 .igrid span,#intra336 .igrid small{width:100%}#intra336 .igrid small{white-space:pre-line}
+#intra336 .igrid i{font-style:normal;font-weight:600}
+#intra336 .igrid .iup{color:var(--dn)}#intra336 .igrid .idown{color:var(--up)}
 #intra336 strong{color:var(--dir);font-size:22px;line-height:1.25}
 #intra336 small{font-size:13px;color:var(--mute)}
 #intra336 button{margin-left:auto;min-height:40px;padding:6px 10px;font-size:14px}
 #intra336 summary{border-top:1px solid var(--rule);cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
 #intra336 p{margin:6px 0 11px;text-wrap:pretty}
-#intra336 .idata:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-#intra336 .idata div{padding:7px 10px;display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
-#intra336 b{font-size:18px}
+#intra336 b{font-size:19px}
 #intra336 a{color:inherit}
 @media(max-width:700px){
  #intra336{padding:10px 12px 0;font-size:14px}
  #intra336 .irow{gap:4px 8px}
  #intra336 h2{font-size:16px}
  #intra336 strong{font-size:19px}
- #intra336 .iquote small{width:100%}
- #intra336 .idata div{flex-direction:column;align-items:flex-start}
+ #intra336 .igrid{grid-auto-flow:row;grid-auto-columns:auto;gap:6px}
+ #intra336 .igrid div{padding:7px 10px}#intra336 .igrid span{width:auto;flex:1 1 60px}#intra336 b{font-size:17px}
 }
 </style>
 <section id="intra336" aria-label="台股盤中強弱">
  <div class="irow"><h2>台股盤中強弱</h2><strong role="status">讀取中</strong><button class="btn" type="button">重新讀取</button></div>
- <div class="iquote">台灣加權指數 TAIEX <b>—</b><span></span><small></small></div>
- <div class="iquote">櫃買指數 TPEx <b>—</b><span></span><small></small></div>
- <div class="idata" hidden><div><small>加權較昨收</small><b></b></div><div><small>加權較今開</small><b></b></div></div>
+ <div class="igrid">
+  <div class="iquote"><span>加權指數</span><b>—</b><i></i><small></small></div>
+  <div class="iquote"><span>櫃買指數</span><b>—</b><i></i><small></small></div>
+  <div class="idata" hidden><span>加權較今開</span><b></b><small></small></div>
+ </div>
  <p></p>
  <details><summary>判斷方式與 100 日驗證</summary>
   <p>櫃買指數僅供對照。加權指數相對昨收、今開都漲至少 0.15% 為偏多，都跌至少 0.15% 為偏空，其餘為中性。這是當下的強弱，不能據此判定會一路漲跌到收盤。</p>
@@ -473,13 +476,14 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
  const points=new Intl.NumberFormat('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
  const tw=ms=>new Date(ms+28800000).toISOString(), pct=v=>(v>0?'+':'')+v.toFixed(3)+'%';
  let busy=false,last=0;
+ const change=(n,v)=>{const s=n.textContent=pct(v);n.className=+s.slice(0,-1)>0?'iup':+s.slice(0,-1)<0?'idown':''};
  function show(state,reason){
    root.dataset.state=state;el('strong').textContent=state;el('p').textContent=reason;
  }
  function reset(row,state,why){
    row.time=0;
    row.node.querySelector('b').textContent='—';
-   row.node.querySelector('span').textContent='';
+   row.node.querySelector('i').textContent='';
    row.node.querySelector('small').textContent=state==='非盤中'?'台北時間 09:00–13:30':state;
    if(row.path==='trend'){box.hidden=true;show(state,why)}
  }
@@ -502,13 +506,15 @@ nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs 
    // Both endpoints return unrounded changes relative to the previous close.
    const prev=x.price/(1+x.prev/100),delta=x.price-prev;
    node.querySelector('b').textContent=points.format(x.price);
-   node.querySelector('span').textContent=(delta>0?'+':'')+points.format(delta)+' 點（'+pct(x.prev)+'）';
-   node.querySelector('small').textContent='昨收 '+points.format(prev)+' · '+date+' · '+x.at.slice(11,19)+' 行情（台北）';
+   change(node.querySelector('i'),x.prev);
+   const time='\n'+date+' · '+x.at.slice(11,19)+' 行情';
+   node.querySelector('small').textContent='昨收 '+points.format(prev)+'（'+(delta>0?'+':'')+points.format(delta)+' 點）'+time;
    if(row.path!=='trend')return;
    box.hidden=false;
    const side=v=>v>=.15-1e-9?1:v<=-.15+1e-9?-1:0; // 1e-9: absorb float error at exactly 0.15%
    const g=side(x.prev),o=side(x.open),dir=g===o?g:0;
-   box.querySelectorAll('b').forEach((b,i)=>{b.textContent=pct(i?x.open:x.prev)});
+   change(box.querySelector('b'),x.open);
+   box.querySelector('small').textContent='今開 '+points.format(x.price/(1+x.open/100))+time;
    const pre=document.getElementById('pm33')?.dataset.bias;
    const state=dir>0?'偏多':dir<0?'偏空':'中性';
    let why=dir>0?'高於昨收和今開。':dir<0?'低於昨收和今開。':g*o<0?'相對昨收與今開的方向分歧。':'兩項漲跌幅未同時達到同向門檻。';
