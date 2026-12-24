@@ -1,16 +1,16 @@
 {
  "where": "cloud",
- "at": "2026-12-24T15:56:15+08:00",
+ "at": "2026-12-25T00:45:36+08:00",
  "sources": [
   {
    "key": "twse",
    "name": "證交所",
-   "requests": 25,
-   "ok": 25,
+   "requests": 16,
+   "ok": 16,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-24T15:55:30+08:00",
+   "last_at": "2026-12-25T00:44:56+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -18,12 +18,12 @@
   {
    "key": "tpex",
    "name": "櫃買中心",
-   "requests": 5,
+   "requests": 4,
    "ok": 4,
-   "fail": 1,
+   "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-24T15:55:30+08:00",
+   "last_at": "2026-12-25T00:44:27+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -31,12 +31,12 @@
   {
    "key": "taifex",
    "name": "期交所",
-   "requests": 10,
-   "ok": 10,
+   "requests": 5,
+   "ok": 5,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-24T15:55:03+08:00",
+   "last_at": "2026-12-25T00:43:05+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -44,8 +44,8 @@
   {
    "key": "tip",
    "name": "臺灣指數公司",
-   "requests": 1,
-   "ok": 1,
+   "requests": 0,
+   "ok": 0,
    "fail": 0,
    "backfill": 0,
    "cap": 600,

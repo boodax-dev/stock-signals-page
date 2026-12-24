@@ -1664,7 +1664,7 @@
    "market": "tw",
    "ticker": "2316.TW",
    "file": "2316.json",
-   "v": "f4b00dc76f",
+   "v": "8273f63dc5",
    "first": "2018-01-02",
    "last": "2026-12-24",
    "bars": 2181,
@@ -1783,10 +1783,10 @@
    "market": "tw",
    "ticker": "0050.TW",
    "file": "0050.json",
-   "v": "6bac43e3da",
+   "v": "02750a7966",
    "first": "2018-01-02",
    "last": "2026-12-24",
-   "bars": 2180,
+   "bars": 2181,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1812,10 +1812,10 @@
    "market": "tw",
    "ticker": "00631L.TW",
    "file": "00631L.json",
-   "v": "f51dfb13e8",
+   "v": "a74952df40",
    "first": "2018-01-02",
    "last": "2026-12-24",
-   "bars": 2180,
+   "bars": 2181,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6193,11 +6193,11 @@
    "market": "us",
    "ticker": "GOOG",
    "file": "GOOG.json",
-   "v": "9fcb5a2b12",
+   "v": "923529efa4",
    "first": "2018-01-02",
-   "last": "2026-12-22",
-   "bars": 2256,
-   "note": "GOOG 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6207,10 +6207,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "TSM",
@@ -6251,11 +6251,11 @@
    "market": "us",
    "ticker": "TSMX",
    "file": "TSMX.json",
-   "v": "3829c9c4ce",
+   "v": "60fcd6708a",
    "first": "2024-10-03",
-   "last": "2026-12-22",
-   "bars": 557,
-   "note": "TSMX 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 558,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6264,11 +6264,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-22"
+    "state": "range",
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "META",
@@ -6280,11 +6280,11 @@
    "market": "us",
    "ticker": "META",
    "file": "META.json",
-   "v": "27384013c7",
+   "v": "91a0c11dd8",
    "first": "2018-01-02",
-   "last": "2026-12-22",
-   "bars": 2256,
-   "note": "META 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6293,11 +6293,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-22"
+    "state": "bull",
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "MSFT",
@@ -6454,11 +6454,11 @@
    "market": "us",
    "ticker": "ANT",
    "file": "ANT.json",
-   "v": "42e2bb0258",
+   "v": "b416e1ee2e",
    "first": "2026-11-19",
-   "last": "2026-12-22",
-   "bars": 23,
-   "note": "ANT 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 24,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6467,7 +6467,7 @@
     "is_etf": false
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "NET",
@@ -6479,11 +6479,11 @@
    "market": "us",
    "ticker": "NET",
    "file": "NET.json",
-   "v": "1b59c31a26",
+   "v": "75c8d66b0d",
    "first": "2019-09-13",
-   "last": "2026-12-22",
-   "bars": 1829,
-   "note": "NET 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 1830,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6493,10 +6493,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "CRWD",
@@ -6508,11 +6508,11 @@
    "market": "us",
    "ticker": "CRWD",
    "file": "CRWD.json",
-   "v": "a9a0b63e5e",
+   "v": "eef4e63f14",
    "first": "2019-06-12",
-   "last": "2026-12-22",
-   "bars": 1894,
-   "note": "CRWD 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 1895,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6522,10 +6522,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "PANW",
@@ -6537,11 +6537,11 @@
    "market": "us",
    "ticker": "PANW",
    "file": "PANW.json",
-   "v": "e9e4fbfbaa",
+   "v": "14b339b274",
    "first": "2018-01-02",
-   "last": "2026-12-22",
-   "bars": 2256,
-   "note": "PANW 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6551,10 +6551,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "CRM",
@@ -6595,11 +6595,11 @@
    "market": "us",
    "ticker": "SWMR",
    "file": "SWMR.json",
-   "v": "ec600007bb",
+   "v": "268e39d07b",
    "first": "2026-03-17",
-   "last": "2026-12-22",
-   "bars": 195,
-   "note": "SWMR 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 196,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6609,10 +6609,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "QLYS",
@@ -6624,11 +6624,11 @@
    "market": "us",
    "ticker": "QLYS",
    "file": "QLYS.json",
-   "v": "85b01b5387",
+   "v": "c9e3757c1f",
    "first": "2018-01-02",
-   "last": "2026-12-22",
-   "bars": 2256,
-   "note": "QLYS 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6638,10 +6638,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "SNDU",
@@ -6653,11 +6653,11 @@
    "market": "us",
    "ticker": "SNDU",
    "file": "SNDU.json",
-   "v": "8da067ef20",
+   "v": "20a221e4f1",
    "first": "2026-03-12",
-   "last": "2026-12-22",
-   "bars": 198,
-   "note": "SNDU 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 199,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6666,11 +6666,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-22"
+    "state": "bear",
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "SNDQ",
@@ -6682,11 +6682,11 @@
    "market": "us",
    "ticker": "SNDQ",
    "file": "SNDQ.json",
-   "v": "738f67966c",
+   "v": "a4e53b213c",
    "first": "2026-04-23",
-   "last": "2026-12-22",
-   "bars": 169,
-   "note": "SNDQ 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 170,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6696,10 +6696,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "SKUU",
@@ -6711,11 +6711,11 @@
    "market": "us",
    "ticker": "SKUU",
    "file": "SKUU.json",
-   "v": "8fb163e345",
+   "v": "809164c8a1",
    "first": "2026-07-14",
-   "last": "2026-12-22",
-   "bars": 114,
-   "note": "SKUU 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 115,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6725,10 +6725,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "SKHY",
@@ -6740,11 +6740,11 @@
    "market": "us",
    "ticker": "SKHY",
    "file": "SKHY.json",
-   "v": "c72f78dbaa",
+   "v": "7fd7c25331",
    "first": "2026-07-10",
-   "last": "2026-12-22",
-   "bars": 116,
-   "note": "SKHY 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 117,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6754,10 +6754,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "SKHX",
@@ -6769,11 +6769,11 @@
    "market": "us",
    "ticker": "SKHX",
    "file": "SKHX.json",
-   "v": "5852f5e6cd",
+   "v": "5bffc14734",
    "first": "2026-07-14",
-   "last": "2026-12-22",
-   "bars": 114,
-   "note": "SKHX 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 115,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6783,10 +6783,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "MU",
@@ -6827,11 +6827,11 @@
    "market": "us",
    "ticker": "MUU",
    "file": "MUU.json",
-   "v": "2591431bdd",
+   "v": "a5c7aaeeca",
    "first": "2024-10-10",
-   "last": "2026-12-22",
-   "bars": 552,
-   "note": "MUU 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 553,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6841,10 +6841,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "MULL",
@@ -6856,11 +6856,11 @@
    "market": "us",
    "ticker": "MULL",
    "file": "MULL.json",
-   "v": "cf676874f1",
+   "v": "f4f4fede61",
    "first": "2024-11-12",
-   "last": "2026-12-22",
-   "bars": 529,
-   "note": "MULL 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 530,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -6870,10 +6870,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "WDC",
@@ -6960,7 +6960,7 @@
     "date": "2026-12-24"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-24"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-24。這次沒有更新成功，用的是上次公開的資料"
   },
   {
    "symbol": "005930.KS",
@@ -6989,7 +6989,7 @@
     "date": "2026-12-24"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-24"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-24。這次沒有更新成功，用的是上次公開的資料"
   },
   {
    "symbol": "000660.KS",
@@ -7018,7 +7018,7 @@
     "date": "2026-12-24"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-24"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-24。這次沒有更新成功，用的是上次公開的資料"
   },
   {
    "symbol": "SPCX",
@@ -7030,11 +7030,11 @@
    "market": "us",
    "ticker": "SPCX",
    "file": "SPCX.json",
-   "v": "a18cf4835e",
+   "v": "5d8cf73398",
    "first": "2026-06-12",
-   "last": "2026-12-22",
-   "bars": 134,
-   "note": "SPCX 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 135,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7044,10 +7044,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "SPCH",
@@ -7059,11 +7059,11 @@
    "market": "us",
    "ticker": "SPCH",
    "file": "SPCH.json",
-   "v": "eccc9db809",
+   "v": "ea2ef6e3d8",
    "first": "2026-06-15",
-   "last": "2026-12-22",
-   "bars": 133,
-   "note": "SPCH 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 134,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7073,10 +7073,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "NASA",
@@ -7088,11 +7088,11 @@
    "market": "us",
    "ticker": "NASA",
    "file": "NASA.json",
-   "v": "f7171f6b56",
+   "v": "6cb5f711d4",
    "first": "2026-03-31",
-   "last": "2026-12-22",
-   "bars": 185,
-   "note": "NASA 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 186,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7102,10 +7102,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "RKLB",
@@ -7117,11 +7117,11 @@
    "market": "us",
    "ticker": "RKLB",
    "file": "RKLB.json",
-   "v": "2219716c04",
+   "v": "ab3cfdaf38",
    "first": "2020-11-24",
-   "last": "2026-12-22",
-   "bars": 1526,
-   "note": "RKLB 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 1527,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7131,10 +7131,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "DXYZ",
@@ -7146,11 +7146,11 @@
    "market": "us",
    "ticker": "DXYZ",
    "file": "DXYZ.json",
-   "v": "26bd64914f",
+   "v": "2ed0653430",
    "first": "2024-03-26",
-   "last": "2026-12-22",
-   "bars": 689,
-   "note": "DXYZ 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 690,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7160,10 +7160,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "ASTS",
@@ -7175,11 +7175,11 @@
    "market": "us",
    "ticker": "ASTS",
    "file": "ASTS.json",
-   "v": "9dcdd95238",
+   "v": "58c1b0c716",
    "first": "2019-11-01",
-   "last": "2026-12-22",
-   "bars": 1794,
-   "note": "ASTS 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 1795,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7189,10 +7189,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "AMD",
@@ -7233,11 +7233,11 @@
    "market": "us",
    "ticker": "AMDL",
    "file": "AMDL.json",
-   "v": "f36fc708e6",
+   "v": "260f02857b",
    "first": "2024-03-18",
-   "last": "2026-12-22",
-   "bars": 695,
-   "note": "AMDL 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 696,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7247,10 +7247,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "CBRS",
@@ -7262,11 +7262,11 @@
    "market": "us",
    "ticker": "CBRS",
    "file": "CBRS.json",
-   "v": "584f807726",
+   "v": "1213411de6",
    "first": "2026-05-14",
-   "last": "2026-12-22",
-   "bars": 154,
-   "note": "CBRS 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 155,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7276,10 +7276,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "CBRG",
@@ -7291,11 +7291,11 @@
    "market": "us",
    "ticker": "CBRG",
    "file": "CBRG.json",
-   "v": "2efa244222",
+   "v": "989d25cf90",
    "first": "2026-05-15",
-   "last": "2026-12-22",
-   "bars": 153,
-   "note": "CBRG 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 154,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7305,10 +7305,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "MRVL",
@@ -7349,11 +7349,11 @@
    "market": "us",
    "ticker": "MVLL",
    "file": "MVLL.json",
-   "v": "1b12ddd69c",
+   "v": "f409d75291",
    "first": "2025-03-07",
-   "last": "2026-12-22",
-   "bars": 452,
-   "note": "MVLL 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 453,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7363,10 +7363,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "INTC",
@@ -7407,11 +7407,11 @@
    "market": "us",
    "ticker": "INTW",
    "file": "INTW.json",
-   "v": "5ad1c197e9",
+   "v": "373f31315a",
    "first": "2025-02-13",
-   "last": "2026-12-22",
-   "bars": 467,
-   "note": "INTW 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 468,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7420,11 +7420,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-22"
+    "state": "range",
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "ARM",
@@ -7436,11 +7436,11 @@
    "market": "us",
    "ticker": "ARM",
    "file": "ARM.json",
-   "v": "ffba3a7e82",
+   "v": "ddc153cbb1",
    "first": "2023-09-14",
-   "last": "2026-12-22",
-   "bars": 822,
-   "note": "ARM 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 823,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7450,10 +7450,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "ARMG",
@@ -7465,11 +7465,11 @@
    "market": "us",
    "ticker": "ARMG",
    "file": "ARMG.json",
-   "v": "d6383698af",
+   "v": "1b7c9abf0d",
    "first": "2025-01-14",
-   "last": "2026-12-22",
-   "bars": 488,
-   "note": "ARMG 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 489,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7479,10 +7479,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "QCOM",
@@ -7523,11 +7523,11 @@
    "market": "us",
    "ticker": "QCMU",
    "file": "QCMU.json",
-   "v": "22e8940ba9",
+   "v": "9cee35a281",
    "first": "2025-06-25",
-   "last": "2026-12-22",
-   "bars": 377,
-   "note": "QCMU 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 378,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7537,10 +7537,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "LITE",
@@ -7552,11 +7552,11 @@
    "market": "us",
    "ticker": "LITE",
    "file": "LITE.json",
-   "v": "1daf5e1eea",
+   "v": "16528b2cb9",
    "first": "2018-01-02",
-   "last": "2026-12-22",
-   "bars": 2256,
-   "note": "LITE 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7566,10 +7566,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "LITX",
@@ -7581,11 +7581,11 @@
    "market": "us",
    "ticker": "LITX",
    "file": "LITX.json",
-   "v": "395e659243",
+   "v": "0a15eaa165",
    "first": "2026-01-27",
-   "last": "2026-12-22",
-   "bars": 229,
-   "note": "LITX 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 230,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7595,10 +7595,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "AAOI",
@@ -7610,11 +7610,11 @@
    "market": "us",
    "ticker": "AAOI",
    "file": "AAOI.json",
-   "v": "0a7fa83a09",
+   "v": "e9d83d620f",
    "first": "2018-01-02",
-   "last": "2026-12-22",
-   "bars": 2256,
-   "note": "AAOI 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 2257,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7624,10 +7624,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "AAOX",
@@ -7639,11 +7639,11 @@
    "market": "us",
    "ticker": "AAOX",
    "file": "AAOX.json",
-   "v": "24f2332ab1",
+   "v": "4eedaf5175",
    "first": "2026-03-24",
-   "last": "2026-12-22",
-   "bars": 190,
-   "note": "AAOX 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 191,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7653,10 +7653,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "AXTI",
@@ -7697,11 +7697,11 @@
    "market": "us",
    "ticker": "AXTX",
    "file": "AXTX.json",
-   "v": "6c3be7a73d",
+   "v": "82e41b95a7",
    "first": "2026-04-24",
-   "last": "2026-12-22",
-   "bars": 168,
-   "note": "AXTX 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 169,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7711,10 +7711,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "COHR",
@@ -7755,11 +7755,11 @@
    "market": "us",
    "ticker": "CRDO",
    "file": "CRDO.json",
-   "v": "65d0c3955a",
+   "v": "f8f4f4e63a",
    "first": "2022-01-27",
-   "last": "2026-12-22",
-   "bars": 1231,
-   "note": "CRDO 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 1232,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7769,10 +7769,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   },
   {
    "symbol": "ALAB",
@@ -7784,11 +7784,11 @@
    "market": "us",
    "ticker": "ALAB",
    "file": "ALAB.json",
-   "v": "f71c05965a",
+   "v": "a7a3285a3c",
    "first": "2024-03-20",
-   "last": "2026-12-22",
-   "bars": 693,
-   "note": "ALAB 最近沒有新資料，股價只到 2026-12-22",
+   "last": "2026-12-23",
+   "bars": 694,
+   "note": "",
    "costs": {
     "fee_rate": 0.0,
     "fee_discount": 1.0,
@@ -7798,10 +7798,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-22"
+    "date": "2026-12-23"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-22"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-23"
   }
  ],
  "categories": [
@@ -8523,928 +8523,928 @@
   "chips": {
    "0050": {
     "file": "chips-0050.json",
-    "v": "6871b95145",
+    "v": "0eebbe2001",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "00631L": {
     "file": "chips-00631L.json",
-    "v": "a41770dbe7",
+    "v": "604c1ff66e",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1101": {
     "file": "chips-1101.json",
-    "v": "38acbf3c4b",
+    "v": "7556383ee7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1102": {
     "file": "chips-1102.json",
-    "v": "2e5d8097ab",
+    "v": "78575373fc",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1216": {
     "file": "chips-1216.json",
-    "v": "63e4857ed1",
+    "v": "1338d8ee31",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1229": {
     "file": "chips-1229.json",
-    "v": "0b1aeab0b1",
+    "v": "6e7ae87ba4",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1301": {
     "file": "chips-1301.json",
-    "v": "475b9e6afd",
+    "v": "62a21fba7a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1303": {
     "file": "chips-1303.json",
-    "v": "8c5b09bf08",
+    "v": "59384e482a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1326": {
     "file": "chips-1326.json",
-    "v": "a07442b5b6",
+    "v": "060105c31a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1402": {
     "file": "chips-1402.json",
-    "v": "027e16ac3a",
+    "v": "030d2e9fa0",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1476": {
     "file": "chips-1476.json",
-    "v": "3d3b44d107",
+    "v": "739aed5b5a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1503": {
     "file": "chips-1503.json",
-    "v": "17a39551d5",
+    "v": "8d22e49b12",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1504": {
     "file": "chips-1504.json",
-    "v": "30e423ba91",
+    "v": "02df71a1b7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1513": {
     "file": "chips-1513.json",
-    "v": "8816955629",
+    "v": "677b9bcd16",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1519": {
     "file": "chips-1519.json",
-    "v": "505436f372",
+    "v": "96ecf282cc",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1560": {
     "file": "chips-1560.json",
-    "v": "f9e7444112",
+    "v": "4d8ad6aa8a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1590": {
     "file": "chips-1590.json",
-    "v": "b01dd47bb4",
+    "v": "e08b0964e6",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1605": {
     "file": "chips-1605.json",
-    "v": "33fc120a96",
+    "v": "c087060c03",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1717": {
     "file": "chips-1717.json",
-    "v": "9c51e6227c",
+    "v": "a9422f1e92",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "1802": {
     "file": "chips-1802.json",
-    "v": "cc6ff5b4d5",
+    "v": "c3077a3c26",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2002": {
     "file": "chips-2002.json",
-    "v": "183b785f99",
+    "v": "7d2d05b9de",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2027": {
     "file": "chips-2027.json",
-    "v": "08ba8d8138",
+    "v": "da30780d9a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2049": {
     "file": "chips-2049.json",
-    "v": "7411f22393",
+    "v": "cd02ff4a9b",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2059": {
     "file": "chips-2059.json",
-    "v": "3b5636ce7e",
+    "v": "251a97c92f",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2105": {
     "file": "chips-2105.json",
-    "v": "3bdb6e8869",
+    "v": "25a183dad2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2207": {
     "file": "chips-2207.json",
-    "v": "54dac418aa",
+    "v": "c5946e0c7a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2301": {
     "file": "chips-2301.json",
-    "v": "ff4a85962f",
+    "v": "c94165cfc0",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2303": {
     "file": "chips-2303.json",
-    "v": "295abd97f0",
+    "v": "429641119c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2308": {
     "file": "chips-2308.json",
-    "v": "54e989eddc",
+    "v": "3a6895a47e",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2313": {
     "file": "chips-2313.json",
-    "v": "f1b50cda89",
+    "v": "561442dc66",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2316": {
     "file": "chips-2316.json",
-    "v": "9581cca2c3",
+    "v": "e097d1a05a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2317": {
     "file": "chips-2317.json",
-    "v": "ca318ff92b",
+    "v": "b797dd3e65",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2324": {
     "file": "chips-2324.json",
-    "v": "1d6b8a6b21",
+    "v": "dc644963a7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2327": {
     "file": "chips-2327.json",
-    "v": "d4a189721a",
+    "v": "2fb40375d2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2330": {
     "file": "chips-2330.json",
-    "v": "41548c87f4",
+    "v": "662915b8f0",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2337": {
     "file": "chips-2337.json",
-    "v": "bfb6ef725a",
+    "v": "27b158acd4",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2344": {
     "file": "chips-2344.json",
-    "v": "5b95cb0ebc",
+    "v": "0d6db6b85d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2345": {
     "file": "chips-2345.json",
-    "v": "2a5adc28b6",
+    "v": "96463670e2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2347": {
     "file": "chips-2347.json",
-    "v": "636de7b186",
+    "v": "37c7fc48c9",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2353": {
     "file": "chips-2353.json",
-    "v": "c986817d82",
+    "v": "c830b80d07",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2354": {
     "file": "chips-2354.json",
-    "v": "9cc797704e",
+    "v": "02792e4de4",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2356": {
     "file": "chips-2356.json",
-    "v": "829ed55b25",
+    "v": "712826ed9e",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2357": {
     "file": "chips-2357.json",
-    "v": "11ca316a9d",
+    "v": "69ee07fafd",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2360": {
     "file": "chips-2360.json",
-    "v": "eaad62ea65",
+    "v": "0a45abded8",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2368": {
     "file": "chips-2368.json",
-    "v": "f1cd673047",
+    "v": "3a06797cc3",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2376": {
     "file": "chips-2376.json",
-    "v": "20b83cb63f",
+    "v": "0a4cad8f6c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2377": {
     "file": "chips-2377.json",
-    "v": "2a6ddc139b",
+    "v": "c2dd025ebe",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2379": {
     "file": "chips-2379.json",
-    "v": "b3cf85f1da",
+    "v": "bd5bb70c8d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2382": {
     "file": "chips-2382.json",
-    "v": "2f319029b5",
+    "v": "4f0d196b9c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2383": {
     "file": "chips-2383.json",
-    "v": "5e4b359082",
+    "v": "6264bfb156",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2385": {
     "file": "chips-2385.json",
-    "v": "862585fe1f",
+    "v": "92b9e09f8e",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2395": {
     "file": "chips-2395.json",
-    "v": "fa2731aa41",
+    "v": "25094eff92",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2404": {
     "file": "chips-2404.json",
-    "v": "d104c0a6db",
+    "v": "792e6803a7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2408": {
     "file": "chips-2408.json",
-    "v": "1a3f422546",
+    "v": "19522f516d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2409": {
     "file": "chips-2409.json",
-    "v": "574c4299b6",
+    "v": "913adb5569",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2412": {
     "file": "chips-2412.json",
-    "v": "d46a186099",
+    "v": "db30d8f302",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2449": {
     "file": "chips-2449.json",
-    "v": "e7fc7d64cc",
+    "v": "04a95e8886",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2451": {
     "file": "chips-2451.json",
-    "v": "9f559241a7",
+    "v": "f935595cbf",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2454": {
     "file": "chips-2454.json",
-    "v": "f0ace56cd9",
+    "v": "594f98665a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2455": {
     "file": "chips-2455.json",
-    "v": "9784e1963b",
+    "v": "ab688f8af5",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2466": {
     "file": "chips-2466.json",
-    "v": "613ae09740",
+    "v": "599d483b05",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2474": {
     "file": "chips-2474.json",
-    "v": "e51bf56280",
+    "v": "7c518a00e3",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2492": {
     "file": "chips-2492.json",
-    "v": "ba712b8c10",
+    "v": "5d336faa20",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2542": {
     "file": "chips-2542.json",
-    "v": "33a02e9d8d",
+    "v": "5adcd1d110",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2603": {
     "file": "chips-2603.json",
-    "v": "21e61dc7e2",
+    "v": "2e7e9f1810",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2609": {
     "file": "chips-2609.json",
-    "v": "6f22991237",
+    "v": "6a7b52027e",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2610": {
     "file": "chips-2610.json",
-    "v": "29de9ab030",
+    "v": "0c2c265a6f",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2615": {
     "file": "chips-2615.json",
-    "v": "66f97c5508",
+    "v": "94c6083388",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2618": {
     "file": "chips-2618.json",
-    "v": "7a840aef7d",
+    "v": "2afcd3a088",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2633": {
     "file": "chips-2633.json",
-    "v": "720781dddd",
+    "v": "0216b03ec7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2645": {
     "file": "chips-2645.json",
-    "v": "e6495db106",
+    "v": "01dca2f0fb",
     "first": "2023-03-14",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2646": {
     "file": "chips-2646.json",
-    "v": "44783eb167",
+    "v": "47d52fbd7a",
     "first": "2024-10-25",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2801": {
     "file": "chips-2801.json",
-    "v": "b0abdbcf76",
+    "v": "64a99c0a60",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2812": {
     "file": "chips-2812.json",
-    "v": "d856bcd92e",
+    "v": "a1e1e04403",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2834": {
     "file": "chips-2834.json",
-    "v": "201845ca34",
+    "v": "ef5365c2fc",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2838": {
     "file": "chips-2838.json",
-    "v": "e964d089d8",
+    "v": "63f9db9512",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2855": {
     "file": "chips-2855.json",
-    "v": "2e312adc95",
+    "v": "ff637ca678",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2880": {
     "file": "chips-2880.json",
-    "v": "0733b0031d",
+    "v": "52315cd8c8",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2881": {
     "file": "chips-2881.json",
-    "v": "7644c38026",
+    "v": "6eee16d8aa",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2882": {
     "file": "chips-2882.json",
-    "v": "2b439a9ae5",
+    "v": "511d2e8573",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2883": {
     "file": "chips-2883.json",
-    "v": "a3ea09af84",
+    "v": "202583aaae",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2884": {
     "file": "chips-2884.json",
-    "v": "4d915d5db3",
+    "v": "cfc29a466b",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2885": {
     "file": "chips-2885.json",
-    "v": "2d30d4e156",
+    "v": "3d87a52587",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2886": {
     "file": "chips-2886.json",
-    "v": "930ebd2d2c",
+    "v": "cc1b914ee2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2887": {
     "file": "chips-2887.json",
-    "v": "6fa05fb9e6",
+    "v": "cff97e5e3d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2890": {
     "file": "chips-2890.json",
-    "v": "7999703a6e",
+    "v": "bfbf064104",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2891": {
     "file": "chips-2891.json",
-    "v": "cd1a27ffc2",
+    "v": "ae54e8bc7b",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2892": {
     "file": "chips-2892.json",
-    "v": "9e5636e6fc",
+    "v": "402ed6f5d2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "2912": {
     "file": "chips-2912.json",
-    "v": "bd9c116ae9",
+    "v": "9976ce0e44",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3005": {
     "file": "chips-3005.json",
-    "v": "e44c5ad466",
+    "v": "a4ba554acf",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3006": {
     "file": "chips-3006.json",
-    "v": "b80b165c06",
+    "v": "08b38d5d41",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3008": {
     "file": "chips-3008.json",
-    "v": "27860b5c8c",
+    "v": "ff96336138",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3017": {
     "file": "chips-3017.json",
-    "v": "893378db96",
+    "v": "dfa5051c79",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3023": {
     "file": "chips-3023.json",
-    "v": "3aa987a767",
+    "v": "6780049857",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3026": {
     "file": "chips-3026.json",
-    "v": "a330c2859b",
+    "v": "b2285616fb",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3030": {
     "file": "chips-3030.json",
-    "v": "ee51637972",
+    "v": "aa322c451c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3034": {
     "file": "chips-3034.json",
-    "v": "94d5caf619",
+    "v": "9e11c3f23c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3036": {
     "file": "chips-3036.json",
-    "v": "43ebad37f4",
+    "v": "c0c638b143",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3037": {
     "file": "chips-3037.json",
-    "v": "a080a605c7",
+    "v": "dd09bbee49",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3044": {
     "file": "chips-3044.json",
-    "v": "bacdf7d795",
+    "v": "406d244fa9",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3045": {
     "file": "chips-3045.json",
-    "v": "b9c92d2898",
+    "v": "4ce0b78eed",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3167": {
     "file": "chips-3167.json",
-    "v": "77a7466b3a",
+    "v": "22dc217721",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3189": {
     "file": "chips-3189.json",
-    "v": "569724d82c",
+    "v": "dcbe8eb2e2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3231": {
     "file": "chips-3231.json",
-    "v": "e36aeeb9c7",
+    "v": "d4be10a69a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3406": {
     "file": "chips-3406.json",
-    "v": "9640b7e807",
+    "v": "74017fdcd4",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3443": {
     "file": "chips-3443.json",
-    "v": "76c9fd5c87",
+    "v": "e39c1910ca",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3481": {
     "file": "chips-3481.json",
-    "v": "9f73096dfc",
+    "v": "3dc4c8b4f5",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3532": {
     "file": "chips-3532.json",
-    "v": "80d21d5b90",
+    "v": "5046fffaa6",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3533": {
     "file": "chips-3533.json",
-    "v": "c1983d9a53",
+    "v": "d965a1d643",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3653": {
     "file": "chips-3653.json",
-    "v": "971071d011",
+    "v": "8838e310c3",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3661": {
     "file": "chips-3661.json",
-    "v": "79a17a3fe6",
+    "v": "8a60cce78a",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3665": {
     "file": "chips-3665.json",
-    "v": "91ad2fa063",
+    "v": "cf198ad2a1",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3702": {
     "file": "chips-3702.json",
-    "v": "e43746ee9b",
+    "v": "87826223c0",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3706": {
     "file": "chips-3706.json",
-    "v": "c50b32b160",
+    "v": "dad97c28a3",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "3711": {
     "file": "chips-3711.json",
-    "v": "542e783c13",
+    "v": "3d899779d7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "4904": {
     "file": "chips-4904.json",
-    "v": "1ef687703e",
+    "v": "b0934681ae",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "4938": {
     "file": "chips-4938.json",
-    "v": "e6abb64f34",
+    "v": "296314c7a7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "4958": {
     "file": "chips-4958.json",
-    "v": "8b730af2d2",
+    "v": "03b8ba94d3",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "5269": {
     "file": "chips-5269.json",
-    "v": "7ee6ba9b74",
+    "v": "36dbb5868d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "5434": {
     "file": "chips-5434.json",
-    "v": "cd52b3bd6b",
+    "v": "6fde19976d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "5871": {
     "file": "chips-5871.json",
-    "v": "6ec97df2b4",
+    "v": "35aba399fd",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "5876": {
     "file": "chips-5876.json",
-    "v": "ce29b99b8a",
+    "v": "5f571a030f",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "5880": {
     "file": "chips-5880.json",
-    "v": "c0233199c8",
+    "v": "eb8fee78fd",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6139": {
     "file": "chips-6139.json",
-    "v": "22f5e88437",
+    "v": "a37f4cff70",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6196": {
     "file": "chips-6196.json",
-    "v": "82e72379a0",
+    "v": "3009c22798",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6213": {
     "file": "chips-6213.json",
-    "v": "68f1319a33",
+    "v": "08111a5624",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6239": {
     "file": "chips-6239.json",
-    "v": "4625c7bb3f",
+    "v": "3bfaf373b0",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6257": {
     "file": "chips-6257.json",
-    "v": "0751ea6dcf",
+    "v": "fbf9dfd14d",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6285": {
     "file": "chips-6285.json",
-    "v": "5695514940",
+    "v": "4bfe81acff",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6409": {
     "file": "chips-6409.json",
-    "v": "5aa44e6790",
+    "v": "2863d72cf7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6415": {
     "file": "chips-6415.json",
-    "v": "819ae77c8c",
+    "v": "3af7f0ca36",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6442": {
     "file": "chips-6442.json",
-    "v": "00481da947",
+    "v": "8a0df29396",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6446": {
     "file": "chips-6446.json",
-    "v": "4010232bd1",
+    "v": "c4ec57aef0",
     "first": "2024-01-26",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6505": {
     "file": "chips-6505.json",
-    "v": "084465c7cf",
+    "v": "8723c2dae7",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6515": {
     "file": "chips-6515.json",
-    "v": "f7f1c4c402",
+    "v": "967efadc8a",
     "first": "2021-01-20",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6526": {
     "file": "chips-6526.json",
-    "v": "2873f17580",
+    "v": "1d7f9b46cb",
     "first": "2023-10-19",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6531": {
     "file": "chips-6531.json",
-    "v": "75edacac09",
+    "v": "d0269a8868",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6669": {
     "file": "chips-6669.json",
-    "v": "7328f27f2c",
+    "v": "bc218eb9d9",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6691": {
     "file": "chips-6691.json",
-    "v": "1f19d716e4",
+    "v": "75571297ea",
     "first": "2022-01-03",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6770": {
     "file": "chips-6770.json",
-    "v": "e7f7077434",
+    "v": "d7cb0410cf",
     "first": "2021-12-06",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6781": {
     "file": "chips-6781.json",
-    "v": "c03f771409",
+    "v": "a1e037283a",
     "first": "2021-03-22",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6789": {
     "file": "chips-6789.json",
-    "v": "cd7531b8ec",
+    "v": "5d45e01e74",
     "first": "2022-06-30",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6805": {
     "file": "chips-6805.json",
-    "v": "d731ac13d5",
+    "v": "a77c32ce08",
     "first": "2023-11-09",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "6919": {
     "file": "chips-6919.json",
-    "v": "82d19cd010",
+    "v": "69f43146a6",
     "first": "2024-10-04",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "7750": {
     "file": "chips-7750.json",
-    "v": "cbc7eb3b83",
+    "v": "c0be0fbc79",
     "first": "2025-09-17",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "7769": {
     "file": "chips-7769.json",
-    "v": "2e677f2666",
+    "v": "8f663cdd36",
     "first": "2025-11-27",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "8046": {
     "file": "chips-8046.json",
-    "v": "bbafb2ef52",
+    "v": "2565f11463",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "8210": {
     "file": "chips-8210.json",
-    "v": "71fbf6d2b8",
+    "v": "75d67f86db",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "8464": {
     "file": "chips-8464.json",
-    "v": "4d627b49d6",
+    "v": "9a249329d2",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "8996": {
     "file": "chips-8996.json",
-    "v": "bf51b6aa7d",
+    "v": "4cb7bfed9c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "9904": {
     "file": "chips-9904.json",
-    "v": "d5a820ec66",
+    "v": "d51a71043c",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "9910": {
     "file": "chips-9910.json",
-    "v": "983667f1d8",
+    "v": "0ea3920414",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    },
    "9945": {
     "file": "chips-9945.json",
-    "v": "30003ebe51",
+    "v": "891bb135dd",
     "first": "2020-01-02",
-    "last": "2026-12-23"
+    "last": "2026-12-24"
    }
   },
   "margin": {
    "file": "margin.json",
-   "v": "a9b0542fd0",
+   "v": "2088b1bb32",
    "first": "2018-01-02",
-   "last": "2026-12-23"
+   "last": "2026-12-24"
   }
  },
  "engine": {
