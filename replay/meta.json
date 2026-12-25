@@ -1795,10 +1795,10 @@
    "market": "tw",
    "ticker": "0050.TW",
    "file": "0050.json",
-   "v": "93bb3a3016",
+   "v": "f53d5761d5",
    "first": "2018-01-02",
    "last": "2026-12-24",
-   "bars": 2180,
+   "bars": 2181,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
