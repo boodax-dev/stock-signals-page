@@ -7,7 +7,17 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181"];
-const BH = "#9aa5b4", UP = "#3fb6bf", DN = "#ef5d6a", INK = "#e8ecf2", MUTE = "#9aa5b4", RULE = "#232a35", PANEL = "#12161d";
+let UP = "#ff7a75", DN = "#57cb84", GAIN = UP, LOSS = DN;  // 賺賠一律紅賺綠賠；K 線看市場
+let BH = "#9aa5b4", INK = "#e8ecf2", MUTE = "#9aa5b4", RULE = "#232a35", PANEL = "#12161d", ONINK = "#10141a", ZERO = "#4a5564", CROSS = "#8f9bb0", PLAIN = "#7db4ff", WHITE = "#fff", SELL = "#ff6b78";
+const TONES = [...COLORS];
+const skinned = () => typeof window !== "undefined" && window.PageTheme && window.PageTheme.now;
+const onColor = (c) => skinned() ? window.PageTheme.black(c) : "#fff";
+function marketTone(market) {  // 台美分開：美股綠漲紅跌，其他市場紅漲綠跌；統一顏色：全部紅漲綠跌
+  let v = "split";
+  try { if (localStorage.getItem("stock-page-tone") === "unify") v = "unify"; } catch { /* 讀不到就用預設 */ }
+  if (typeof document !== "undefined" && document.documentElement) { document.documentElement.dataset.tone = v; if (market) document.documentElement.dataset.mkt = market; }
+  [UP, DN] = market === "us" && v === "split" ? [LOSS, GAIN] : [GAIN, LOSS];
+}
 const CHART_MAS = [
   {key: "ma5", days: 5, label: "5 日線", color: "#f6c945", dash: [2.5, 2.5], lw: 1.4},
   {key: "ma10", days: 10, label: "10 日線", color: "#c084fc", dash: [], lw: 1.5},
@@ -17,6 +27,18 @@ const CHART_MAS = [
 const CHART_MA_KEYS = CHART_MAS.map((m) => m.key);
 const MA_STYLE = Object.fromEntries(CHART_MAS.map((m) => [m.key, [m.color, m.dash, m.lw]]));
 const MA_OTHER = ["#6f7c90", [1, 3], 1.3]; // 策略用到的其他天數
+const MA_BASE = [...CHART_MAS.map((m) => m.color), MA_OTHER[0]];
+const ORIGIN = [BH, INK, MUTE, RULE, PANEL, ONINK, ZERO, CROSS, PLAIN, WHITE, SELL, GAIN, LOSS];
+function setSkin() {  // 網頁配色（theme.js 算好）；沒選過就維持原本的深色
+  const p = skinned();
+  [BH, INK, MUTE, RULE, PANEL, ONINK, ZERO, CROSS, PLAIN, WHITE, SELL, GAIN, LOSS] = p ? [p.mute, p.ink, p.mute, p.rule, p.panel, p.bg, p.mute, p.mute, p.focus, p.ink, p.line("#ff6b78"), p.gain, p.loss] : ORIGIN;
+  COLORS.splice(0, 5, ...(p ? p.s : TONES));
+  MA_BASE.forEach((c, i) => { const x = p ? p.line(c) : c; if (i < CHART_MAS.length) MA_STYLE[CHART_MAS[i].key][0] = CHART_MAS[i].color = x; else MA_OTHER[0] = x; });
+  marketTone();
+}
+setSkin();
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("pagetheme", () => { setSkin(); if (D) { renderMaBar(); drawMain(); drawEquity(); if (entry && entry.state === "done") drawEntries(); } });
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("storage", (e) => { if (e.key === "stock-page-tone" || e.key === null) { marketTone(D && D.market); if (D) drawMain(); } });
 const FONT = 'system-ui,"Noto Sans TC","Microsoft JhengHei UI",sans-serif';
 const fmt = (x, nd = 2) => x == null ? "—" : x.toLocaleString("en-US", {minimumFractionDigits: nd, maximumFractionDigits: nd});
 const price = (x) => fmt(x, x != null && Math.abs(x) >= 1000 ? 0 : 2);
@@ -26,7 +48,8 @@ const pct = (x, nd = 1) => {
   return (v > 0 ? "+" : "") + v.toLocaleString("en-US", {minimumFractionDigits: nd, maximumFractionDigits: nd}) + "%";
 };
 const cls = (x) => x > 0 ? "pos" : x < 0 ? "neg" : "";
-const badge = (k) => `<span class="bd" style="background:${COLORS[k]}">${k + 1}</span>`;
+const pcls = (x) => x > 0 ? "pup" : x < 0 ? "pdn" : "";  // 股價漲跌
+const badge = (k) => `<span class="bd" style="background:var(--s${k + 1});color:var(--on${k + 1},#fff)">${k + 1}</span>`;
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
 const circled = (k) => CIRCLED[k] || `${k + 1}`;
 const MARKET_SEARCH = {tw: "台股", us: "美股", jp: "日股", kr: "韓股"};
@@ -1374,12 +1397,12 @@ function mark(g, x, y, r, k, signal, buy) { // 實心＝買進、空心＝賣出
   shape(buy ? 0 : -0.9);
   g.fillStyle = buy ? col : PANEL; g.fill();
   if (!buy) { g.lineWidth = 1.8; g.strokeStyle = col; g.stroke(); }
-  g.fillStyle = "#fff";
+  g.fillStyle = buy ? onColor(col) : WHITE;
   g.font = `700 ${Math.round(r * (signal ? 1.1 : 1.4))}px ${FONT}`;
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(String(k + 1), x, y + 0.5);
 }
-const BUY = "#15803d", SELL = "#ff6b78";
+const BUY = "#15803d";
 function mergedMark(g, x, y, r, buy, lit) { // 綠底「買」、紅框「賣」；白色外框和漲跌 K 棒區分
   const s = buy ? -1 : 1, col = buy ? BUY : SELL;
   const disc = (d, c) => { g.beginPath(); g.arc(x, y, d, 0, 7); g.fillStyle = c; g.fill(); };
@@ -1387,12 +1410,13 @@ function mergedMark(g, x, y, r, buy, lit) { // 綠底「買」、紅框「賣」
   if (lit) { g.save(); g.shadowColor = "#ffe27a"; g.shadowBlur = 14; disc(r + 4, "#ffe27a"); g.restore(); }
   disc(r + 1.2, PANEL); tip(1, "#fff"); disc(r + 0.4, "#fff"); tip(0, col); disc(r - 0.6, col);
   if (!buy) disc(r - 2.2, PANEL);
-  g.fillStyle = "#fff"; g.font = `700 ${Math.round(r * 1.3)}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = buy ? "#fff" : WHITE; g.font = `700 ${Math.round(r * 1.3)}px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText(buy ? "買" : "賣", x, y + 0.5);
 }
 let geo = null;
 function drawMain() {
   if (!D || $("#player").hidden) return;
+  marketTone(D.market);
   const {g, w, h} = setup($("#cMain"));
   const B = D.bars, e = C + cur, narrow = w < 600, merged = markMode === "merged", r = (narrow ? 6.5 : 8) + (merged ? 1.5 : 0); // 中文字要大一點才看得清楚
   const vis = barsShown(zoom, B.t.length), v0 = e - vis + 1, s0 = Math.max(0, v0); // v0＝最左邊那一格，資料還不夠時是負的（左邊留白）
@@ -1458,7 +1482,7 @@ function drawMain() {
   }
   if (s0 < C) { // 區間開始前的背景資料
     const xs = Math.max(0, X(s0) - sw / 2), x = X(C) - sw / 2;
-    g.fillStyle = "rgba(154,165,180,.07)"; g.fillRect(xs, top, x - xs, h - bottom - top);
+    g.fillStyle = hexRgba(MUTE, 0.07); g.fillRect(xs, top, x - xs, h - bottom - top);
     if (x - xs > 90) { g.fillStyle = MUTE; g.fillText("區間開始前", xs + 6, top + 16); }
   }
   // 點明細時標出該筆的買進到賣出區間（只到目前游標 cur，不偷看未來）
@@ -1475,13 +1499,13 @@ function drawMain() {
   const act = activeBar();
   if (act != null && act >= s0 && act <= e) {
     const bw0 = Math.max(sw, 6);
-    g.fillStyle = hover != null ? "rgba(232,236,242,.08)" : "rgba(232,236,242,.14)";
+    g.fillStyle = hover != null ? hexRgba(INK, 0.08) : hexRgba(INK, 0.14);
     g.fillRect(X(act) - bw0 / 2, top, bw0, h - bottom - top);
   }
   // 成交量
   const bw = Math.max(1, sw * 0.68);
   for (const up of [true, false]) {
-    g.fillStyle = up ? "rgba(63,182,191,.45)" : "rgba(239,93,106,.45)";
+    g.fillStyle = hexRgba(up ? UP : DN, 0.45);
     for (let i = s0; i <= e; i++) if ((B.c[i] >= B.o[i]) === up) { const z = vm ? B.v[i] / vm * vh : 0; g.fillRect(X(i) - bw / 2, h - bottom - z, bw, z); }
   }
   // K 線或收盤線
@@ -1496,7 +1520,7 @@ function drawMain() {
       }
       g.stroke();
     }
-  } else line(g, B.c, s0, e, X, Y, "#7db4ff", 2, []);
+  } else line(g, B.c, s0, e, X, Y, PLAIN, 2, []);
   for (const k of drawnMas) { const [c, dash, lw] = MA_STYLE[k] || MA_OTHER; line(g, D.series[k], s0, e, X, Y, c, lw, dash, top, y1); }
   g.setLineDash([]);
   // 停損線（持有中的）
@@ -1530,7 +1554,7 @@ function drawMain() {
     let tx0 = 8 + g.measureText("停損").width + 8;
     tags.forEach((t, j) => {
       g.fillStyle = COLORS[t.k]; g.beginPath(); g.arc(tx0 + f / 2 + 0.5, 11.5, f / 2 + 0.5, 0, 7); g.fill();
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 ${f - 2}px ${FONT}`; g.fillText(String(t.k + 1), tx0 + f / 2 + 0.5, 12);
+      g.fillStyle = onColor(COLORS[t.k]); g.textAlign = "center"; g.font = `700 ${f - 2}px ${FONT}`; g.fillText(String(t.k + 1), tx0 + f / 2 + 0.5, 12);
       g.fillStyle = INK; g.textAlign = "left"; g.font = `600 ${f}px ${FONT}`; g.fillText(tx[j], tx0 + f + 1, 12);
       tx0 += f + 2 + g.measureText(tx[j]).width + 8;
     });
@@ -1538,7 +1562,7 @@ function drawMain() {
   // 現價
   const c = B.c[e], yc = Y(c);
   g.fillStyle = INK; g.fillRect(w - axis, yc - 9, axis, 18);
-  g.fillStyle = "#10141a"; g.textAlign = "left"; g.font = `700 12px ${FONT}`; g.fillText(price(c), w - axis + 6, yc + 0.5);
+  g.fillStyle = ONINK; g.textAlign = "left"; g.font = `700 12px ${FONT}`; g.fillText(price(c), w - axis + 6, yc + 0.5);
   // 均線開關列數值同步
   const hi_ = act != null && act >= s0 && act <= e ? act : e;
   paintMaValues(hi_);
@@ -1555,7 +1579,7 @@ function drawMain() {
   }
   if (act != null && act >= s0 && act <= e) {
     g.save();
-    g.strokeStyle = hover != null ? "#8f9bb0" : "#e8ecf2";
+    g.strokeStyle = hover != null ? CROSS : INK;
     g.lineWidth = hover != null ? 1 : 1.5;
     if (hover != null) g.setLineDash([4, 3]);
     g.beginPath(); g.moveTo(X(act), top); g.lineTo(X(act), h - bottom); g.stroke();
@@ -1567,7 +1591,7 @@ function drawMain() {
   $("#ohlc").innerHTML = ohlcHtml(B.o[hi_], B.h[hi_], B.l[hi_], B.c[hi_], ch);
 }
 function ohlcHtml(o, h, l, c, ch) {
-  return `開 <b>${price(o)}</b> 高 <b>${price(h)}</b> 低 <b>${price(l)}</b> 收 <b>${price(c)}</b> <span class="${cls(ch)}">${pct(ch, 2)}</span>`;
+  return `開 <b>${price(o)}</b> 高 <b>${price(h)}</b> 低 <b>${price(l)}</b> 收 <b>${price(c)}</b> <span class="${pcls(ch)}">${pct(ch, 2)}</span>`;
 }
 // 平板與桌機：用最寬的數字決定開高低收要不要自成一行，只跟資料和視窗寬度有關，播放時列高不會變
 function layoutQuote() {
@@ -1682,7 +1706,7 @@ function drawEquity() {
   g.fillStyle = MUTE; g.fillText("累積報酬", 8, 12);
   for (const v of ticks(lo, hi, 4)) {
     const y = Math.round(Y(v)) + 0.5;
-    g.strokeStyle = v === 0 ? "#4a5564" : RULE; g.lineWidth = 1; g.beginPath(); g.moveTo(8, y); g.lineTo(w - right, y); g.stroke();
+    g.strokeStyle = v === 0 ? ZERO : RULE; g.lineWidth = 1; g.beginPath(); g.moveTo(8, y); g.lineTo(w - right, y); g.stroke();
     if (w > 300) { g.fillStyle = MUTE; g.fillText(`${Math.round(v * 1000) / 10}%`, 10, y - 8); }
   }
   g.fillText(D.bars.t[C].slice(0, 7), 8, h - 8);
@@ -1702,7 +1726,7 @@ function drawEquity() {
   const ex = w - right + 10;
   for (const {r, y} of ends) {
     g.beginPath(); g.arc(ex + 4, y, 7, 0, 7); g.fillStyle = r.k < 0 ? "#5d6878" : r.c; g.fill();
-    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 10px ${FONT}`; g.fillText(r.k < 0 ? "持" : String(r.k + 1), ex + 4, y + 0.5);
+    g.fillStyle = r.k < 0 ? "#fff" : onColor(r.c); g.textAlign = "center"; g.font = `700 10px ${FONT}`; g.fillText(r.k < 0 ? "持" : String(r.k + 1), ex + 4, y + 0.5);
     g.fillStyle = INK; g.textAlign = "left"; g.font = `11px ${FONT}`; g.fillText(pct(r.a[cur], Math.abs(r.a[cur]) >= 1 ? 0 : 1), ex + 14, y + 0.5);
   }
 }
@@ -1750,7 +1774,7 @@ function paintLegend() {
       : '<span><span class="bd grey">1</span> 買進<span class="pos-note">（K 線下方）</span></span><span><span class="bd hollow">1</span> 賣出<span class="pos-note">（K 線上方）</span></span>')
     + (markMode === "signals" ? '<span><span class="sig buy"></span> 買進訊號日</span><span><span class="sig"></span> 賣出訊號日</span>' : "")
     + (D.strategies.some(isShort) ? `<span>標「放空」的策略：${one ? "「買」是放空、「賣」是回補" : "實心是放空、空心是回補"}</span>` : "")
-    + "<span>虛線是停損價</span><span>綠漲紅跌</span>";
+    + "<span>虛線是停損價</span><span class=\"updn\"></span>";
 }
 function setMarks(v) {
   markMode = v;
@@ -1762,7 +1786,7 @@ const TAG = {buy: '<span class="tag buy">買進</span>', sell: '<span class="tag
 const TAG_SHORT = {buy: '<span class="tag sell">放空</span>', sell: '<span class="tag buy">回補</span>'}; // 放空：進場是賣、出場是買
 const tagOf = (k) => isShort(D.strategies[k]) ? TAG_SHORT : TAG;
 function logItem(ev) {
-  const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:${COLORS[ev.k]}"`, TAG = tagOf(ev.k);
+  const t = ev.t, d = D.bars.t, at = d[C + ev.i], attrs = `data-k="${ev.k}" data-ti="${ev.ti}" data-day="${ev.i}" data-side="${ev.buy ? "buy" : "sell"}" style="--hl:var(--s${ev.k + 1})"`, TAG = tagOf(ev.k);
   if (ev.buy) return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} ${TAG.buy} ${price(t.in_px)}</span><br><span class="w">${fmt(t.shares, 0)} 股，${d[C + t.sig_in].slice(5)} 收盤出現訊號</span></span><span></span></li>`;
   const why = t.intraday ? `${t.reason}，當天盤中${isShort(D.strategies[ev.k]) ? "回補" : "賣"}` : `${t.reason}，${d[C + t.sig_out].slice(5)} 收盤決定`;
   return `<li ${attrs}>${badge(ev.k)}<span><span class="hl-dp">${at} ${TAG.sell} ${price(t.out_px)}</span><br><span class="w">${esc(why)}</span></span><span class="r num ${cls(t.ret)}">${pct(t.ret)}</span></li>`;
@@ -1870,7 +1894,7 @@ function syncInspect(shouldScroll) {
   tip.dataset.bar = act;
   tip.className = "ktip" + (isPinned ? " pin" : "");
   tip.innerHTML = `<div class="ktip-hd"><strong>${day(info.date)}<span class="ktip-cur">${esc(D.currency)}</span></strong>${isPinned ? '<button type="button" class="ktip-x" data-close="1" aria-label="關閉提示">×</button>' : ""}</div>
-    <div class="ktip-ohlc num">開 <b>${price(info.o)}</b> 高 <b>${price(info.h)}</b> 低 <b>${price(info.l)}</b> 收 <b>${price(info.c)}</b> <span class="${cls(info.ch)}">${pct(info.ch, 2)}</span></div>
+    <div class="ktip-ohlc num">開 <b>${price(info.o)}</b> 高 <b>${price(info.h)}</b> 低 <b>${price(info.l)}</b> 收 <b>${price(info.c)}</b> <span class="${pcls(info.ch)}">${pct(info.ch, 2)}</span></div>
     <div class="ktip-body">${rowsHtml}</div>${needJump ? '<div class="ktip-foot"><button type="button" class="btn sm" data-jump="1">看這筆明細</button></div>' : ""}`;
   tip.hidden = false;
   positionTip();
@@ -2140,7 +2164,7 @@ function drawEntries() {
   g.fillStyle = MUTE; g.textAlign = "left"; g.fillText("總報酬（橫軸是進場月份，虛線是買進持有）", 4, 12);
   for (const v of tk) {
     const y = Math.round(Y(v)) + 0.5;
-    g.strokeStyle = v === 0 ? "#4a5564" : RULE; g.lineWidth = 1; g.beginPath(); g.moveTo(left, y); g.lineTo(w - right, y); g.stroke();
+    g.strokeStyle = v === 0 ? ZERO : RULE; g.lineWidth = 1; g.beginPath(); g.moveTo(left, y); g.lineTo(w - right, y); g.stroke();
     g.fillStyle = MUTE; g.textAlign = "right"; g.fillText(lab(v), left - 6, y);
   }
   let lx = -99;
@@ -2162,7 +2186,7 @@ function drawEntries() {
   for (let i = ends.length - 1; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, cap); cap = ends[i].y - 17; }
   for (const {r, y} of ends) {
     g.beginPath(); g.arc(w - 13, y, 8, 0, 7); g.fillStyle = r.k < 0 ? "#5d6878" : r.c; g.fill();
-    g.fillStyle = "#fff"; g.textAlign = "center"; g.font = `700 11px ${FONT}`; g.fillText(r.k < 0 ? "持" : String(r.k + 1), w - 13, y + 0.5);
+    g.fillStyle = r.k < 0 ? "#fff" : onColor(r.c); g.textAlign = "center"; g.font = `700 11px ${FONT}`; g.fillText(r.k < 0 ? "持" : String(r.k + 1), w - 13, y + 0.5);
   }
 }
 function paintEntryAt() {
