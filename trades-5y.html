@@ -173,7 +173,7 @@ function apply() {
   Object.assign(api, s, {now: p});
   document.dispatchEvent(new Event("pagetheme"));
 }
-const api = window.PageTheme = {PINK, palette, ratio, black, now: null, mode: "auto", color: PINK,
+const api = window.PageTheme = {PINK, palette, ratio, black, fix, mix, now: null, mode: "auto", color: PINK,
   set(mode, color) {
     live = {mode, color: HEX.test(color || "") ? color : state().color};
     try { localStorage.setItem(COLOR, live.color); localStorage.setItem(KEY, mode); live = null; } catch { /* 存不了就只換這一次 */ }
