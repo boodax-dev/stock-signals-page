@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-25T07:03:40+08:00",
+ "generated_at": "2026-12-26T07:03:43+08:00",
  "last_run_ok": true,
  "rules": {
   "fill_price_text": "訊號日收盤判斷、隔一個交易日開盤價成交",
