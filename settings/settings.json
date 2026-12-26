@@ -1,16 +1,16 @@
 {
  "where": "cloud",
- "at": "2026-12-26T08:24:13+08:00",
+ "at": "2026-12-26T10:25:41+08:00",
  "sources": [
   {
    "key": "twse",
    "name": "證交所",
-   "requests": 377,
-   "ok": 377,
+   "requests": 443,
+   "ok": 443,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-26T08:23:52+08:00",
+   "last_at": "2026-12-26T10:25:13+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -18,12 +18,12 @@
   {
    "key": "tpex",
    "name": "櫃買中心",
-   "requests": 6,
-   "ok": 6,
+   "requests": 7,
+   "ok": 7,
    "fail": 0,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-26T08:23:44+08:00",
+   "last_at": "2026-12-26T10:25:06+08:00",
    "backoff": false,
    "resume_at": null,
    "reason": null
@@ -31,14 +31,14 @@
   {
    "key": "taifex",
    "name": "期交所",
-   "requests": 2,
+   "requests": 3,
    "ok": 0,
-   "fail": 2,
+   "fail": 3,
    "backfill": 0,
    "cap": 600,
-   "last_at": "2026-12-26T06:25:34+08:00",
+   "last_at": "2026-12-26T10:22:07+08:00",
    "backoff": true,
-   "resume_at": "2026-12-26T08:25:35+08:00",
+   "resume_at": "2026-12-26T14:22:07+08:00",
    "reason": "HTTP 403"
   },
   {
