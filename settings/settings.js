@@ -64,7 +64,9 @@ function layouts(data) {
     const ids = [...blocks[v],"mood","twIndex","usIndex"];
     return object(bySize,["wide","phone"]) && Object.entries(bySize).every(([size,x]) => {
       const zones = size==="wide" ? ["top","l","r"] : ["one"];
-      return object(x,["z","w","off","h","widths","alertLimit"]) && (x.alertLimit===undefined || [3,5,10,"all"].includes(x.alertLimit)) && object(x.z,zones) && zones.every(k=>Array.isArray(x.z[k]))
+      return object(x,["z","w","off","h","widths","alertLimit","alertTotal"])
+        && (x.alertTotal===undefined || [5,10,15,"all"].includes(x.alertTotal))
+        && (x.alertLimit===undefined || [3,5,10,"all"].includes(x.alertLimit)) && object(x.z,zones) && zones.every(k=>Array.isArray(x.z[k]))
         && subset(Object.values(x.z).flat(),ids) && range(x.w,10,90) && subset(x.off,ids)
         && object(x.h,ids) && Object.values(x.h).every(n=>Number.isInteger(n)&&range(n,120,4000))
         && (x.widths===undefined || object(x.widths,["twIndex","usIndex"]) && Object.values(x.widths).every(n=>size==="phone"?[50,100].includes(n):range(n,12,100)));
