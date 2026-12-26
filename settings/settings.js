@@ -43,3 +43,132 @@ function render(d) {
 fetch(document.body.dataset.src, {cache: "no-store"}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render)
   .catch(() => { box.innerHTML = '<p class="warn">讀不到設定資料，請重新整理再試。</p>'; });
 })();
+
+// 僅在本機處理外觀設定。先驗證每一層的欄位和型別，再產生可以確認的變更。
+(() => {
+"use strict";
+const $ = id => document.getElementById(id), prefix = "stock-page-", undoKey = prefix + "appearance-undo";
+const message = text => { $("prefsStatus").textContent = text; };
+const keys = {view:"首頁版本",theme:"網頁配色","theme-color":"自選底色",tone:"美股漲跌顏色",fonts:"字體","tag-colors":"標籤和訊號顏色","list-mode":"清單排法","card-style":"展開樣式",blocks:"版面"};
+const choices = {view:["compact","full"],theme:["auto","white","black","custom"],tone:["split","unify"],"list-mode":["block","list"],"card-style":["tile","chip","list","note","scale"]};
+const names = {compact:"精簡版",full:"詳細版",auto:"預設",white:"白",black:"黑",custom:"自選",split:"照美國，漲是綠色",unify:"跟台股一樣，漲是紅色",block:"區塊",list:"清單",tile:"色塊",chip:"標籤",note:"說明",scale:"色塊＋價格尺"};
+const fonts = ["px","ch","idx","mood","sim","name","tag","note"];
+const blocks = {compact:["top","warn","alert","list","sim"],full:["head","days","pre","intra","macro","alert","scan","indices"]};
+const object = (x,allowed) => x && typeof x==="object" && !Array.isArray(x) && Object.keys(x).every(k=>allowed.includes(k));
+const subset = (x,allowed) => Array.isArray(x) && x.length<=allowed.length && new Set(x).size===x.length && x.every(k=>allowed.includes(k));
+const hex = x => typeof x==="string" && /^#[0-9a-f]{6}$/i.test(x);
+const range = (x,a,b) => Number.isFinite(x) && x>=a && x<=b;
+function layouts(data) {
+  if (!object(data,["compact","full"])) return false;
+  return Object.entries(data).every(([v,bySize]) => {
+    const ids = [...blocks[v],"mood","twIndex","usIndex"];
+    return object(bySize,["wide","phone"]) && Object.entries(bySize).every(([size,x]) => {
+      const zones = size==="wide" ? ["top","l","r"] : ["one"];
+      return object(x,["z","w","off","h","widths"]) && object(x.z,zones) && zones.every(k=>Array.isArray(x.z[k]))
+        && subset(Object.values(x.z).flat(),ids) && range(x.w,10,90) && subset(x.off,ids)
+        && object(x.h,ids) && Object.values(x.h).every(n=>Number.isInteger(n)&&range(n,120,4000))
+        && (x.widths===undefined || object(x.widths,["twIndex","usIndex"]) && Object.values(x.widths).every(n=>size==="phone"?[50,100].includes(n):range(n,12,100)));
+    });
+  });
+}
+function valid(k,x) {
+  if (x===null) return true;
+  if (choices[k]) return choices[k].includes(x);
+  if (k==="theme-color") return hex(x);
+  if (k==="blocks") return layouts(x);
+  if (k==="tag-colors") return object(x,["m","k","t","w","p","new","ageMode"]) &&
+    Object.entries(x).every(([id,c])=>id==="ageMode"?["pink","gray","color","custom"].includes(c):hex(c));
+  return k==="fonts" && object(x,[...fonts,"manual","page"]) && Object.entries(x).every(([id,v])=>
+    id==="manual"?subset(v,fonts):id==="page"?[-1,0,2].includes(v):Array.isArray(v)&&v.length===2&&v.every(Number.isInteger)&&range(v[0],1,10)&&range(v[1],0,3));
+}
+function verify(data) {
+  if (!object(data,Object.keys(keys))) throw Error("含有無法辨認的設定欄位。");
+  for (const k of Object.keys(keys)) if (!Object.hasOwn(data,k)||!valid(k,data[k])) throw Error("「"+keys[k]+"」格式不符，請重新複製。");
+  return data;
+}
+const structured = ["blocks","fonts","tag-colors"];
+function current() {
+  return verify(Object.fromEntries(Object.keys(keys).map(k=>{
+    const raw=localStorage.getItem(prefix+k);
+    return [k,structured.includes(k)?JSON.parse(raw):raw];
+  })));
+}
+function parse(text) {
+  if (text.length>24000) throw Error("文字太長，請重新複製。");
+  let packet;
+  try { packet=JSON.parse(text); } catch { throw Error("無法辨認文字，請貼上完整設定。"); }
+  if (!object(packet,["format","version","data"])||packet.format!=="stock-appearance") throw Error("這不是股票頁的外觀設定。");
+  if (packet.version!==1) throw Error("設定版本不同，請從新版股票頁重新複製。");
+  return verify(packet.data);
+}
+const encode = data=>JSON.stringify({format:"stock-appearance",version:1,data});
+function write(data) {
+  for (const [k,x] of Object.entries(verify(data))) {
+    if (x===null) localStorage.removeItem(prefix+k);
+    else localStorage.setItem(prefix+k,structured.includes(k)?JSON.stringify(x):x);
+  }
+  dispatchEvent(new StorageEvent("storage",{key:null}));
+}
+let pending=null;
+function reset() {
+  pending=null;
+  $("prefsReview").hidden=true;
+  $("prefsInput").hidden=true;
+  $("prefsText").value="";
+  message("");
+  $("undoPrefs").disabled=!localStorage.getItem(undoKey);
+}
+function safe(fn) {
+  return () => { try { fn(); } catch(e) { pending=null; $("prefsReview").hidden=true; message(e instanceof DOMException?"無法儲存，請檢查瀏覽器儲存空間。":e.message); } };
+}
+$("copyPrefs").onclick=safe(()=>{
+  reset();
+  $("prefsInput").hidden=false;
+  const text=$("prefsText");
+  text.value=encode(current());text.focus();text.select();
+  let ok=false;
+  try { ok=document.execCommand("copy"); } catch {}
+  message(ok?"已複製外觀設定。":"已選取設定文字，請用裝置的複製功能。");
+});
+$("pastePrefs").onclick=safe(()=>{
+  reset();$("prefsInput").hidden=false;$("prefsText").focus();
+  message("貼上後按「檢查設定」，確認前不會變更。");
+});
+$("prefsText").oninput=()=>{pending=null;$("prefsReview").hidden=true;message("");};
+$("cancelPrefs").onclick=safe(reset);
+$("checkPrefs").onclick=safe(()=>{
+  const data=parse($("prefsText").value), before=current(), list=$("prefsReview").querySelector("ul");
+  list.replaceChildren();
+  const note=t=>{const li=document.createElement("li");li.textContent=t;list.append(li);};
+  for (const [k,x] of Object.entries(data)) {
+    if (k==="blocks") {
+      // 沒有帶來的裝置與檢視保留原本的配置。
+      const merged=structuredClone(before.blocks||{});
+      for(const [view,layouts] of Object.entries(x||{})) for(const [size,z] of Object.entries(layouts)) {
+        if(JSON.stringify(merged[view]?.[size])!==JSON.stringify(z)) note(names[view]+(size==="wide"?"電腦":"手機")+"版面（位置、寬高和隱藏）");
+        (merged[view]??={})[size]=z;
+      }
+      data.blocks=Object.keys(merged).length?merged:null;
+    } else if (JSON.stringify(x)!==JSON.stringify(before[k])) {
+      note(keys[k]+(x===null?"，恢復預設":typeof x==="string"?"，改成"+(names[x]||x):"，套用貼上的設定"));
+    }
+  }
+  pending=list.children.length?{before,data}:null;
+  $("prefsReview").hidden=!pending;
+  message(pending?"確認後會變更以下項目":"外觀設定相同，不需變更。");
+});
+$("applyPrefs").onclick=safe(()=>{
+  if (!pending) return;
+  const {before,data}=pending;
+  if (encode(current())!==encode(before)) throw Error("設定剛有變更，請重新檢查。");
+  localStorage.setItem(undoKey,encode(before));
+  try { write(data); } catch (e) { write(before); throw e; }
+  reset();message("已套用。回到首頁即可查看。");
+});
+$("undoPrefs").onclick=safe(()=>{
+  const old=parse(localStorage.getItem(undoKey)||""), now=current();
+  try { write(old); } catch(e) {write(now);throw e;}
+  localStorage.removeItem(undoKey);reset();message("已復原上一次套用前的外觀。");
+});
+safe(reset)();
+})();

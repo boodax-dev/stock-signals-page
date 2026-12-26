@@ -12,6 +12,17 @@
 </head>
 <body data-src="settings.json">
 <header class="top"><a class="back" href="../">← 回首頁</a><h1>設定</h1></header>
+<section id="appearance">
+<h2>外觀設定</h2>
+<p class="hint">只帶走畫面偏好。設定文字留在裝置上，不含帳本和觀察清單。</p>
+<div class="actions"><button type="button" id="copyPrefs">複製設定</button><button type="button" id="pastePrefs">貼上設定</button><button type="button" id="undoPrefs">復原上一次</button></div>
+<div id="prefsInput" hidden>
+<textarea id="prefsText" rows="3" maxlength="24000" spellcheck="false" autocomplete="off" aria-label="外觀設定文字" placeholder="在這裡貼上設定文字"></textarea>
+<div class="actions"><button type="button" id="checkPrefs">檢查設定</button><button type="button" id="cancelPrefs">取消</button></div>
+</div>
+<p id="prefsStatus" role="status"></p>
+<div id="prefsReview" hidden><ul></ul><button type="button" id="applyPrefs">確定套用</button></div>
+</section>
 <main id="main"><p class="hint">讀取中…</p></main>
 <script src="settings.js"></script>
 </body>

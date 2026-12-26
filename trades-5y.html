@@ -184,12 +184,12 @@ addEventListener("storage", (e) => { if (e.key === KEY || e.key === COLOR || e.k
 })();
 </script>
 <script>
-// 漲跌顏色（第441項）。賺賠一律紅賺綠賠；股價「台美分開」＝台股紅漲、美股綠漲，「統一顏色」＝全部紅漲。主頁、交易明細、單股回測共用；選擇只記在這台裝置，和精簡版／詳細版分開記
+// 漲跌顏色（第441項）。賺賠一律紅賺綠賠；股價「綠漲紅跌」＝台股紅漲、美股綠漲，「紅漲綠跌」＝全部紅漲。主頁、交易明細、單股回測共用；選擇只記在這台裝置，和精簡版／詳細版分開記
 (() => {
 "use strict";
 const KEY = "stock-page-tone", root = document.documentElement;
 const ZERO = /^[+\-−]?0(\.0+)?\s*(%|元)?(?![\d.,])/, HIT = ".pos,.neg,.up,.down,.dn,.iup,.idown,.pmup,.pmdown,.cp-up,.cp-down,.cp-plus,.cp-minus,.p90plus,.p90neg,td.ret";
-const read = () => {  // 舊的值（old）和任何不認得的值都轉成台美分開
+const read = () => {  // 舊的值（old）和任何不認得的值都轉成綠漲紅跌
   try { const v = localStorage.getItem(KEY); if (v === "unify" || v === "split") return v; if (v !== null) localStorage.setItem(KEY, "split"); } catch { /* 讀不到就用預設 */ }
   return "split";
 };
@@ -219,7 +219,7 @@ addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) set(re
 </head>
 <body><main>
 <h1>交易明細</h1>
-<p class="sub">watchlist.txt（8 檔）・近 5 年（各檔最後一天往前）・產生於 2026-12-27 00:16:59</p>
+<p class="sub">watchlist.txt（8 檔）・近 5 年（各檔最後一天往前）・產生於 2026-12-27 01:06:29</p>
 <div class="cards"><section class="card" data-k="breakout">
 <h2>帶量突破</h2><p class="rule">進場：收盤突破前 20 日高點、量 ≥ 20 日均量 1.5 倍；出場：收盤跌破前 10 日低點；15% 移動停損；10% 停損。與 ma-stack-backtest 報告的「帶量突破（現有策略）」相同（進場不看 60 日線）。</p>
 <div class="kpis">
