@@ -64,7 +64,7 @@ function layouts(data) {
     const ids = [...blocks[v],"mood","twIndex","usIndex"];
     return object(bySize,["wide","phone"]) && Object.entries(bySize).every(([size,x]) => {
       const zones = size==="wide" ? ["top","l","r"] : ["one"];
-      return object(x,["z","w","off","h","widths"]) && object(x.z,zones) && zones.every(k=>Array.isArray(x.z[k]))
+      return object(x,["z","w","off","h","widths","alertLimit"]) && (x.alertLimit===undefined || [3,5,10,"all"].includes(x.alertLimit)) && object(x.z,zones) && zones.every(k=>Array.isArray(x.z[k]))
         && subset(Object.values(x.z).flat(),ids) && range(x.w,10,90) && subset(x.off,ids)
         && object(x.h,ids) && Object.values(x.h).every(n=>Number.isInteger(n)&&range(n,120,4000))
         && (x.widths===undefined || object(x.widths,["twIndex","usIndex"]) && Object.values(x.widths).every(n=>size==="phone"?[50,100].includes(n):range(n,12,100)));
@@ -145,7 +145,7 @@ $("checkPrefs").onclick=safe(()=>{
       // 沒有帶來的裝置與檢視保留原本的配置。
       const merged=structuredClone(before.blocks||{});
       for(const [view,layouts] of Object.entries(x||{})) for(const [size,z] of Object.entries(layouts)) {
-        if(JSON.stringify(merged[view]?.[size])!==JSON.stringify(z)) note(names[view]+(size==="wide"?"電腦":"手機")+"版面（位置、寬高和隱藏）");
+        if(JSON.stringify(merged[view]?.[size])!==JSON.stringify(z)) note(names[view]+(size==="wide"?"電腦":"手機")+"版面（位置、寬高、隱藏和警示股票檔數）");
         (merged[view]??={})[size]=z;
       }
       data.blocks=Object.keys(merged).length?merged:null;
