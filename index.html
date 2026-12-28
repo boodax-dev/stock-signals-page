@@ -132,7 +132,7 @@ window.Cross = {
   arrow: {u: "▲ ", d: "▼ "},
 };
 </script>
-<meta name="site-version" content="20261228T013327Z">
+<meta name="site-version" content="20261228T014958Z">
 <title>股票訊號回測報告</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1468,14 +1468,21 @@ document.addEventListener('DOMContentLoaded',()=>{MKT.paint();MKT.load()});
    if(dir&&['偏多','偏空'].includes(pre))why+=pre===state?'與盤前同向。':'與盤前方向相反。';
    show(state,why);
  }
- async function load(row){
+ async function load(row,retry=true){
    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),17000);
    try{
      const r=await fetch('https://boodax-tw-direction.studio-orca-f7m29.workers.dev/'+row.path,{signal:ctrl.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
      if(!r.ok)throw Error();
      render(row,await r.json());
    }catch{
-     if(live(Date.now()))reset(row,'資料未到','加權行情暫時抓不到，稍後會自動重試。');
+     if(live(Date.now())){
+       reset(row,'資料未到','加權行情暫時抓不到，稍後會自動重試。');
+       if(retry){
+         clearTimeout(timer);
+         await new Promise(resolve=>setTimeout(resolve,3000));
+         if(!document.hidden && live(Date.now()))await load(row,false);
+       }
+     }
      else closed(row);
    }finally{clearTimeout(timer)}
  }
@@ -1487,7 +1494,7 @@ document.addEventListener('DOMContentLoaded',()=>{MKT.paint();MKT.load()});
    btn.disabled=false;
    if(document.hidden||root.closest('[hidden]')||(!manual&&now-last<60000))return;
    last=now;busy=true;btn.disabled=true;btn.textContent='讀取中';
-   try{await Promise.all(rows.map(load))}
+   try{await Promise.all(rows.map(row=>load(row)))}
    finally{busy=false;btn.disabled=!live(Date.now());btn.textContent='重新讀取'}
  }
  btn.addEventListener('click',()=>check(true));
@@ -2092,7 +2099,7 @@ nav.tabs #tabs>button{grid-column:span 2;margin:-1px -.5px 0 -1px;border:0 solid
 nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs #tabs:has(>:last-child:nth-child(3n+2))>:nth-last-child(-n+2){grid-column:span 3}
 }
 </style>
-<div class="cloud-bar" id="cloudBar" data-version="20261228T013327Z" data-updated="2026-12-27T03:55+08:00">
+<div class="cloud-bar" id="cloudBar" data-version="20261228T014958Z" data-updated="2026-12-27T03:55+08:00">
   <div class="cloud-act"><a class="btn primary" id="cloudRun" href="https://github.com/boodax-dev/stock-signals/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer">立即更新</a><small>要登入 GitHub、按 Run workflow，約 6 分鐘後更新</small></div>
 </div>
 <button type="button" class="btn" id="cloudNew" hidden>有新資料，點這裡更新</button>
