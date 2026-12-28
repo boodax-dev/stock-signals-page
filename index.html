@@ -132,7 +132,7 @@ window.Cross = {
   arrow: {u: "▲ ", d: "▼ "},
 };
 </script>
-<meta name="site-version" content="20261226T200020Z">
+<meta name="site-version" content="20261228T013327Z">
 <title>股票訊號回測報告</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -604,6 +604,8 @@ html[data-brief=off] .cp-row[open] .al .cx,.cp-row:not([open]) .cx.al-short,.cp-
 #compact #cpList h2{align-items:center;white-space:nowrap}
 #cpMode{flex:none;flex-wrap:nowrap;margin-left:auto}
 #cpMode button{font-size:13px;min-height:36px;padding:2px 11px}
+#cpList .cp-caption{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+@media(max-width:540px){#cpList .cp-caption{flex-basis:100%}}
 #cpList .cd-pick{margin-left:0;field-sizing:content}
 @media(max-width:900px){#cpMode button{min-height:40px;padding:2px 9px}#cpList .cd-pick{min-height:40px;padding:2px 3px}#compact #cpList h2{gap:4px 6px}#cpLamps{gap:6px}}
 /* 區塊：每檔一張小卡，不用點開就看到色塊；點開看全部 */
@@ -2090,7 +2092,7 @@ nav.tabs #tabs>button{grid-column:span 2;margin:-1px -.5px 0 -1px;border:0 solid
 nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs #tabs:has(>:last-child:nth-child(3n+2))>:nth-last-child(-n+2){grid-column:span 3}
 }
 </style>
-<div class="cloud-bar" id="cloudBar" data-version="20261226T200020Z" data-updated="2026-12-27T03:55+08:00">
+<div class="cloud-bar" id="cloudBar" data-version="20261228T013327Z" data-updated="2026-12-27T03:55+08:00">
   <div class="cloud-act"><a class="btn primary" id="cloudRun" href="https://github.com/boodax-dev/stock-signals/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer">立即更新</a><small>要登入 GitHub、按 Run workflow，約 6 分鐘後更新</small></div>
 </div>
 <button type="button" class="btn" id="cloudNew" hidden>有新資料，點這裡更新</button>
@@ -4573,8 +4575,20 @@ function fill(d) {
   live();
 }
 function rows() {
-  const box = $("#cpRows"), title = {tw: when(lastDay("tw", MKT.now("tw").day)), us: when(lastDay("us", MKT.now("us").day))};
-  const list = looks().map((x) => ({...x, late: when(x.day) === title[marketOf(x.code)] ? "" : when(x.day)})),  // 和標題同一天就不寫日期
+  const box = $("#cpRows"), stocks = looks(), title = {};
+  // 取各市場最常見的股價收盤日；個別不同日的仍在該列標示。
+  for (const market of ["tw","us"]) {
+    const counts = new Map();
+    for (const x of stocks) {
+      if (marketOf(x.code) !== market) continue;
+      const date = when(lately(x.r)?.date || x.day);
+      if (date) counts.set(date, (counts.get(date) || 0) + 1);
+    }
+    title[market] = [...counts].sort((a,b) => b[1] - a[1])[0]?.[0] || "";
+  }
+  const {tw, us} = title;
+  put($("#cpList h2 small"), tw && us && tw !== us ? `台 ${tw}・美 ${us} 收盤` : tw || us ? `${tw || us} 收盤` : "");
+  const list = stocks.map((x) => ({...x, late: when(x.day) === title[marketOf(x.code)] ? "" : when(x.day)})),
     key = JSON.stringify([list, scan().ma]);
   if (box.dataset.key === key) return;
   box.dataset.key = key;
@@ -4909,7 +4923,9 @@ function start() {
   root.dataset.brief = STYLES[style][3] ? "on" : "off";
   const lamps = make("span");
   lamps.id = "cpLamps";
-  $("#cpList h2 small")?.remove();
+  const heading = $("#cpList h2"), caption = make("span", "cp-caption");
+  caption.append(...heading.childNodes);
+  heading.append(caption);
   $("#cpList h2").append(lamps, modes(), picker());
   try { setMode(localStorage.getItem(MODE_KEY)); } catch { setMode(); }
   $("#trendSel")?.closest(".scan-tools").append(picker());
