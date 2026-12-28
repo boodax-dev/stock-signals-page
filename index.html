@@ -3829,7 +3829,7 @@ function dates(p, u) {  // 標題後的小字：框裡是哪一天的收盤、�
 }
 // 盤勢只讀兩張台股卡已驗證的輸出。美股現貨與期貨同用百分點門檻。
 const US_LIMIT = 0.3;
-let liveUS = null, nextUS = 0;
+let liveUS = null, nextUS = 0, usSession = "";
 function previousSession(day, market) {
   for (let i = 1; i <= 20; i++) {
     const d = MKT.add(day, -i), closed = MKT.closed(d, market);
@@ -3842,7 +3842,7 @@ function moodOf(m, p) {
   const tw = m === "tw", pre = p.k === "pre", now = Date.now();
   const day = p.k === "holiday" ? previousSession(p.day, m) : p.day;
   const status = {pre:"盤前預測", open:"盤中", closed:"今日盤後", holiday:"最近交易日", unknown:"休市表未更新"}[p.k];
-  const stamp = p.k === "holiday" ? (day ? status + " " + md(day) + " 盤後" : "休市表未更新") :
+  let stamp = p.k === "holiday" ? (day ? status + " " + md(day) + " 盤後" : "休市表未更新") :
     md(day) + " " + status + (pre ? " · 預測，不保證準" : "");
   const row = (dir, why) => ({m, dir, why, stamp, status});
   const missing = why => row("資料未更新", why);
@@ -3876,14 +3876,18 @@ function moodOf(m, p) {
   const votes = sign => values.filter(v => sign * v > US_LIMIT).length;
   const side = tw ? Math.sign(values[0]) : votes(1) >= 2 ? 1 : votes(-1) >= 2 ? -1 : 0;
   let why = keys.map(([s], i) => (s === "臺灣加權指數" ? "加權" : s) + " " + signed(values[i])).join("，");
-  if (!tw && !pre) why = "三大指數" + (side ? "有 " + votes(side) + " 個" + (side > 0 ? "漲" : "跌") + "逾 " + US_LIMIT + "%" : "未有兩個同向超過 " + US_LIMIT + "%");
+  if (!tw && p.k === "open") {
+    // 取三筆中最早的時間，避免把較晚收到的報價時間套到其他指數。
+    const at = Math.min(...keys.map(([, k]) => liveUS[k].at));
+    stamp += " 美東 " + MKT.now("us", at).hm;
+  } else if (!tw && !pre) why = "三大指數" + (side ? "有 " + votes(side) + " 個" + (side > 0 ? "漲" : "跌") + "逾 " + US_LIMIT + "%" : "未有兩個同向超過 " + US_LIMIT + "%");
   return row(side > 0 ? "偏多" : side < 0 ? "偏空" : "中性", why);
 }
 // 只調整顯示斷點。數值和判斷仍取自同一份盤勢資料。
 function moodReason(why) {
   const text = make("div");
   const pair = why.split("，");
-  if (pair.length === 2 && pair.every(t => /%$/.test(t))) {
+  if ([2, 3].includes(pair.length) && pair.every(t => /%$/.test(t))) {
     text.append(...pair.map(t => make("span", "marketPhrase", t)));
   } else {
     const hit = /^(三大指數(?:有 \d+ 個|未有兩個))(.*%)$/.exec(why);
@@ -3969,13 +3973,16 @@ function marketBlocks() {
 async function liveMood() {
   if (document.hidden) return;
   const u = MKT.phase("us");
-  if (["open","pre"].includes(u.k) && Date.now() >= nextUS) {
+  const session = u.day + "/" + u.k;
+  if (["open","pre"].includes(u.k) && (session !== usSession || Date.now() >= nextUS)) {
+    usSession = session;
     nextUS = Date.now() + 60000;
     try {
       const r = await fetch("https://boodax-tw-direction.studio-orca-f7m29.workers.dev/" + (u.k === "pre" ? "futures" : "indices"),
         {credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(15000)});
-      liveUS = r.ok ? await r.json() : null;
-    } catch { liveUS = null; }
+      const quotes = r.ok ? await r.json() : null;
+      if (session === usSession) liveUS = quotes;
+    } catch { if (session === usSession) liveUS = null; }
   }
   moods(MKT.phase(), MKT.phase("us"));
 }
@@ -4936,6 +4943,8 @@ function start() {
   foldNotes();
   window.PageLayout.start();
   document.addEventListener("alertlimit", () => { alState.expanded = false; warned(); });
+  // 首屏通常早於休市表就緒，收到交易日曆就查，無須等下一次輪詢。
+  document.addEventListener("mkt", liveMood);
   setInterval(liveMood, 10000);
   new MutationObserver(() => indexes(MKT.phase("tw"), MKT.phase("us"))).observe($("#intra336 .igrid"), {childList:true,subtree:true});
   setView(root.dataset.view === "full" ? "full" : "compact");
