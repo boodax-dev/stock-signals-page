@@ -132,7 +132,7 @@ window.Cross = {
   arrow: {u: "▲ ", d: "▼ "},
 };
 </script>
-<meta name="site-version" content="20261228T014958Z">
+<meta name="site-version" content="20261228T024329Z">
 <title>股票訊號回測報告</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -808,6 +808,84 @@ html:root body #lyHome #scan .card .c .cl,html:root body .upd-mkt [data-mkt]{fon
 @media(max-width:480px){
  :is(.cp-row[open],.al-open,.signalMore[open]) .sg-notes .sg{gap:4px;padding-inline:6px}
  :is(.cp-row[open],.al-open,.signalMore[open]) .sg-notes .sg>span{white-space:normal;overflow-wrap:anywhere;text-align:right}
+}
+
+/* Leave the page in place while the floating panel owns scrolling. */
+html[data-panel-open]{overflow:hidden;overscroll-behavior:none}
+html[data-panel-open] #toTop{display:none!important}
+#fontBox,#layBar,dialog.share-dialog{box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;max-height:calc(var(--visible-height,100dvh) - 24px - env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#layBar{bottom:var(--keyboard-gap,0px);max-height:calc(var(--visible-height,100dvh) * .55)}
+#fontBox{bottom:calc(var(--keyboard-gap,0px) + 8px)}
+@media(max-width:900px){
+ #vwMenu{box-sizing:border-box;max-height:calc(var(--panel-room,100dvh) - 12px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
+}
+@media(min-width:901px){
+ #vwMenu :is(#skinBox,#tagBox){box-sizing:border-box;max-height:calc(var(--panel-room,100dvh) - 12px - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px}
+}
+@media(height < 500px) and (min-width:901px){
+  #vwMore{display:inline-flex}
+  #vwMenu[hidden]{display:none}
+}
+html:root body>dialog#prefs[open]{
+  display:flex!important;flex-direction:column;position:fixed;inset:0;margin:0;box-sizing:border-box;
+  height:var(--visible-height,100dvh);width:100%;max-height:none;max-width:none;
+  background:var(--bg);color:var(--ink);border:0;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+}
+#prefs>header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;border-bottom:1px solid var(--rule);flex:none}
+#prefs>header button,#prefHome button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;min-height:44px!important;padding:0}
+#prefs>header button:first-child{text-align:left}
+#prefs>header button:last-child{text-align:right}
+#prefs>header strong{font-size:18px}
+#prefScroll{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 2px calc(28px + env(safe-area-inset-bottom,0px))}
+#prefHome{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:0 14px}
+#prefHome button{display:flex;align-items:center;width:100%;min-height:60px!important;gap:10px;font-weight:600;font-size:16px}
+#prefHome button+button{border-top:1px solid var(--rule)}
+#prefHome button::after{content:"›";font-size:24px;font-weight:400;color:var(--mute)}
+#prefHome button span{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--mute);font-weight:400}
+#prefHome i{display:block;width:19px;height:19px;border-radius:50%;border:1px solid var(--mute)}
+#prefHome [data-page=tags] i{width:14px;height:14px;border:0}
+#prefPreview{flex:none;margin-top:10px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:6px 10px}
+#prefPreview div{display:flex;align-items:center;gap:5px;min-height:33px;font-size:13px;font-variant-numeric:tabular-nums}
+#prefPreview b{font-size:calc(15px + var(--fs-name)*1px);font-weight:var(--fw-name)}
+#prefPreview .lightTW{color:var(--warn)}
+#prefPreview .lightUS{color:var(--dn)}
+#prefPreview .signal{max-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--fw-tag);font-size:calc(12px + var(--fs-tag)*1px)}
+#prefPreview em{font-style:normal;font-size:calc(14px + var(--fs-ch)*1px);font-weight:var(--fw-ch);margin-left:auto;color:var(--gain)}
+#prefPreview div+div em{color:var(--us-up)}
+#prefs #prefControls>:is(#skinBox,#tagBox,#fontBox,#marketColors,#ageColors){
+ display:block!important;position:static;box-sizing:border-box;max-height:none;overflow:visible;margin:0;padding:12px;width:100%;
+ background:var(--panel);border:1px solid var(--rule);border-radius:12px;box-shadow:none
+}
+#prefs #skinBox :is(#marketColors,#ageColors){display:none}
+#prefs .ft-top{position:static}
+#prefs #fontBox .ft-top{top:-12px}
+#prefs #skinBack{width:100%}
+#prefs #prefControls button{min-height:44px}
+#prefs #prefControls .ft-set button{min-height:36px}
+#prefs #prefControls .tc-dots{grid-template-columns:repeat(8,minmax(0,1fr))}
+#prefs #prefControls #skinDots{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(height < 500px){
+ #prefs>header{min-height:46px}
+ #prefPreview{margin-top:5px;padding:4px 8px}
+ #prefPreview:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+}
+
+#prefPreview .price{font-size:calc(14px + var(--fs-px)*1px);font-weight:var(--fw-px);margin-left:auto}
+#prefPreview .nw{font-size:calc(12px + var(--fs-tag)*1px);font-weight:var(--fw-tag)}
+#prefPreview .lightTW,#prefPreview .lightUS{white-space:nowrap}
+#prefPreview .signal{min-width:0}
+#prefPreview em{margin-left:2px}
+#prefs .ft-row{grid-template-columns:minmax(52px,1fr) repeat(2,minmax(0,126px));column-gap:4px}
+#prefs .ft-set{grid-template-columns:1fr 34px 1fr;min-width:0}
+#prefs .ft-set button{padding:0;min-width:0}
+@media(max-width:390px){
+ #prefs #prefControls #fontBox{padding:8px 5px}
+ #prefs .ft-row{font-size:13px}
+ #prefs .ft-sizes button{min-width:55px}
+}
+@media(max-width:760px) and (height < 500px){
+ #prefPreview:not([hidden]),#prefs .ft-rows{grid-template-columns:1fr;gap:2px}
 }
 </style>
 <style id="layCss">
@@ -2099,7 +2177,7 @@ nav.tabs #tabs>button{grid-column:span 2;margin:-1px -.5px 0 -1px;border:0 solid
 nav.tabs #tabs:has(>:last-child:nth-child(3n+1))>:nth-last-child(-n+4),nav.tabs #tabs:has(>:last-child:nth-child(3n+2))>:nth-last-child(-n+2){grid-column:span 3}
 }
 </style>
-<div class="cloud-bar" id="cloudBar" data-version="20261228T014958Z" data-updated="2026-12-27T03:55+08:00">
+<div class="cloud-bar" id="cloudBar" data-version="20261228T024329Z" data-updated="2026-12-27T03:55+08:00">
   <div class="cloud-act"><a class="btn primary" id="cloudRun" href="https://github.com/boodax-dev/stock-signals/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer">立即更新</a><small>要登入 GitHub、按 Run workflow，約 6 分鐘後更新</small></div>
 </div>
 <button type="button" class="btn" id="cloudNew" hidden>有新資料，點這裡更新</button>
@@ -4958,6 +5036,168 @@ function start() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const root = document.documentElement, $ = s => document.querySelector(s);
+  if (!$("#vwMenu") || !$("#fontBox")) return;
+  const mobile = matchMedia("(max-width:900px)"), vv = window.visualViewport;
+  const menu = $("#vwMenu"), skin = $("#skinBox"), tags = $("#tagBox"), font = $("#fontBox");
+  let origin, active;
+  function sync() {
+    const sheet = document.querySelector(".share-dialog[open], #prefs[open]");
+    const panel = sheet || (!font.hidden ? font : mobile.matches ? (!menu.hidden && menu)
+      : !tags.hidden ? tags : !skin.hidden && skin);
+    if (panel && !active) {
+      origin = scrollY;
+      root.dataset.panelOpen = "";
+    } else if (!panel && active) {
+      delete root.dataset.panelOpen;
+      if (scrollY !== origin) scrollTo({top:origin, behavior:"instant"});
+    }
+    // The original landscape font shortcut scrolls the watchlist into view.
+    if (active === menu && panel === font) scrollTo({top:origin, behavior:"instant"});
+    active = panel;
+    const height = vv?.height || innerHeight, bottom = height + (vv?.offsetTop || 0);
+    root.style.setProperty("--visible-height", height + "px");
+    root.style.setProperty("--keyboard-gap", Math.max(0, innerHeight - bottom) + "px");
+    if (panel && panel !== font && panel !== sheet) {
+      // The full view can place the menu below two navigation rows.
+      panel.style.setProperty("--panel-room", Math.max(0, bottom - panel.getBoundingClientRect().top) + "px");
+    }
+  }
+  new MutationObserver(changes => {
+    if (changes.some(c => [...c.addedNodes,...c.removedNodes].some(n => n.matches?.(".share-dialog")))) sync();
+  }).observe(document.body, {childList:true});
+  const observer = new MutationObserver(sync);
+  for (const el of [menu, skin, tags, font]) observer.observe(el, {attributes:true, attributeFilter:["hidden"]});
+  new ResizeObserver(sync).observe($(".vw-row"));
+  for (const target of [window, vv]) target?.addEventListener("resize", sync);
+  vv?.addEventListener("scroll", sync);
+  document.addEventListener("touchmove", e => {
+    if (active && !active.contains(e.target) && e.cancelable) e.preventDefault();
+  }, {passive:false});
+  sync();
+  mobilePreferences(sync);
+});
+
+function mobilePreferences(sync) {
+  const $ = s => document.querySelector(s);
+  const small = matchMedia("(width < 700px), (height < 500px)");
+  const more = $("#vwMore"), menu = $("#vwMenu"), original = more.onclick;
+  const dialog = document.createElement("dialog");
+  dialog.id = "prefs";
+  dialog.setAttribute("aria-labelledby","prefTitle");
+  dialog.innerHTML = `
+    <header><button id="prefBack">‹ 返回</button><strong id="prefTitle"></strong><button id="prefClose">關閉</button></header>
+    <div id="prefPreview" aria-label="樣式預覽">
+      <div><b>台積電</b><span class="lightTW">黃燈</span><i class="nw now">最新</i><span class="signal"></span><span class="price">2,025</span><em>+1.25%</em></div>
+      <div><b>Apple</b><span class="lightUS">紅燈</span><i class="nw">新</i><span class="signal"></span><span class="price">211</span><em>+0.95%</em></div>
+    </div>
+    <div id="prefScroll"><div id="prefHome"></div><div id="prefControls"></div></div>`;
+  document.body.append(dialog);
+  const home = $("#prefHome"), preview = $("#prefPreview"), controls = $("#prefControls");
+  const sections = [
+    ["skin","配色","#skinBox"], ["us","美股顏色","#marketColors"],
+    ["age","標籤顏色","#ageColors"], ["tags","訊號顏色","#tagBox"],
+    ["font","字體","#fontBox"], ["layout","調整版面","#editBtn"], ["settings","設定","#vwSet"]
+  ].filter(([, , selector]) => $(selector));
+  let current, slot, afterClose, pageY;
+  const selected = s => $(s+" [aria-pressed=true]")?.textContent || "";
+  function summary() {
+    const signal = [...document.querySelectorAll(".tc-kinds button")];
+    const chosen = signal.find(b=>b.getAttribute("aria-pressed")==="true");
+    for (const chip of preview.querySelectorAll(".signal")) {
+      chip.textContent = chosen?.textContent || "均線";
+      chip.style.color = chosen?.style.getPropertyValue("--c") || "var(--tg-m)";
+    }
+    if (current) return;
+    const text = {
+      skin:selected("#skinMode"), us:$("#tone [aria-pressed=true]")?.firstChild.textContent,
+      age:selected("#ageMode"), font:selected(".ft-sizes"),
+      layout:document.documentElement.dataset.view==="full"?"詳細版":"精簡版"
+    };
+    for (const b of home.children) {
+      const k=b.dataset.page, label=b.querySelector("span");
+      label.textContent=text[k] || "";
+      const colors = k==="tags" ? signal.map(x=>x.style.getPropertyValue("--c")) :
+        k==="skin" ? ["var(--bg)"] : k==="age" ? ["var(--age-fill)"] : [];
+      for (const color of colors) {
+        const dot=document.createElement("i");
+        dot.style.background=color;
+        label.append(dot);
+      }
+    }
+  }
+  function render(page) {
+    if (slot) { slot.replaceWith(controls.firstElementChild); slot=null; }
+    current=page;
+    if (!page) {
+      dialog.close();
+      sync();
+      more.setAttribute("aria-expanded","false");
+      window.scrollTo({top:pageY,behavior:"instant"});
+      const action=afterClose;afterClose=null;
+      action?.click();
+      return;
+    }
+    if (!dialog.open) {
+      pageY=scrollY;
+      menu.hidden=true;
+      more.setAttribute("aria-expanded","true");
+      dialog.showModal();
+      sync();
+    }
+    const item=sections.find(([k])=>k===page);
+    dialog.dataset.page=page;
+    home.hidden=!!item;
+    preview.hidden=controls.hidden=!item;
+    $("#prefTitle").textContent=item?.[1] || "設定";
+    $("#prefBack").style.visibility=item?"visible":"hidden";
+    if (item) {
+      const node=$(item[2]);
+      slot=document.createComment("settings control");
+      node.before(slot);
+      controls.append(node);
+    } else current="";
+    summary();
+    $("#prefScroll").scrollTop=0;
+    (item?$("#prefBack"):$("#prefClose")).focus({preventScroll:true});
+  }
+  function visit(page) {
+    history.pushState({...history.state,stockPanel:page},"");
+    render(page);
+  }
+  function close(action) {
+    afterClose=action;
+    history.go(current?-2:-1);
+  }
+  for (const [k,name,selector] of sections) {
+    const b=document.createElement("button");
+    b.dataset.page=k;
+    b.append(name,document.createElement("span"));
+    b.onclick=()=>k==="layout"||k==="settings"?close($(selector)):visit(k);
+    home.append(b);
+  }
+  $("#prefBack").onclick=()=>history.back();
+  $("#prefClose").onclick=()=>close();
+  dialog.oncancel=e=>{e.preventDefault();history.back();};
+  dialog.addEventListener("click", e=>{
+    if (e.target.closest(".ft-top button:last-child")) {
+      e.stopPropagation();history.back();
+    }
+  },true);
+  dialog.addEventListener("click",()=>{if(current==="tags") summary();});
+  addEventListener("popstate",e=>{
+    if (small.matches && e.state?.stockPanel) render(e.state.stockPanel);
+    else if (dialog.open) render(null);
+  });
+  more.onclick=()=>small.matches?visit("home"):original();
+  small.addEventListener("change",()=>{
+    if (!small.matches && dialog.open) close();
+    if (small.matches) {menu.hidden=true;more.setAttribute("aria-expanded","false");}
+  });
+  if (small.matches && history.state?.stockPanel) render(history.state.stockPanel);
+}
 </script>
 <script>
 /* 雲端網頁專用：自動換新＋「資料更新時間」。由 cloud_live.py 內嵌進 site/index.html（本機小網站與 page/ 樣板沒有這段）。
