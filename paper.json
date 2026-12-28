@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-28T07:03:11+08:00",
+ "generated_at": "2026-12-29T07:03:22+08:00",
  "last_run_ok": true,
  "rules": {
   "fill_price_text": "訊號日收盤判斷、隔一個交易日開盤價成交",
@@ -14,16 +14,16 @@
    "currency": "TWD",
    "exists": true,
    "start_date": "2026-12-18",
-   "data_date": "2026-12-24",
+   "data_date": "2026-12-28",
    "run_ok": true,
    "initial_cash": 1000000.0,
-   "equity": 1014047.54,
+   "equity": 1014730.04,
    "cash": 799742.54,
-   "market_value": 214305.0,
-   "pnl": 14047.54,
-   "return": 0.014048,
+   "market_value": 214987.5,
+   "pnl": 14730.04,
+   "return": 0.01473,
    "realized_pnl": 0.0,
-   "unrealized_pnl": 14047.54,
+   "unrealized_pnl": 14730.04,
    "closed_trades": 0,
    "wins": 0,
    "win_rate": null,
@@ -35,16 +35,16 @@
    "positions": [
     {
      "avg_price": 146.5,
-     "close": 157.0,
-     "close_date": "2026-12-24",
+     "close": 157.5,
+     "close_date": "2026-12-28",
      "entry_date": "2026-12-23",
-     "hold_days": 1,
-     "market_value": 214305.0,
+     "hold_days": 5,
+     "market_value": 214987.5,
      "name": "楠梓電",
      "qty": 1365,
      "symbol": "2316.TW",
-     "unrealized_pct": 0.070147,
-     "unrealized_pnl": 14047.54
+     "unrealized_pct": 0.073556,
+     "unrealized_pnl": 14730.04
     }
    ],
    "fills": [
@@ -67,26 +67,53 @@
    "currency": "USD",
    "exists": true,
    "start_date": "2026-12-18",
-   "data_date": "2026-12-24",
+   "data_date": "2026-12-28",
    "run_ok": true,
    "initial_cash": 100000.0,
-   "equity": 100000.0,
-   "cash": 100000.0,
-   "market_value": 0,
-   "pnl": 0.0,
-   "return": 0.0,
+   "equity": 99819.54,
+   "cash": 80000.02,
+   "market_value": 19819.52,
+   "pnl": -180.46,
+   "return": -0.001805,
    "realized_pnl": 0.0,
-   "unrealized_pnl": 0,
+   "unrealized_pnl": -180.46,
    "closed_trades": 0,
    "wins": 0,
    "win_rate": null,
-   "max_drawdown": 0.0,
+   "max_drawdown": -0.001805,
    "halted": false,
    "halt_date": null,
    "halt_reason": "",
-   "pending": 1,
-   "positions": [],
-   "fills": []
+   "pending": 0,
+   "positions": [
+    {
+     "avg_price": 346.89,
+     "close": 343.760009765625,
+     "close_date": "2026-12-28",
+     "entry_date": "2026-12-28",
+     "hold_days": 0,
+     "market_value": 19819.52,
+     "name": "Apple",
+     "qty": 57.6551,
+     "symbol": "AAPL",
+     "unrealized_pct": -0.009023,
+     "unrealized_pnl": -180.46
+    }
+   ],
+   "fills": [
+    {
+     "date": "2026-12-28",
+     "fee": 0.0,
+     "name": "Apple",
+     "price": 346.89,
+     "qty": 57.6551,
+     "realized_pnl": null,
+     "reason": "收盤站上三線，進場",
+     "side": "buy",
+     "symbol": "AAPL",
+     "tax": 0.0
+    }
+   ]
   }
  }
 }
