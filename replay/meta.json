@@ -1617,10 +1617,10 @@
    "market": "tw",
    "ticker": "2330.TW",
    "file": "2330.json",
-   "v": "b7d91321fb",
+   "v": "4907ef3803",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1630,11 +1630,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2454",
@@ -1647,10 +1647,10 @@
    "market": "tw",
    "ticker": "2454.TW",
    "file": "2454.json",
-   "v": "9080950cf7",
+   "v": "a93cfdb96d",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1661,10 +1661,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2316",
@@ -1676,10 +1676,10 @@
    "market": "tw",
    "ticker": "2316.TW",
    "file": "2316.json",
-   "v": "8316f7997e",
+   "v": "5e81858f2e",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2183,
+   "last": "2026-12-31",
+   "bars": 2184,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1689,11 +1689,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-30"
+    "state": "bull",
+    "date": "2026-12-31"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-31"
   },
   {
    "symbol": "NVDA",
@@ -1795,10 +1795,10 @@
    "market": "tw",
    "ticker": "0050.TW",
    "file": "0050.json",
-   "v": "d481e04ebc",
+   "v": "5323e992cb",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2184,
+   "last": "2026-12-31",
+   "bars": 2185,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1809,10 +1809,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-31"
   },
   {
    "symbol": "00631L",
@@ -1824,10 +1824,10 @@
    "market": "tw",
    "ticker": "00631L.TW",
    "file": "00631L.json",
-   "v": "6abe2ebd93",
+   "v": "6d07c18049",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2184,
+   "last": "2026-12-31",
+   "bars": 2185,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1838,10 +1838,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-31"
   },
   {
    "symbol": "NVDL",
@@ -1914,10 +1914,10 @@
    "market": "tw",
    "ticker": "2360.TW",
    "file": "2360.json",
-   "v": "ba77a0796d",
+   "v": "455f5bc6bc",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -1928,10 +1928,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "QQQ",
@@ -2001,10 +2001,10 @@
    "market": "tw",
    "ticker": "2317.TW",
    "file": "2317.json",
-   "v": "2b1e68a993",
+   "v": "31abc38bd3",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
+   "last": "2026-12-31",
+   "bars": 2182,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2015,10 +2015,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2308",
@@ -2030,10 +2030,10 @@
    "market": "tw",
    "ticker": "2308.TW",
    "file": "2308.json",
-   "v": "f78efd8551",
+   "v": "6a1140dc31",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2043,11 +2043,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3711",
@@ -2059,10 +2059,10 @@
    "market": "tw",
    "ticker": "3711.TW",
    "file": "3711.json",
-   "v": "f5252cecf2",
+   "v": "c27ab10a52",
    "first": "2018-04-30",
-   "last": "2026-12-30",
-   "bars": 2113,
+   "last": "2026-12-31",
+   "bars": 2114,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2073,10 +2073,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1303",
@@ -2088,10 +2088,10 @@
    "market": "tw",
    "ticker": "1303.TW",
    "file": "1303.json",
-   "v": "f761534bb1",
+   "v": "a2caa938f2",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2102,10 +2102,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2891",
@@ -2117,10 +2117,10 @@
    "market": "tw",
    "ticker": "2891.TW",
    "file": "2891.json",
-   "v": "4de0aa0d19",
+   "v": "bfc44b566c",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2131,10 +2131,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2881",
@@ -2146,10 +2146,10 @@
    "market": "tw",
    "ticker": "2881.TW",
    "file": "2881.json",
-   "v": "03a5d96b94",
+   "v": "d8b817b14e",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2159,11 +2159,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2383",
@@ -2175,10 +2175,10 @@
    "market": "tw",
    "ticker": "2383.TW",
    "file": "2383.json",
-   "v": "dfecec8203",
+   "v": "1f7e85d2d9",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2189,10 +2189,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2303",
@@ -2204,10 +2204,10 @@
    "market": "tw",
    "ticker": "2303.TW",
    "file": "2303.json",
-   "v": "79f4ae236a",
+   "v": "31bf4eaad9",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2218,10 +2218,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2882",
@@ -2233,10 +2233,10 @@
    "market": "tw",
    "ticker": "2882.TW",
    "file": "2882.json",
-   "v": "03626f76e1",
+   "v": "451eba3e09",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2247,10 +2247,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3017",
@@ -2262,10 +2262,10 @@
    "market": "tw",
    "ticker": "3017.TW",
    "file": "3017.json",
-   "v": "b4267843ca",
+   "v": "ecd433506f",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2276,10 +2276,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3037",
@@ -2291,10 +2291,10 @@
    "market": "tw",
    "ticker": "3037.TW",
    "file": "3037.json",
-   "v": "ef5619d1d5",
+   "v": "b8d612a12b",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2305,10 +2305,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2887",
@@ -2320,10 +2320,10 @@
    "market": "tw",
    "ticker": "2887.TW",
    "file": "2887.json",
-   "v": "56c2e99b79",
+   "v": "eb2acd4811",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2334,10 +2334,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2345",
@@ -2349,10 +2349,10 @@
    "market": "tw",
    "ticker": "2345.TW",
    "file": "2345.json",
-   "v": "27c0195958",
+   "v": "64bbdcc54d",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2362,11 +2362,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "bull",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2382",
@@ -2378,10 +2378,10 @@
    "market": "tw",
    "ticker": "2382.TW",
    "file": "2382.json",
-   "v": "82accdaf6b",
+   "v": "7bbe3151b7",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2392,10 +2392,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2885",
@@ -2407,10 +2407,10 @@
    "market": "tw",
    "ticker": "2885.TW",
    "file": "2885.json",
-   "v": "0829ecacc6",
+   "v": "34b1e8119a",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2421,10 +2421,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2884",
@@ -2436,10 +2436,10 @@
    "market": "tw",
    "ticker": "2884.TW",
    "file": "2884.json",
-   "v": "58a9b6297c",
+   "v": "2ea379637e",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2450,10 +2450,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2412",
@@ -2465,10 +2465,10 @@
    "market": "tw",
    "ticker": "2412.TW",
    "file": "2412.json",
-   "v": "fbc9265cdc",
+   "v": "ca54828d8f",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2479,10 +2479,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2327",
@@ -2494,10 +2494,10 @@
    "market": "tw",
    "ticker": "2327.TW",
    "file": "2327.json",
-   "v": "a5f772c39e",
+   "v": "89e0aad1f3",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2170,
+   "last": "2026-12-31",
+   "bars": 2171,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2508,10 +2508,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2886",
@@ -2523,10 +2523,10 @@
    "market": "tw",
    "ticker": "2886.TW",
    "file": "2886.json",
-   "v": "0a45263e3b",
+   "v": "bca04d4fd2",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2537,10 +2537,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2357",
@@ -2552,10 +2552,10 @@
    "market": "tw",
    "ticker": "2357.TW",
    "file": "2357.json",
-   "v": "7732d95193",
+   "v": "e34e632164",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2566,10 +2566,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6669",
@@ -2581,10 +2581,10 @@
    "market": "tw",
    "ticker": "6669.TW",
    "file": "6669.json",
-   "v": "2de7aa652e",
+   "v": "77639ad370",
    "first": "2019-03-27",
-   "last": "2026-12-30",
-   "bars": 1890,
+   "last": "2026-12-31",
+   "bars": 1891,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2595,10 +2595,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3231",
@@ -2610,10 +2610,10 @@
    "market": "tw",
    "ticker": "3231.TW",
    "file": "3231.json",
-   "v": "52e41bf51d",
+   "v": "a944cbd280",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2624,10 +2624,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2883",
@@ -2639,10 +2639,10 @@
    "market": "tw",
    "ticker": "2883.TW",
    "file": "2883.json",
-   "v": "f5278e499c",
+   "v": "89811c691d",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2653,10 +2653,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2890",
@@ -2668,10 +2668,10 @@
    "market": "tw",
    "ticker": "2890.TW",
    "file": "2890.json",
-   "v": "79aadb1623",
+   "v": "bc39567c32",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2682,10 +2682,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3653",
@@ -2697,10 +2697,10 @@
    "market": "tw",
    "ticker": "3653.TW",
    "file": "3653.json",
-   "v": "4a42aa6351",
+   "v": "58ff6f2c96",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2711,10 +2711,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3443",
@@ -2726,10 +2726,10 @@
    "market": "tw",
    "ticker": "3443.TW",
    "file": "3443.json",
-   "v": "8607b0909f",
+   "v": "fe6c74ecde",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2739,11 +2739,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2408",
@@ -2755,10 +2755,10 @@
    "market": "tw",
    "ticker": "2408.TW",
    "file": "2408.json",
-   "v": "d0080403d4",
+   "v": "bc1ea707d1",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2769,10 +2769,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3008",
@@ -2784,10 +2784,10 @@
    "market": "tw",
    "ticker": "3008.TW",
    "file": "3008.json",
-   "v": "23671b82b3",
+   "v": "395255c679",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2797,11 +2797,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2059",
@@ -2813,10 +2813,10 @@
    "market": "tw",
    "ticker": "2059.TW",
    "file": "2059.json",
-   "v": "c44e3b1d39",
+   "v": "7df4b7c8b1",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2827,10 +2827,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2880",
@@ -2842,10 +2842,10 @@
    "market": "tw",
    "ticker": "2880.TW",
    "file": "2880.json",
-   "v": "a22d12e3d6",
+   "v": "179f0aab44",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2856,10 +2856,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2301",
@@ -2871,10 +2871,10 @@
    "market": "tw",
    "ticker": "2301.TW",
    "file": "2301.json",
-   "v": "f23bd1518e",
+   "v": "b4b8c76460",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2885,10 +2885,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2892",
@@ -2900,10 +2900,10 @@
    "market": "tw",
    "ticker": "2892.TW",
    "file": "2892.json",
-   "v": "b791414374",
+   "v": "735324d823",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2914,10 +2914,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1216",
@@ -2929,10 +2929,10 @@
    "market": "tw",
    "ticker": "1216.TW",
    "file": "1216.json",
-   "v": "19e999a8a9",
+   "v": "0ad08791ff",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2942,11 +2942,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6446",
@@ -2958,10 +2958,10 @@
    "market": "tw",
    "ticker": "6446.TW",
    "file": "6446.json",
-   "v": "90dbaa0a87",
+   "v": "64463d35c4",
    "first": "2024-01-25",
-   "last": "2026-12-30",
-   "bars": 708,
+   "last": "2026-12-31",
+   "bars": 709,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -2972,10 +2972,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2344",
@@ -2987,10 +2987,10 @@
    "market": "tw",
    "ticker": "2344.TW",
    "file": "2344.json",
-   "v": "7fca611e47",
+   "v": "3225303cfe",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3001,10 +3001,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2368",
@@ -3016,10 +3016,10 @@
    "market": "tw",
    "ticker": "2368.TW",
    "file": "2368.json",
-   "v": "fdaab65849",
+   "v": "168b9781a9",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
+   "last": "2026-12-31",
+   "bars": 2182,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3030,10 +3030,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3665",
@@ -3045,10 +3045,10 @@
    "market": "tw",
    "ticker": "3665.TW",
    "file": "3665.json",
-   "v": "1e0cfe1114",
+   "v": "ef3b3f15a8",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2186,
+   "last": "2026-12-31",
+   "bars": 2187,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3059,10 +3059,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "4958",
@@ -3074,10 +3074,10 @@
    "market": "tw",
    "ticker": "4958.TW",
    "file": "4958.json",
-   "v": "953e44f120",
+   "v": "b6d6ef837d",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3088,10 +3088,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "5880",
@@ -3103,10 +3103,10 @@
    "market": "tw",
    "ticker": "5880.TW",
    "file": "5880.json",
-   "v": "e00ec8f0a1",
+   "v": "d06455ffdc",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3117,10 +3117,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2395",
@@ -3132,10 +3132,10 @@
    "market": "tw",
    "ticker": "2395.TW",
    "file": "2395.json",
-   "v": "1c6204fcd6",
+   "v": "62c74fb5ae",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3146,10 +3146,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2603",
@@ -3161,10 +3161,10 @@
    "market": "tw",
    "ticker": "2603.TW",
    "file": "2603.json",
-   "v": "c6e3e2250d",
+   "v": "c91179a43c",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
+   "last": "2026-12-31",
+   "bars": 2182,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3175,10 +3175,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "7769",
@@ -3190,10 +3190,10 @@
    "market": "tw",
    "ticker": "7769.TW",
    "file": "7769.json",
-   "v": "19ef477321",
+   "v": "ef59d3fbaf",
    "first": "2025-11-27",
-   "last": "2026-12-30",
-   "bars": 264,
+   "last": "2026-12-31",
+   "bars": 265,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3204,10 +3204,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "8046",
@@ -3219,10 +3219,10 @@
    "market": "tw",
    "ticker": "8046.TW",
    "file": "8046.json",
-   "v": "01938845f3",
+   "v": "f3fa4a7e2c",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3233,10 +3233,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "4904",
@@ -3248,10 +3248,10 @@
    "market": "tw",
    "ticker": "4904.TW",
    "file": "4904.json",
-   "v": "e5c5377fc6",
+   "v": "c511c3b99c",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3262,10 +3262,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3045",
@@ -3277,10 +3277,10 @@
    "market": "tw",
    "ticker": "3045.TW",
    "file": "3045.json",
-   "v": "2de353311a",
+   "v": "996e4007fc",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3290,11 +3290,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6505",
@@ -3306,10 +3306,10 @@
    "market": "tw",
    "ticker": "6505.TW",
    "file": "6505.json",
-   "v": "7fc31419e4",
+   "v": "9fc974728d",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3320,10 +3320,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1301",
@@ -3335,10 +3335,10 @@
    "market": "tw",
    "ticker": "1301.TW",
    "file": "1301.json",
-   "v": "0a326e2103",
+   "v": "c752c6b481",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3349,10 +3349,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2379",
@@ -3364,10 +3364,10 @@
    "market": "tw",
    "ticker": "2379.TW",
    "file": "2379.json",
-   "v": "0dc91b77a9",
+   "v": "e73150f14d",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3378,10 +3378,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3661",
@@ -3393,10 +3393,10 @@
    "market": "tw",
    "ticker": "3661.TW",
    "file": "3661.json",
-   "v": "ba616286d8",
+   "v": "56f3f414b3",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -3407,10 +3407,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3481",
@@ -3422,1662 +3422,9 @@
    "market": "tw",
    "ticker": "3481.TW",
    "file": "3481.json",
-   "v": "c8fb640934",
+   "v": "6d6ff7bb45",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2167,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "3034",
-   "name": "聯詠",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "3034.TW",
-   "file": "3034.json",
-   "v": "cb8b1ef5c0",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1326",
-   "name": "台化",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1326.TW",
-   "file": "1326.json",
-   "v": "fc18278424",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2313",
-   "name": "華通",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2313.TW",
-   "file": "2313.json",
-   "v": "3aaa35257d",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "3044",
-   "name": "健鼎",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "3044.TW",
-   "file": "3044.json",
-   "v": "9e6be7364b",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "5876",
-   "name": "上海商銀",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "5876.TW",
-   "file": "5876.json",
-   "v": "9795409800",
-   "first": "2018-10-19",
-   "last": "2026-12-30",
-   "bars": 1993,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2002",
-   "name": "中鋼",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2002.TW",
-   "file": "2002.json",
-   "v": "188f7c002d",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2801",
-   "name": "彰銀",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2801.TW",
-   "file": "2801.json",
-   "v": "9c08282e78",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6770",
-   "name": "力積電",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6770.TW",
-   "file": "6770.json",
-   "v": "ab3af5ccd0",
-   "first": "2021-12-06",
-   "last": "2026-12-30",
-   "bars": 1229,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "3189",
-   "name": "景碩",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "3189.TW",
-   "file": "3189.json",
-   "v": "b485ef5512",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2404",
-   "name": "漢唐",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2404.TW",
-   "file": "2404.json",
-   "v": "de109ecc09",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "4938",
-   "name": "和碩",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "4938.TW",
-   "file": "4938.json",
-   "v": "305fd14736",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1101",
-   "name": "台泥",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1101.TW",
-   "file": "1101.json",
-   "v": "987eaea684",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2207",
-   "name": "和泰車",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2207.TW",
-   "file": "2207.json",
-   "v": "35f662865f",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bull",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2409",
-   "name": "友達",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2409.TW",
-   "file": "2409.json",
-   "v": "7e5eea5ceb",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6239",
-   "name": "力成",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6239.TW",
-   "file": "6239.json",
-   "v": "d439b4e99a",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2376",
-   "name": "技嘉",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2376.TW",
-   "file": "2376.json",
-   "v": "fabc023cff",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1590",
-   "name": "亞德客-KY",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1590.TW",
-   "file": "1590.json",
-   "v": "ce63f27aae",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2615",
-   "name": "萬海",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2615.TW",
-   "file": "2615.json",
-   "v": "f5dfe1e839",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2618",
-   "name": "長榮航",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2618.TW",
-   "file": "2618.json",
-   "v": "4f821b37ee",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bull",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2337",
-   "name": "旺宏",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2337.TW",
-   "file": "2337.json",
-   "v": "a5c1b3cfe4",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "3036",
-   "name": "文曄",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "3036.TW",
-   "file": "3036.json",
-   "v": "8e6c4b6905",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2184,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "3533",
-   "name": "嘉澤",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "3533.TW",
-   "file": "3533.json",
-   "v": "dd7788f351",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "5871",
-   "name": "中租-KY",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "5871.TW",
-   "file": "5871.json",
-   "v": "a120713b32",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2834",
-   "name": "臺企銀",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2834.TW",
-   "file": "2834.json",
-   "v": "024fdbaeb2",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "3702",
-   "name": "大聯大",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "3702.TW",
-   "file": "3702.json",
-   "v": "78baa9acf4",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6415",
-   "name": "矽力-KY",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6415.TW",
-   "file": "6415.json",
-   "v": "046ed61427",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2183,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2324",
-   "name": "仁寶",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2324.TW",
-   "file": "2324.json",
-   "v": "b8699aea23",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2912",
-   "name": "統一超",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2912.TW",
-   "file": "2912.json",
-   "v": "bb681e9031",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6213",
-   "name": "聯茂",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6213.TW",
-   "file": "6213.json",
-   "v": "6e9931468e",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6139",
-   "name": "亞翔",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6139.TW",
-   "file": "6139.json",
-   "v": "1de3829524",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2356",
-   "name": "英業達",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2356.TW",
-   "file": "2356.json",
-   "v": "aa1727fd83",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2609",
-   "name": "陽明",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2609.TW",
-   "file": "2609.json",
-   "v": "f9c57bdfe6",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6805",
-   "name": "富世達",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6805.TW",
-   "file": "6805.json",
-   "v": "0aa173aecf",
-   "first": "2023-11-09",
-   "last": "2026-12-30",
-   "bars": 762,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2347",
-   "name": "聯強",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2347.TW",
-   "file": "2347.json",
-   "v": "3eb1315bb0",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6515",
-   "name": "穎崴",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6515.TW",
-   "file": "6515.json",
-   "v": "48f37008d6",
-   "first": "2021-01-20",
-   "last": "2026-12-30",
-   "bars": 1442,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2377",
-   "name": "微星",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2377.TW",
-   "file": "2377.json",
-   "v": "4c3b958418",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2049",
-   "name": "上銀",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2049.TW",
-   "file": "2049.json",
-   "v": "14a4e8ca79",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bull",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1605",
-   "name": "華新",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1605.TW",
-   "file": "1605.json",
-   "v": "908974f6d1",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2474",
-   "name": "可成",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2474.TW",
-   "file": "2474.json",
-   "v": "1c7d3018eb",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bull",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2027",
-   "name": "大成鋼",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2027.TW",
-   "file": "2027.json",
-   "v": "4639625f42",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1402",
-   "name": "遠東新",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1402.TW",
-   "file": "1402.json",
-   "v": "ecfef4b244",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1519",
-   "name": "華城",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1519.TW",
-   "file": "1519.json",
-   "v": "70be2891dd",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "8996",
-   "name": "高力",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "8996.TW",
-   "file": "8996.json",
-   "v": "083871bbcb",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2353",
-   "name": "宏碁",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2353.TW",
-   "file": "2353.json",
-   "v": "f6da5183e6",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1560",
-   "name": "中砂",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1560.TW",
-   "file": "1560.json",
-   "v": "1e1ce3c6df",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1102",
-   "name": "亞泥",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1102.TW",
-   "file": "1102.json",
-   "v": "b5aaa476cd",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6285",
-   "name": "啟碁",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6285.TW",
-   "file": "6285.json",
-   "v": "3415711c27",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bull",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1504",
-   "name": "東元",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1504.TW",
-   "file": "1504.json",
-   "v": "9c7c87337b",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "5434",
-   "name": "崇越",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "5434.TW",
-   "file": "5434.json",
-   "v": "c2881af386",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "1476",
-   "name": "儒鴻",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "1476.TW",
-   "file": "1476.json",
-   "v": "9d0a2aa19f",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2610",
-   "name": "華航",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2610.TW",
-   "file": "2610.json",
-   "v": "9dbc5c08cc",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6257",
-   "name": "矽格",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6257.TW",
-   "file": "6257.json",
-   "v": "d591909fa2",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2812",
-   "name": "台中銀",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2812.TW",
-   "file": "2812.json",
-   "v": "abbbbb7659",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2492",
-   "name": "華新科",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2492.TW",
-   "file": "2492.json",
-   "v": "1a1196b10d",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6919",
-   "name": "康霈",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6919.TW",
-   "file": "6919.json",
-   "v": "1b6760e117",
-   "first": "2024-10-04",
-   "last": "2026-12-30",
-   "bars": 539,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bull",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2385",
-   "name": "群光",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2385.TW",
-   "file": "2385.json",
-   "v": "fb04f0bd08",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "range",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "6442",
-   "name": "光聖",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "6442.TW",
-   "file": "6442.json",
-   "v": "19e3b3cbec",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "bars": 2168,
    "note": "",
    "costs": {
@@ -5089,10 +3436,1663 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "3034",
+   "name": "聯詠",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3034.TW",
+   "file": "3034.json",
+   "v": "ea78631053",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1326",
+   "name": "台化",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1326.TW",
+   "file": "1326.json",
+   "v": "53710aff3c",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2313",
+   "name": "華通",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2313.TW",
+   "file": "2313.json",
+   "v": "0c5caa7501",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "3044",
+   "name": "健鼎",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3044.TW",
+   "file": "3044.json",
+   "v": "e6f907082d",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "5876",
+   "name": "上海商銀",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "5876.TW",
+   "file": "5876.json",
+   "v": "1c987dd5cb",
+   "first": "2018-10-19",
+   "last": "2026-12-31",
+   "bars": 1994,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2002",
+   "name": "中鋼",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2002.TW",
+   "file": "2002.json",
+   "v": "ad0cb6b7fb",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2801",
+   "name": "彰銀",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2801.TW",
+   "file": "2801.json",
+   "v": "80376ac582",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6770",
+   "name": "力積電",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6770.TW",
+   "file": "6770.json",
+   "v": "acfd0d63c5",
+   "first": "2021-12-06",
+   "last": "2026-12-31",
+   "bars": 1230,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "3189",
+   "name": "景碩",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3189.TW",
+   "file": "3189.json",
+   "v": "015c2bb089",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2404",
+   "name": "漢唐",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2404.TW",
+   "file": "2404.json",
+   "v": "297cbde3bf",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2182,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "4938",
+   "name": "和碩",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "4938.TW",
+   "file": "4938.json",
+   "v": "8d53ff350a",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1101",
+   "name": "台泥",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1101.TW",
+   "file": "1101.json",
+   "v": "8114f9f073",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2207",
+   "name": "和泰車",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2207.TW",
+   "file": "2207.json",
+   "v": "e12f12a4ff",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bull",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2409",
+   "name": "友達",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2409.TW",
+   "file": "2409.json",
+   "v": "bcddfdeadb",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2182,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6239",
+   "name": "力成",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6239.TW",
+   "file": "6239.json",
+   "v": "ba2c8eda41",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2376",
+   "name": "技嘉",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2376.TW",
+   "file": "2376.json",
+   "v": "a25b5b5c62",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1590",
+   "name": "亞德客-KY",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1590.TW",
+   "file": "1590.json",
+   "v": "0478191619",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2615",
+   "name": "萬海",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2615.TW",
+   "file": "2615.json",
+   "v": "c649249082",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2618",
+   "name": "長榮航",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2618.TW",
+   "file": "2618.json",
+   "v": "ea5f2d3d4f",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bull",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2337",
+   "name": "旺宏",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2337.TW",
+   "file": "2337.json",
+   "v": "f65cbd80f9",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "3036",
+   "name": "文曄",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3036.TW",
+   "file": "3036.json",
+   "v": "550e1420d8",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2185,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "3533",
+   "name": "嘉澤",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3533.TW",
+   "file": "3533.json",
+   "v": "852112e004",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "5871",
+   "name": "中租-KY",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "5871.TW",
+   "file": "5871.json",
+   "v": "98fe1cf280",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2834",
+   "name": "臺企銀",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2834.TW",
+   "file": "2834.json",
+   "v": "efc30e8e7c",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "3702",
+   "name": "大聯大",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "3702.TW",
+   "file": "3702.json",
+   "v": "86d8a7d8fa",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2182,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6415",
+   "name": "矽力-KY",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6415.TW",
+   "file": "6415.json",
+   "v": "2c4c39ee4c",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2184,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2324",
+   "name": "仁寶",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2324.TW",
+   "file": "2324.json",
+   "v": "e01a209f39",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2912",
+   "name": "統一超",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2912.TW",
+   "file": "2912.json",
+   "v": "9d8bbb1e26",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6213",
+   "name": "聯茂",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6213.TW",
+   "file": "6213.json",
+   "v": "2549b8c066",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6139",
+   "name": "亞翔",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6139.TW",
+   "file": "6139.json",
+   "v": "517a0ff978",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2356",
+   "name": "英業達",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2356.TW",
+   "file": "2356.json",
+   "v": "56f6c6d7f5",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2609",
+   "name": "陽明",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2609.TW",
+   "file": "2609.json",
+   "v": "912e46c75a",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6805",
+   "name": "富世達",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6805.TW",
+   "file": "6805.json",
+   "v": "467f973859",
+   "first": "2023-11-09",
+   "last": "2026-12-31",
+   "bars": 763,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2347",
+   "name": "聯強",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2347.TW",
+   "file": "2347.json",
+   "v": "5d559ea27e",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6515",
+   "name": "穎崴",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6515.TW",
+   "file": "6515.json",
+   "v": "0f46a27594",
+   "first": "2021-01-20",
+   "last": "2026-12-31",
+   "bars": 1443,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2377",
+   "name": "微星",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2377.TW",
+   "file": "2377.json",
+   "v": "624b2680a6",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2049",
+   "name": "上銀",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2049.TW",
+   "file": "2049.json",
+   "v": "fefb5949c0",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bull",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1605",
+   "name": "華新",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1605.TW",
+   "file": "1605.json",
+   "v": "1975569372",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2474",
+   "name": "可成",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2474.TW",
+   "file": "2474.json",
+   "v": "5dd7b9f4cf",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bull",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2027",
+   "name": "大成鋼",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2027.TW",
+   "file": "2027.json",
+   "v": "21308cec83",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1402",
+   "name": "遠東新",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1402.TW",
+   "file": "1402.json",
+   "v": "2225a88895",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1519",
+   "name": "華城",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1519.TW",
+   "file": "1519.json",
+   "v": "97840b34f3",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bull",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "8996",
+   "name": "高力",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "8996.TW",
+   "file": "8996.json",
+   "v": "75d97f65f9",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2353",
+   "name": "宏碁",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2353.TW",
+   "file": "2353.json",
+   "v": "3ccdfe39b3",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1560",
+   "name": "中砂",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1560.TW",
+   "file": "1560.json",
+   "v": "fbb6de95c8",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1102",
+   "name": "亞泥",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1102.TW",
+   "file": "1102.json",
+   "v": "339d9e65dc",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6285",
+   "name": "啟碁",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6285.TW",
+   "file": "6285.json",
+   "v": "6f645ac7e2",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bull",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1504",
+   "name": "東元",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1504.TW",
+   "file": "1504.json",
+   "v": "6f4a145f49",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2188,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "5434",
+   "name": "崇越",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "5434.TW",
+   "file": "5434.json",
+   "v": "37a7639010",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "1476",
+   "name": "儒鴻",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "1476.TW",
+   "file": "1476.json",
+   "v": "223d2893c7",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2610",
+   "name": "華航",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2610.TW",
+   "file": "2610.json",
+   "v": "229ef10cb7",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6257",
+   "name": "矽格",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6257.TW",
+   "file": "6257.json",
+   "v": "e3035fd4ee",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2812",
+   "name": "台中銀",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2812.TW",
+   "file": "2812.json",
+   "v": "d3245a45e9",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2492",
+   "name": "華新科",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2492.TW",
+   "file": "2492.json",
+   "v": "2f18fc84b2",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6919",
+   "name": "康霈",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6919.TW",
+   "file": "6919.json",
+   "v": "25b9950c45",
+   "first": "2024-10-04",
+   "last": "2026-12-31",
+   "bars": 540,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2385",
+   "name": "群光",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2385.TW",
+   "file": "2385.json",
+   "v": "6739a24216",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "6442",
+   "name": "光聖",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "6442.TW",
+   "file": "6442.json",
+   "v": "c08248453b",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2169,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "bear",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1802",
@@ -5104,10 +5104,10 @@
    "market": "tw",
    "ticker": "1802.TW",
    "file": "1802.json",
-   "v": "6601a0d8fd",
+   "v": "c09690bc15",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5118,10 +5118,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "8464",
@@ -5133,10 +5133,10 @@
    "market": "tw",
    "ticker": "8464.TW",
    "file": "8464.json",
-   "v": "beb69a8702",
+   "v": "220be5b04b",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5146,11 +5146,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3023",
@@ -5162,10 +5162,10 @@
    "market": "tw",
    "ticker": "3023.TW",
    "file": "3023.json",
-   "v": "ea048d779d",
+   "v": "72d345d8a7",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5176,10 +5176,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3706",
@@ -5191,10 +5191,10 @@
    "market": "tw",
    "ticker": "3706.TW",
    "file": "3706.json",
-   "v": "87162ef125",
+   "v": "0a30d8cac6",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5205,10 +5205,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "9904",
@@ -5220,10 +5220,10 @@
    "market": "tw",
    "ticker": "9904.TW",
    "file": "9904.json",
-   "v": "a0ac45be15",
+   "v": "72e09519af",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5234,10 +5234,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6531",
@@ -5249,10 +5249,10 @@
    "market": "tw",
    "ticker": "6531.TW",
    "file": "6531.json",
-   "v": "6075544826",
+   "v": "85520b23fd",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
+   "last": "2026-12-31",
+   "bars": 2182,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5263,10 +5263,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2455",
@@ -5278,10 +5278,10 @@
    "market": "tw",
    "ticker": "2455.TW",
    "file": "2455.json",
-   "v": "d80517b113",
+   "v": "e4a81bb7f5",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5292,10 +5292,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1513",
@@ -5307,10 +5307,10 @@
    "market": "tw",
    "ticker": "1513.TW",
    "file": "1513.json",
-   "v": "143b55cc6a",
+   "v": "a9b04000bb",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5321,10 +5321,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2105",
@@ -5336,10 +5336,10 @@
    "market": "tw",
    "ticker": "2105.TW",
    "file": "2105.json",
-   "v": "5229cf79df",
+   "v": "e089e501e4",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5350,10 +5350,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2542",
@@ -5365,10 +5365,10 @@
    "market": "tw",
    "ticker": "2542.TW",
    "file": "2542.json",
-   "v": "24749f9672",
+   "v": "13c42bb975",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5379,10 +5379,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6409",
@@ -5394,10 +5394,10 @@
    "market": "tw",
    "ticker": "6409.TW",
    "file": "6409.json",
-   "v": "24ab5c5de7",
+   "v": "cd6b744cf1",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5408,10 +5408,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "7750",
@@ -5423,10 +5423,10 @@
    "market": "tw",
    "ticker": "7750.TW",
    "file": "7750.json",
-   "v": "d7ecf9c00b",
+   "v": "d25cb2f384",
    "first": "2025-09-17",
-   "last": "2026-12-30",
-   "bars": 311,
+   "last": "2026-12-31",
+   "bars": 312,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5437,10 +5437,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3026",
@@ -5452,10 +5452,10 @@
    "market": "tw",
    "ticker": "3026.TW",
    "file": "3026.json",
-   "v": "43d462fa9c",
+   "v": "da9038e134",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5466,10 +5466,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2633",
@@ -5481,10 +5481,10 @@
    "market": "tw",
    "ticker": "2633.TW",
    "file": "2633.json",
-   "v": "6ce7bc5cf4",
+   "v": "345def160c",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5495,10 +5495,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3006",
@@ -5510,10 +5510,10 @@
    "market": "tw",
    "ticker": "3006.TW",
    "file": "3006.json",
-   "v": "f822302415",
+   "v": "999c6a74fe",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5524,10 +5524,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2354",
@@ -5539,10 +5539,10 @@
    "market": "tw",
    "ticker": "2354.TW",
    "file": "2354.json",
-   "v": "5f52f86ca5",
+   "v": "63861de817",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5553,10 +5553,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2451",
@@ -5568,10 +5568,10 @@
    "market": "tw",
    "ticker": "2451.TW",
    "file": "2451.json",
-   "v": "357b11078d",
+   "v": "77cc9c7330",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5581,11 +5581,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-30"
+    "state": "bull",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1717",
@@ -5597,10 +5597,10 @@
    "market": "tw",
    "ticker": "1717.TW",
    "file": "1717.json",
-   "v": "2cf093a90c",
+   "v": "bc349c93af",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
+   "last": "2026-12-31",
+   "bars": 2182,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5611,10 +5611,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1503",
@@ -5626,10 +5626,10 @@
    "market": "tw",
    "ticker": "1503.TW",
    "file": "1503.json",
-   "v": "4b435ac8b1",
+   "v": "35cb79c423",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5640,10 +5640,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "5269",
@@ -5655,10 +5655,10 @@
    "market": "tw",
    "ticker": "5269.TW",
    "file": "5269.json",
-   "v": "e836b9b4b0",
+   "v": "ed60c009b5",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5669,10 +5669,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "1229",
@@ -5684,10 +5684,10 @@
    "market": "tw",
    "ticker": "1229.TW",
    "file": "1229.json",
-   "v": "3a5289f213",
+   "v": "cd96382099",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
+   "last": "2026-12-31",
+   "bars": 2188,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5698,10 +5698,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "9945",
@@ -5713,10 +5713,10 @@
    "market": "tw",
    "ticker": "9945.TW",
    "file": "9945.json",
-   "v": "32eaa8a1c8",
+   "v": "461301b6be",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2174,
+   "last": "2026-12-31",
+   "bars": 2175,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5727,10 +5727,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6691",
@@ -5742,10 +5742,10 @@
    "market": "tw",
    "ticker": "6691.TW",
    "file": "6691.json",
-   "v": "abecabd9fd",
+   "v": "7439e56f61",
    "first": "2022-01-03",
-   "last": "2026-12-30",
-   "bars": 1210,
+   "last": "2026-12-31",
+   "bars": 1211,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5756,10 +5756,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3005",
@@ -5771,10 +5771,10 @@
    "market": "tw",
    "ticker": "3005.TW",
    "file": "3005.json",
-   "v": "d7afc7734f",
+   "v": "4fff314e81",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5785,10 +5785,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3167",
@@ -5800,10 +5800,10 @@
    "market": "tw",
    "ticker": "3167.TW",
    "file": "3167.json",
-   "v": "638ee683f0",
+   "v": "93b8b6f959",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5814,10 +5814,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6196",
@@ -5829,10 +5829,10 @@
    "market": "tw",
    "ticker": "6196.TW",
    "file": "6196.json",
-   "v": "386b54c296",
+   "v": "31f491dd0e",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5843,10 +5843,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6789",
@@ -5858,10 +5858,10 @@
    "market": "tw",
    "ticker": "6789.TW",
    "file": "6789.json",
-   "v": "fc48c094e2",
+   "v": "797792fa3f",
    "first": "2022-06-30",
-   "last": "2026-12-30",
-   "bars": 1094,
+   "last": "2026-12-31",
+   "bars": 1095,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5872,10 +5872,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3030",
@@ -5887,10 +5887,10 @@
    "market": "tw",
    "ticker": "3030.TW",
    "file": "3030.json",
-   "v": "f9f0e22365",
+   "v": "63945f9eab",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5901,10 +5901,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "8210",
@@ -5916,10 +5916,10 @@
    "market": "tw",
    "ticker": "8210.TW",
    "file": "8210.json",
-   "v": "a226eaa587",
+   "v": "d850b70b45",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5930,10 +5930,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6526",
@@ -5945,10 +5945,10 @@
    "market": "tw",
    "ticker": "6526.TW",
    "file": "6526.json",
-   "v": "cbbeb0925f",
+   "v": "612d026637",
    "first": "2023-10-19",
-   "last": "2026-12-30",
-   "bars": 777,
+   "last": "2026-12-31",
+   "bars": 778,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5959,10 +5959,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2646",
@@ -5974,10 +5974,10 @@
    "market": "tw",
    "ticker": "2646.TW",
    "file": "2646.json",
-   "v": "79dcc2abcb",
+   "v": "7794b829c7",
    "first": "2024-10-25",
-   "last": "2026-12-30",
-   "bars": 530,
+   "last": "2026-12-31",
+   "bars": 531,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -5988,10 +5988,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2838",
@@ -6003,10 +6003,10 @@
    "market": "tw",
    "ticker": "2838.TW",
    "file": "2838.json",
-   "v": "d3decc25bb",
+   "v": "e511d0b008",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6017,10 +6017,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "6781",
@@ -6032,10 +6032,10 @@
    "market": "tw",
    "ticker": "6781.TW",
    "file": "6781.json",
-   "v": "50c2205a13",
+   "v": "7b4dd4e628",
    "first": "2021-03-22",
-   "last": "2026-12-30",
-   "bars": 1407,
+   "last": "2026-12-31",
+   "bars": 1408,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6046,10 +6046,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "9910",
@@ -6061,10 +6061,10 @@
    "market": "tw",
    "ticker": "9910.TW",
    "file": "9910.json",
-   "v": "ba9aa1168e",
+   "v": "4fe51a5656",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6074,11 +6074,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
+    "state": "range",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2645",
@@ -6090,10 +6090,10 @@
    "market": "tw",
    "ticker": "2645.TW",
    "file": "2645.json",
-   "v": "5d5d532f65",
+   "v": "4560fdff6d",
    "first": "2023-03-14",
-   "last": "2026-12-30",
-   "bars": 924,
+   "last": "2026-12-31",
+   "bars": 925,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6103,11 +6103,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-30"
+    "state": "bull",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3532",
@@ -6119,10 +6119,10 @@
    "market": "tw",
    "ticker": "3532.TW",
    "file": "3532.json",
-   "v": "c2bbe569c7",
+   "v": "237c0b297a",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2181,
+   "last": "2026-12-31",
+   "bars": 2182,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6133,10 +6133,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2466",
@@ -6148,10 +6148,10 @@
    "market": "tw",
    "ticker": "2466.TW",
    "file": "2466.json",
-   "v": "895ac13edd",
+   "v": "4febecb478",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6161,11 +6161,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-30"
+    "state": "bull",
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "3406",
@@ -6177,10 +6177,10 @@
    "market": "tw",
    "ticker": "3406.TW",
    "file": "3406.json",
-   "v": "b2e8eb29d2",
+   "v": "8aec229393",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2188,
+   "last": "2026-12-31",
+   "bars": 2189,
    "note": "",
    "costs": {
     "fee_rate": 0.001425,
@@ -6191,10 +6191,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "2449",
@@ -6206,38 +6206,9 @@
    "market": "tw",
    "ticker": "2449.TW",
    "file": "2449.json",
-   "v": "735032819e",
+   "v": "05cb3898bc",
    "first": "2018-01-02",
-   "last": "2026-12-30",
-   "bars": 2187,
-   "note": "",
-   "costs": {
-    "fee_rate": 0.001425,
-    "fee_discount": 1.0,
-    "min_fee": 20.0,
-    "sell_tax_rate": 0.003,
-    "is_etf": false
-   },
-   "regime": {
-    "state": "bear",
-    "date": "2026-12-30"
-   },
-   "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
-  },
-  {
-   "symbol": "2855",
-   "name": "統一證",
-   "group": "pool",
-   "groups": [
-    "tw150"
-   ],
-   "market": "tw",
-   "ticker": "2855.TW",
-   "file": "2855.json",
-   "v": "cdc17be9a3",
-   "first": "2018-01-02",
-   "last": "2026-12-30",
+   "last": "2026-12-31",
    "bars": 2188,
    "note": "",
    "costs": {
@@ -6249,10 +6220,39 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-30"
+    "date": "2026-12-31"
    },
    "source": "twse",
-   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-30"
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
+  },
+  {
+   "symbol": "2855",
+   "name": "統一證",
+   "group": "pool",
+   "groups": [
+    "tw150"
+   ],
+   "market": "tw",
+   "ticker": "2855.TW",
+   "file": "2855.json",
+   "v": "6757799d9c",
+   "first": "2018-01-02",
+   "last": "2026-12-31",
+   "bars": 2189,
+   "note": "",
+   "costs": {
+    "fee_rate": 0.001425,
+    "fee_discount": 1.0,
+    "min_fee": 20.0,
+    "sell_tax_rate": 0.003,
+    "is_etf": false
+   },
+   "regime": {
+    "state": "range",
+    "date": "2026-12-31"
+   },
+   "source": "twse",
+   "source_note": "股價來源：證交所官方日 K（自行還原權息），資料到 2026-12-31"
   },
   {
    "symbol": "GOOG",
@@ -10326,7 +10326,7 @@
  },
  "custom_note": "自訂策略只存在這個瀏覽器裡，不會送到任何地方。",
  "about": [
-  "股價更新到：台股 2026-12-30、美股 2026-12-30、日股 2026-12-30、韓股 2026-12-30。平日台灣時間下午三點多更新。",
+  "股價更新到：台股 2026-12-31、美股 2026-12-30、日股 2026-12-30、韓股 2026-12-30。平日台灣時間下午三點多更新。",
   "股價來源：台灣 50＋中型 100 有 150 檔用證交所官方日 K，自行還原權息；其餘用 Yahoo Finance 還原權息日 K。台股最新幾天有缺時，用證交所、櫃買中心的資料補上。每檔的來源和資料日寫在回放結果下方。",
   "所有計算都在你的瀏覽器裡進行。這裡只是歷史回測，不會下單，也不構成投資建議。"
  ]
