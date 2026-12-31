@@ -1601,7 +1601,7 @@
   "fetched": "2026-12-20",
   "count": 150,
   "next": null,
-  "checked_at": "2026-12-30T16:01:00+08:00",
+  "checked_at": "2026-12-31T13:55:46+08:00",
   "notes": [],
   "bias": "這是目前的成分股名單。用它回測過去會有倖存者偏差：後來變大的公司才會在名單裡，被剔除或下市的不在，結果通常偏好。"
  },
@@ -1676,7 +1676,7 @@
    "market": "tw",
    "ticker": "2316.TW",
    "file": "2316.json",
-   "v": "cef6c8a5a3",
+   "v": "8316f7997e",
    "first": "2018-01-02",
    "last": "2026-12-30",
    "bars": 2183,
@@ -1706,10 +1706,10 @@
    "market": "us",
    "ticker": "NVDA",
    "file": "NVDA.json",
-   "v": "10cb433c50",
+   "v": "3f9088394f",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1720,10 +1720,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SNDK",
@@ -1736,10 +1736,10 @@
    "market": "us",
    "ticker": "SNDK",
    "file": "SNDK.json",
-   "v": "eb681420b7",
+   "v": "ebf26fad70",
    "first": "2025-02-13",
-   "last": "2026-12-29",
-   "bars": 471,
+   "last": "2026-12-30",
+   "bars": 472,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1750,10 +1750,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AAPL",
@@ -1766,10 +1766,10 @@
    "market": "us",
    "ticker": "AAPL",
    "file": "AAPL.json",
-   "v": "448b34700c",
+   "v": "cdd4876b22",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1780,10 +1780,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "0050",
@@ -1795,7 +1795,7 @@
    "market": "tw",
    "ticker": "0050.TW",
    "file": "0050.json",
-   "v": "ee4fb5852e",
+   "v": "d481e04ebc",
    "first": "2018-01-02",
    "last": "2026-12-30",
    "bars": 2184,
@@ -1824,7 +1824,7 @@
    "market": "tw",
    "ticker": "00631L.TW",
    "file": "00631L.json",
-   "v": "418cabb84e",
+   "v": "6abe2ebd93",
    "first": "2018-01-02",
    "last": "2026-12-30",
    "bars": 2184,
@@ -1854,10 +1854,10 @@
    "market": "us",
    "ticker": "NVDL",
    "file": "NVDL.json",
-   "v": "31745b075c",
+   "v": "e6daac1653",
    "first": "2022-12-13",
-   "last": "2026-12-29",
-   "bars": 1014,
+   "last": "2026-12-30",
+   "bars": 1015,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1868,10 +1868,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SNXX",
@@ -1884,10 +1884,10 @@
    "market": "us",
    "ticker": "SNXX",
    "file": "SNXX.json",
-   "v": "b845a71866",
+   "v": "247e1d2015",
    "first": "2026-01-27",
-   "last": "2026-12-29",
-   "bars": 233,
+   "last": "2026-12-30",
+   "bars": 234,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1898,10 +1898,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "2360",
@@ -1943,10 +1943,10 @@
    "market": "us",
    "ticker": "QQQ",
    "file": "QQQ.json",
-   "v": "3796702a6a",
+   "v": "10633b8eac",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1957,10 +1957,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SPY",
@@ -1972,10 +1972,10 @@
    "market": "us",
    "ticker": "SPY",
    "file": "SPY.json",
-   "v": "9a43357567",
+   "v": "4262898996",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -1986,10 +1986,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "2317",
@@ -6264,10 +6264,10 @@
    "market": "us",
    "ticker": "GOOG",
    "file": "GOOG.json",
-   "v": "818080e0a4",
+   "v": "3b8166af63",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6278,10 +6278,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "TSM",
@@ -6293,10 +6293,10 @@
    "market": "us",
    "ticker": "TSM",
    "file": "TSM.json",
-   "v": "f0188ac052",
+   "v": "5d953c1a61",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6307,10 +6307,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "TSMX",
@@ -6322,10 +6322,10 @@
    "market": "us",
    "ticker": "TSMX",
    "file": "TSMX.json",
-   "v": "082ba5a85a",
+   "v": "78bb566f29",
    "first": "2024-10-03",
-   "last": "2026-12-29",
-   "bars": 561,
+   "last": "2026-12-30",
+   "bars": 562,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6336,10 +6336,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "META",
@@ -6351,10 +6351,10 @@
    "market": "us",
    "ticker": "META",
    "file": "META.json",
-   "v": "f6b49f6eed",
+   "v": "79f6b9ed1f",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6365,10 +6365,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "MSFT",
@@ -6380,10 +6380,10 @@
    "market": "us",
    "ticker": "MSFT",
    "file": "MSFT.json",
-   "v": "96a8c2b453",
+   "v": "b5b249e8aa",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6394,10 +6394,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "TSLA",
@@ -6409,10 +6409,10 @@
    "market": "us",
    "ticker": "TSLA",
    "file": "TSLA.json",
-   "v": "bb9df0b392",
+   "v": "3ffbe90e78",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6422,11 +6422,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bull",
-    "date": "2026-12-29"
+    "state": "range",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AMZN",
@@ -6438,10 +6438,10 @@
    "market": "us",
    "ticker": "AMZN",
    "file": "AMZN.json",
-   "v": "f2ae5ac308",
+   "v": "3ff06e7d2e",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6452,10 +6452,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AVGO",
@@ -6467,10 +6467,10 @@
    "market": "us",
    "ticker": "AVGO",
    "file": "AVGO.json",
-   "v": "46a891d94a",
+   "v": "6e9d920836",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6481,10 +6481,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "ORCL",
@@ -6496,10 +6496,10 @@
    "market": "us",
    "ticker": "ORCL",
    "file": "ORCL.json",
-   "v": "75d401501c",
+   "v": "7bfd65d8c2",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6510,10 +6510,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "ANT",
@@ -6525,10 +6525,10 @@
    "market": "us",
    "ticker": "ANT",
    "file": "ANT.json",
-   "v": "f74e144a7e",
+   "v": "afb80500ac",
    "first": "2026-11-19",
-   "last": "2026-12-29",
-   "bars": 27,
+   "last": "2026-12-30",
+   "bars": 28,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6538,7 +6538,7 @@
     "is_etf": false
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "NET",
@@ -6550,10 +6550,10 @@
    "market": "us",
    "ticker": "NET",
    "file": "NET.json",
-   "v": "951304ebb7",
+   "v": "1221dbe8f6",
    "first": "2019-09-13",
-   "last": "2026-12-29",
-   "bars": 1833,
+   "last": "2026-12-30",
+   "bars": 1834,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6564,10 +6564,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "CRWD",
@@ -6579,10 +6579,10 @@
    "market": "us",
    "ticker": "CRWD",
    "file": "CRWD.json",
-   "v": "460c7fe4b9",
+   "v": "cf75d95a7f",
    "first": "2019-06-12",
-   "last": "2026-12-29",
-   "bars": 1898,
+   "last": "2026-12-30",
+   "bars": 1899,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6593,10 +6593,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "PANW",
@@ -6608,10 +6608,10 @@
    "market": "us",
    "ticker": "PANW",
    "file": "PANW.json",
-   "v": "83d54e25ce",
+   "v": "efec771e58",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6622,10 +6622,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "CRM",
@@ -6637,10 +6637,10 @@
    "market": "us",
    "ticker": "CRM",
    "file": "CRM.json",
-   "v": "a21bbeab0d",
+   "v": "932a16c965",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6651,10 +6651,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SWMR",
@@ -6666,10 +6666,10 @@
    "market": "us",
    "ticker": "SWMR",
    "file": "SWMR.json",
-   "v": "8efc77febf",
+   "v": "8d1a091a68",
    "first": "2026-03-17",
-   "last": "2026-12-29",
-   "bars": 199,
+   "last": "2026-12-30",
+   "bars": 200,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6679,11 +6679,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-29"
+    "state": "range",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "QLYS",
@@ -6695,10 +6695,10 @@
    "market": "us",
    "ticker": "QLYS",
    "file": "QLYS.json",
-   "v": "84df6fa708",
+   "v": "84187fa100",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6709,10 +6709,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SNDU",
@@ -6724,10 +6724,10 @@
    "market": "us",
    "ticker": "SNDU",
    "file": "SNDU.json",
-   "v": "5fd90b9439",
+   "v": "1629fbb1e1",
    "first": "2026-03-12",
-   "last": "2026-12-29",
-   "bars": 202,
+   "last": "2026-12-30",
+   "bars": 203,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6738,10 +6738,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SNDQ",
@@ -6753,10 +6753,10 @@
    "market": "us",
    "ticker": "SNDQ",
    "file": "SNDQ.json",
-   "v": "5ff2a8ea6a",
+   "v": "8649444d2a",
    "first": "2026-04-23",
-   "last": "2026-12-29",
-   "bars": 173,
+   "last": "2026-12-30",
+   "bars": 174,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6767,10 +6767,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SKUU",
@@ -6782,10 +6782,10 @@
    "market": "us",
    "ticker": "SKUU",
    "file": "SKUU.json",
-   "v": "f80919a1cf",
+   "v": "38553af14d",
    "first": "2026-07-14",
-   "last": "2026-12-29",
-   "bars": 118,
+   "last": "2026-12-30",
+   "bars": 119,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6796,10 +6796,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SKHY",
@@ -6811,10 +6811,10 @@
    "market": "us",
    "ticker": "SKHY",
    "file": "SKHY.json",
-   "v": "7a2ee1f569",
+   "v": "ab3a2a3282",
    "first": "2026-07-10",
-   "last": "2026-12-29",
-   "bars": 120,
+   "last": "2026-12-30",
+   "bars": 121,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6825,10 +6825,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SKHX",
@@ -6840,10 +6840,10 @@
    "market": "us",
    "ticker": "SKHX",
    "file": "SKHX.json",
-   "v": "0fbb22c2d9",
+   "v": "ee5b31861c",
    "first": "2026-07-14",
-   "last": "2026-12-29",
-   "bars": 118,
+   "last": "2026-12-30",
+   "bars": 119,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6854,10 +6854,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "MU",
@@ -6869,10 +6869,10 @@
    "market": "us",
    "ticker": "MU",
    "file": "MU.json",
-   "v": "eb2dce1330",
+   "v": "acab616380",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6882,11 +6882,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-29"
+    "state": "bear",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "MUU",
@@ -6898,10 +6898,10 @@
    "market": "us",
    "ticker": "MUU",
    "file": "MUU.json",
-   "v": "c95f03e568",
+   "v": "af29d982a7",
    "first": "2024-10-10",
-   "last": "2026-12-29",
-   "bars": 556,
+   "last": "2026-12-30",
+   "bars": 557,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6912,10 +6912,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "MULL",
@@ -6927,10 +6927,10 @@
    "market": "us",
    "ticker": "MULL",
    "file": "MULL.json",
-   "v": "6748420af5",
+   "v": "29b7cb12a7",
    "first": "2024-11-12",
-   "last": "2026-12-29",
-   "bars": 533,
+   "last": "2026-12-30",
+   "bars": 534,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6941,10 +6941,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "WDC",
@@ -6956,10 +6956,10 @@
    "market": "us",
    "ticker": "WDC",
    "file": "WDC.json",
-   "v": "44aa8f914c",
+   "v": "27543a2d67",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6969,11 +6969,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-29"
+    "state": "bull",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "STX",
@@ -6985,10 +6985,10 @@
    "market": "us",
    "ticker": "STX",
    "file": "STX.json",
-   "v": "fcf34a7322",
+   "v": "8195b51491",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -6999,10 +6999,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "285A.T",
@@ -7043,7 +7043,7 @@
    "market": "kr",
    "ticker": "005930.KS",
    "file": "005930.KS.json",
-   "v": "ac14921053",
+   "v": "b10e2ce58a",
    "first": "2018-01-02",
    "last": "2026-12-30",
    "bars": 2204,
@@ -7072,7 +7072,7 @@
    "market": "kr",
    "ticker": "000660.KS",
    "file": "000660.KS.json",
-   "v": "c04ba235ce",
+   "v": "2565495ee3",
    "first": "2018-01-02",
    "last": "2026-12-30",
    "bars": 2204,
@@ -7101,10 +7101,10 @@
    "market": "us",
    "ticker": "SPCX",
    "file": "SPCX.json",
-   "v": "8ecc1367f4",
+   "v": "94ccdcafe7",
    "first": "2026-06-12",
-   "last": "2026-12-29",
-   "bars": 138,
+   "last": "2026-12-30",
+   "bars": 139,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7115,10 +7115,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "SPCH",
@@ -7130,10 +7130,10 @@
    "market": "us",
    "ticker": "SPCH",
    "file": "SPCH.json",
-   "v": "194ee888b3",
+   "v": "0eca98e178",
    "first": "2026-06-15",
-   "last": "2026-12-29",
-   "bars": 137,
+   "last": "2026-12-30",
+   "bars": 138,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7144,10 +7144,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "NASA",
@@ -7159,10 +7159,10 @@
    "market": "us",
    "ticker": "NASA",
    "file": "NASA.json",
-   "v": "305abca73b",
+   "v": "02cddc8de2",
    "first": "2026-03-31",
-   "last": "2026-12-29",
-   "bars": 189,
+   "last": "2026-12-30",
+   "bars": 190,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7173,10 +7173,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "RKLB",
@@ -7188,10 +7188,10 @@
    "market": "us",
    "ticker": "RKLB",
    "file": "RKLB.json",
-   "v": "da9d5a8272",
+   "v": "1d6464daf2",
    "first": "2020-11-24",
-   "last": "2026-12-29",
-   "bars": 1530,
+   "last": "2026-12-30",
+   "bars": 1531,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7201,11 +7201,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-29"
+    "state": "range",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "DXYZ",
@@ -7217,10 +7217,10 @@
    "market": "us",
    "ticker": "DXYZ",
    "file": "DXYZ.json",
-   "v": "c50c971bd7",
+   "v": "16fe143a4d",
    "first": "2024-03-26",
-   "last": "2026-12-29",
-   "bars": 693,
+   "last": "2026-12-30",
+   "bars": 694,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7230,11 +7230,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-29"
+    "state": "range",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "ASTS",
@@ -7246,10 +7246,10 @@
    "market": "us",
    "ticker": "ASTS",
    "file": "ASTS.json",
-   "v": "b405a8fc02",
+   "v": "2d2e498e5b",
    "first": "2019-11-01",
-   "last": "2026-12-29",
-   "bars": 1798,
+   "last": "2026-12-30",
+   "bars": 1799,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7259,11 +7259,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "range",
-    "date": "2026-12-29"
+    "state": "bear",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AMD",
@@ -7275,10 +7275,10 @@
    "market": "us",
    "ticker": "AMD",
    "file": "AMD.json",
-   "v": "06b617d959",
+   "v": "0c31d4f3b8",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7289,10 +7289,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AMDL",
@@ -7304,10 +7304,10 @@
    "market": "us",
    "ticker": "AMDL",
    "file": "AMDL.json",
-   "v": "170794e0ba",
+   "v": "99580e05c0",
    "first": "2024-03-18",
-   "last": "2026-12-29",
-   "bars": 699,
+   "last": "2026-12-30",
+   "bars": 700,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7318,10 +7318,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "CBRS",
@@ -7333,10 +7333,10 @@
    "market": "us",
    "ticker": "CBRS",
    "file": "CBRS.json",
-   "v": "a67db77f11",
+   "v": "2ee7112b8c",
    "first": "2026-05-14",
-   "last": "2026-12-29",
-   "bars": 158,
+   "last": "2026-12-30",
+   "bars": 159,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7347,10 +7347,10 @@
    },
    "regime": {
     "state": "bull",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "CBRG",
@@ -7362,10 +7362,10 @@
    "market": "us",
    "ticker": "CBRG",
    "file": "CBRG.json",
-   "v": "f8f53ddb8d",
+   "v": "4c2fa9274a",
    "first": "2026-05-15",
-   "last": "2026-12-29",
-   "bars": 157,
+   "last": "2026-12-30",
+   "bars": 158,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7376,10 +7376,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "MRVL",
@@ -7391,10 +7391,10 @@
    "market": "us",
    "ticker": "MRVL",
    "file": "MRVL.json",
-   "v": "d03db0a3b6",
+   "v": "675ac328fe",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7405,10 +7405,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "MVLL",
@@ -7420,10 +7420,10 @@
    "market": "us",
    "ticker": "MVLL",
    "file": "MVLL.json",
-   "v": "74f78ac225",
+   "v": "19a703e250",
    "first": "2025-03-07",
-   "last": "2026-12-29",
-   "bars": 456,
+   "last": "2026-12-30",
+   "bars": 457,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7434,10 +7434,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "INTC",
@@ -7449,10 +7449,10 @@
    "market": "us",
    "ticker": "INTC",
    "file": "INTC.json",
-   "v": "45f5d5b46b",
+   "v": "c474a759e2",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7463,10 +7463,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "INTW",
@@ -7478,10 +7478,10 @@
    "market": "us",
    "ticker": "INTW",
    "file": "INTW.json",
-   "v": "c3b879e323",
+   "v": "80bfb25ec7",
    "first": "2025-02-13",
-   "last": "2026-12-29",
-   "bars": 471,
+   "last": "2026-12-30",
+   "bars": 472,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7491,11 +7491,11 @@
     "is_etf": false
    },
    "regime": {
-    "state": "bear",
-    "date": "2026-12-29"
+    "state": "range",
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "ARM",
@@ -7507,10 +7507,10 @@
    "market": "us",
    "ticker": "ARM",
    "file": "ARM.json",
-   "v": "73b0d8ae46",
+   "v": "e804068894",
    "first": "2023-09-14",
-   "last": "2026-12-29",
-   "bars": 826,
+   "last": "2026-12-30",
+   "bars": 827,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7521,10 +7521,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "ARMG",
@@ -7536,10 +7536,10 @@
    "market": "us",
    "ticker": "ARMG",
    "file": "ARMG.json",
-   "v": "bc29f54033",
+   "v": "68d437962c",
    "first": "2025-01-14",
-   "last": "2026-12-29",
-   "bars": 492,
+   "last": "2026-12-30",
+   "bars": 493,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7550,10 +7550,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "QCOM",
@@ -7565,10 +7565,10 @@
    "market": "us",
    "ticker": "QCOM",
    "file": "QCOM.json",
-   "v": "b283971ef6",
+   "v": "8646035e2f",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7579,10 +7579,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "QCMU",
@@ -7594,10 +7594,10 @@
    "market": "us",
    "ticker": "QCMU",
    "file": "QCMU.json",
-   "v": "63027b0887",
+   "v": "fd4ae748fa",
    "first": "2025-06-25",
-   "last": "2026-12-29",
-   "bars": 381,
+   "last": "2026-12-30",
+   "bars": 382,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7608,10 +7608,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "LITE",
@@ -7623,10 +7623,10 @@
    "market": "us",
    "ticker": "LITE",
    "file": "LITE.json",
-   "v": "ddbc4072d5",
+   "v": "bf1ed7214d",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7637,10 +7637,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "LITX",
@@ -7652,10 +7652,10 @@
    "market": "us",
    "ticker": "LITX",
    "file": "LITX.json",
-   "v": "52277def01",
+   "v": "82eecd64da",
    "first": "2026-01-27",
-   "last": "2026-12-29",
-   "bars": 233,
+   "last": "2026-12-30",
+   "bars": 234,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7666,10 +7666,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AAOI",
@@ -7681,10 +7681,10 @@
    "market": "us",
    "ticker": "AAOI",
    "file": "AAOI.json",
-   "v": "14602693dc",
+   "v": "ee408921c3",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7695,10 +7695,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AAOX",
@@ -7710,10 +7710,10 @@
    "market": "us",
    "ticker": "AAOX",
    "file": "AAOX.json",
-   "v": "97158bc458",
+   "v": "6ef7d57bf6",
    "first": "2026-03-24",
-   "last": "2026-12-29",
-   "bars": 194,
+   "last": "2026-12-30",
+   "bars": 195,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7724,10 +7724,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AXTI",
@@ -7739,10 +7739,10 @@
    "market": "us",
    "ticker": "AXTI",
    "file": "AXTI.json",
-   "v": "46e0ad31f4",
+   "v": "3c1b38b838",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7753,10 +7753,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "AXTX",
@@ -7768,10 +7768,10 @@
    "market": "us",
    "ticker": "AXTX",
    "file": "AXTX.json",
-   "v": "7f6cac48bc",
+   "v": "1fe0f07734",
    "first": "2026-04-24",
-   "last": "2026-12-29",
-   "bars": 172,
+   "last": "2026-12-30",
+   "bars": 173,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7782,10 +7782,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "COHR",
@@ -7797,10 +7797,10 @@
    "market": "us",
    "ticker": "COHR",
    "file": "COHR.json",
-   "v": "7abf35667a",
+   "v": "b4d2c142c0",
    "first": "2018-01-02",
-   "last": "2026-12-29",
-   "bars": 2260,
+   "last": "2026-12-30",
+   "bars": 2261,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7811,10 +7811,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "CRDO",
@@ -7826,10 +7826,10 @@
    "market": "us",
    "ticker": "CRDO",
    "file": "CRDO.json",
-   "v": "07a20db056",
+   "v": "710a9d4ec4",
    "first": "2022-01-27",
-   "last": "2026-12-29",
-   "bars": 1235,
+   "last": "2026-12-30",
+   "bars": 1236,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7840,10 +7840,10 @@
    },
    "regime": {
     "state": "bear",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   },
   {
    "symbol": "ALAB",
@@ -7855,10 +7855,10 @@
    "market": "us",
    "ticker": "ALAB",
    "file": "ALAB.json",
-   "v": "41f7eb8afe",
+   "v": "2a1102cb94",
    "first": "2024-03-20",
-   "last": "2026-12-29",
-   "bars": 697,
+   "last": "2026-12-30",
+   "bars": 698,
    "note": "",
    "costs": {
     "fee_rate": 0.0,
@@ -7869,10 +7869,10 @@
    },
    "regime": {
     "state": "range",
-    "date": "2026-12-29"
+    "date": "2026-12-30"
    },
    "source": "yahoo",
-   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-29"
+   "source_note": "股價來源：Yahoo 還原權息日 K，資料到 2026-12-30"
   }
  ],
  "categories": [
@@ -9516,9 +9516,9 @@
   },
   "margin": {
    "file": "margin.json",
-   "v": "14a794cde0",
+   "v": "af3474d52c",
    "first": "2018-01-02",
-   "last": "2026-12-29"
+   "last": "2026-12-30"
   }
  },
  "engine": {
@@ -10326,7 +10326,7 @@
  },
  "custom_note": "自訂策略只存在這個瀏覽器裡，不會送到任何地方。",
  "about": [
-  "股價更新到：台股 2026-12-30、美股 2026-12-29、日股 2026-12-30、韓股 2026-12-30。平日台灣時間下午三點多更新。",
+  "股價更新到：台股 2026-12-30、美股 2026-12-30、日股 2026-12-30、韓股 2026-12-30。平日台灣時間下午三點多更新。",
   "股價來源：台灣 50＋中型 100 有 150 檔用證交所官方日 K，自行還原權息；其餘用 Yahoo Finance 還原權息日 K。台股最新幾天有缺時，用證交所、櫃買中心的資料補上。每檔的來源和資料日寫在回放結果下方。",
   "所有計算都在你的瀏覽器裡進行。這裡只是歷史回測，不會下單，也不構成投資建議。"
  ]
