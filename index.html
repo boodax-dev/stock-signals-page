@@ -1134,8 +1134,10 @@ window.MKT={data:null,at:0,busy:null,tries:0,
   const w=new Date(day+'T00:00:00Z').getUTCDay();
   if(w===0||w===6)return '週末';
   const x=m==='us'?this.data?.us:this.data;
-  if(!x||!Array.isArray(x.years)||!x.years.includes(+day.slice(0,4)))return null;
-  return typeof x.closed?.[day]==='string'?x.closed[day]:'';
+  if(!x||!Array.isArray(x.years)||!x.years.includes(+day.slice(0,4))||
+     !x.closed||typeof x.closed!=='object'||Array.isArray(x.closed))return null;
+  if(!Object.hasOwn(x.closed,day))return '';
+  return typeof x.closed[day]==='string'&&x.closed[day].trim()?x.closed[day]:null;
  },
  /* 下次開盤日；官方表看不到那麼遠就回 '' */
  next(day,m='tw'){
@@ -1189,7 +1191,7 @@ window.MKT={data:null,at:0,busy:null,tries:0,
  /* 台指期夜盤 15:00 到隔天 05:00，開始那天要是交易日；歸屬下一個交易日。休市日清晨仍可能有前一晚的夜盤 */
  night(ms=Date.now()){
   const {day,hm}=this.now('tw',ms),start=hm<'15:00'?new Date(Date.parse(day+'T00:00:00Z')-864e5).toISOString().slice(0,10):day;
-  return {open:(hm>='15:00'||hm<'05:00')&&!this.closed(start),start,to:this.next(start)};
+  return {open:(hm>='15:00'||hm<'05:00')&&this.closed(start)==='',start,to:this.next(start)};
  },
  /* 還缺資料才重讀：沒有檔案，或今天已收盤而收盤價還沒到；最快 10 分鐘一次 */
  need(){const p=this.phase();return !this.data||p.k==='unknown'||p.k==='closed'&&!this.done(p.day)||p.k==='pre'&&!this.data.checked}
@@ -1450,7 +1452,7 @@ document.addEventListener('DOMContentLoaded',()=>{MKT.paint();MKT.load()});
  }
  function live(ms){
    const weekday=new Date(ms+28800000).getUTCDay(),hm=tw(ms).slice(11,16);
-   return weekday>0&&weekday<6&&hm>='09:00'&&hm<'13:30'&&!MKT.closed(tw(ms).slice(0,10)); // 休市看官方表；表讀不到時照問行情
+   return weekday>0&&weekday<6&&hm>='09:00'&&hm<'13:30'&&MKT.closed(tw(ms).slice(0,10))===''; // 只在日曆確認交易日後查行情
  }
  function render(row,x){
    const now=Date.now(),date=tw(now).slice(0,10);
@@ -1511,7 +1513,7 @@ document.addEventListener('DOMContentLoaded',()=>{MKT.paint();MKT.load()});
    finally{busy=false;btn.disabled=!live(Date.now());btn.textContent='重新讀取'}
  }
  btn.addEventListener('click',()=>check(true));
- document.addEventListener('mkt',()=>rows.forEach(row=>{if(!live(Date.now()))closed(row)}));
+ document.addEventListener('mkt',()=>{if(live(Date.now()))check();else rows.forEach(closed)});
  document.addEventListener('visibilitychange',()=>check());
  window.addEventListener('pageshow',()=>check());
  new MutationObserver(()=>check()).observe(document.getElementById('t8'),{attributes:true,attributeFilter:['hidden']});
@@ -1678,7 +1680,7 @@ document.addEventListener('DOMContentLoaded',()=>{MKT.paint();MKT.load()});
     const sign=v=>(v>0?'+':'')+v.toFixed(2);
     const live=ms=>{
       const d=new Date(ms+28800000).getUTCDay(),h=tw(ms).slice(11,16);
-      return d>0&&d<6&&h>='09:00'&&h<'13:30'&&!MKT.closed(tw(ms).slice(0,10));
+      return d>0&&d<6&&h>='09:00'&&h<'13:30'&&MKT.closed(tw(ms).slice(0,10))==='';
     };
     function cell(i,value='—',note=''){
       cells[i].querySelector('b').textContent=value;
